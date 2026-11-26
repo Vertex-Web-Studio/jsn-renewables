@@ -15,6 +15,7 @@ const adminRoutes = require('./src/routes/adminRoutes');
 
 const app = express();
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -34,12 +35,11 @@ app.use(
   })
 );
 
-app.use(ensureCsrfToken);
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: (env.isProd || process.env.VERCEL) ? '7d' : 0 }));
 app.use(trackPageView);
 
-app.use('/api', apiRoutes);
-app.use('/admin', adminRoutes);
+app.use('/api', ensureCsrfToken, apiRoutes);
+app.use('/admin', ensureCsrfToken, adminRoutes);
 app.use('/', publicRoutes);
 
 app.use((req, res) => {

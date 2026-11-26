@@ -7,6 +7,13 @@ const { getSiteContentSafe } = require('../controllers/contentController');
 
 const router = express.Router();
 
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
+
 router.get('/login', (req, res) => {
   if (req.session && req.session.adminId) return res.redirect('/admin');
   res.render('admin/login', { title: 'Admin Login | JSN Renewable Energy' });

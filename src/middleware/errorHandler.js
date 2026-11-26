@@ -18,8 +18,9 @@ function errorHandler(err, req, res, next) {
   }
 
   console.error('[Server Error]', err);
+  const hideDetails = env.isProd || Boolean(process.env.VERCEL);
   const status = err.status || 500;
-  const payload = { error: env.isProd ? 'Internal server error' : (err.message || 'Internal server error') };
+  const payload = { error: hideDetails ? 'Internal server error' : (err.message || 'Internal server error') };
 
   if (req.originalUrl.startsWith('/api/')) {
     return res.status(status).json(payload);
