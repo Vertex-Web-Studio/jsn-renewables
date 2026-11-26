@@ -11,7 +11,8 @@ if (process.env.VERCEL && process.env.DATABASE_URL && process.env.DATABASE_URL.i
     const parsed = new URL(process.env.DATABASE_URL);
     if (parsed.port === '5432' || !parsed.port) parsed.port = '6543';
     if (!parsed.searchParams.has('pgbouncer')) parsed.searchParams.set('pgbouncer', 'true');
-    if (!parsed.searchParams.has('connection_limit')) parsed.searchParams.set('connection_limit', '1');
+    parsed.searchParams.set('connection_limit', '5');
+    parsed.searchParams.set('pool_timeout', '20');
     process.env.DATABASE_URL = parsed.toString();
   } catch (_) {}
 }
