@@ -1,0 +1,96 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen bg-[#F4F6F9]">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-6 sm:p-8 space-y-6 overflow-x-hidden">
+    <h1 class="text-2xl font-extrabold text-[#06265C]">System Settings &amp; Admin Security</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-5xl">
+      <!-- Change Admin ID / Password -->
+      <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h2 class="text-base font-bold text-[#06265C]">Change Admin Login ID &amp; Password</h2>
+        <p class="text-xs text-[#64748B]">Update your administrator email, display name, or password. Requires your current password.</p>
+
+        <div id="credStatus" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+        <form id="credentialsForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1">Admin Display Name *</label>
+            <input type="text" name="newName" required value="<%= adminName %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm text-[#10213F]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1">Admin Login Email (ID) *</label>
+            <input type="email" name="newEmail" required value="<%= adminEmail %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm text-[#10213F]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1">Current Password *</label>
+            <input type="password" name="currentPassword" required placeholder="Enter current password" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm text-[#10213F]">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#10213F] mb-1">New Password (optional)</label>
+              <input type="password" name="newPassword" minlength="8" placeholder="Min 8 characters" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm text-[#10213F]">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#10213F] mb-1">Confirm New Password</label>
+              <input type="password" name="confirmPassword" minlength="8" placeholder="Repeat new password" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm text-[#10213F]">
+            </div>
+          </div>
+          <button type="submit" class="btn-orange-primary px-6 py-3 rounded-xl text-xs sm:text-sm font-bold">
+            Update Admin Credentials
+          </button>
+        </form>
+      </div>
+
+      <!-- Security Status -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-3 text-xs h-fit">
+        <h2 class="text-base font-bold text-[#06265C]">Active Security Controls</h2>
+        <div class="text-[#008C45] font-semibold">✓ DB-Verified Admin Session on Every Request</div>
+        <div class="text-[#008C45] font-semibold">✓ Bcrypt Password Hashing (12 rounds)</div>
+        <div class="text-[#008C45] font-semibold">✓ HttpOnly + SameSite=Lax Cookies</div>
+        <div class="text-[#008C45] font-semibold">✓ Timing-Safe CSRF Protection</div>
+        <div class="text-[#008C45] font-semibold">✓ Login Rate Limiting (10 req / 15 min)</div>
+        <div class="text-[#008C45] font-semibold">✓ Multer Strict Image Validation (5MB max)</div>
+        <div class="text-[#008C45] font-semibold">✓ Offline GeoIP State &amp; City Tracking (90d Retention)</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.getElementById('credentialsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const box = document.getElementById('credStatus');
+    box.classList.remove('hidden');
+
+    if (f.newPassword.value && f.newPassword.value !== f.confirmPassword.value) {
+      box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+      box.textContent = 'New password and confirm password do not match.';
+      return;
+    }
+
+    const res = await fetch('/api/admin/settings/credentials', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
+      body: JSON.stringify({
+        newName: f.newName.value,
+        newEmail: f.newEmail.value,
+        currentPassword: f.currentPassword.value,
+        newPassword: f.newPassword.value
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+      box.textContent = 'Admin credentials updated successfully! Use your new email/password on next login.';
+      f.currentPassword.value = '';
+      f.newPassword.value = '';
+      f.confirmPassword.value = '';
+    } else {
+      box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+      box.textContent = data.error || 'Failed to update credentials.';
+    }
+  });
+</script>
+</body></html>

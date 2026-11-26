@@ -1,0 +1,138 @@
+const express = require('express');
+const prisma = require('../config/prisma');
+const { requireAdminPage } = require('../middleware/auth');
+const authController = require('../controllers/authController');
+const analyticsService = require('../services/analyticsService');
+const { getSiteContentSafe } = require('../controllers/contentController');
+
+const router = express.Router();
+
+router.get('/login', (req, res) => {
+  if (req.session && req.session.adminId) return res.redirect('/admin');
+  res.render('admin/login', { title: 'Admin Login | JSN Renewable Energy' });
+});
+
+router.get('/logout', authController.logout);
+
+router.get('/', requireAdminPage, async (req, res, next) => {
+  try {
+    const [totalProjects, publishedProjects, draftProjects, recentProjects, recentAdminActivity, analytics] = await Promise.all([
+      prisma.project.count(),
+      prisma.project.count({ where: { status: 'PUBLISHED' } }),
+      prisma.project.count({ where: { status: 'DRAFT' } }),
+      prisma.project.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }),
+      prisma.adminActivity.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        include: { admin: { select: { name: true, email: true } } }
+      }),
+      analyticsService.getAnalyticsOverview()
+    ]);
+
+    const recentVisitors = await analyticsService.getRecentActivity(10);
+    const dailySeries = await analyticsService.getDailySeries(7);
+
+    res.render('admin/dashboard', {
+      title: 'Dashboard | JSN Admin Panel',
+      adminSection: 'dashboard',
+      adminName: req.session.adminName || req.session.adminEmail,
+      stats: { totalProjects, publishedProjects, draftProjects, ...analytics },
+      recentProjects,
+      recentVisitors,
+      recentAdminActivity,
+      dailySeries
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/projects', requireAdminPage, async (req, res, next) => {
+  try {
+    const projects = await prisma.project.findMany({
+      include: { images: { orderBy: { sortOrder: 'asc' } } },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.render('admin/projects', {
+      title: 'Projects Management | JSN Admin Panel',
+      adminSection: 'projects',
+      adminName: req.session.adminName || req.session.adminEmail,
+      projects
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/projects/new', requireAdminPage, (req, res) => {
+  res.render('admin/project-form', {
+    title: 'Add Project | JSN Admin Panel',
+    adminSection: 'projects',
+    adminName: req.session.adminName || req.session.adminEmail,
+    project: null
+  });
+});
+
+router.get('/projects/:id/edit', requireAdminPage, async (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const project = await prisma.project.findUnique({
+      where: { id },
+      include: { images: { orderBy: { sortOrder: 'asc' } } }
+    });
+    if (!project) return res.redirect('/admin/projects');
+    res.render('admin/project-form', {
+      title: `Edit ${project.title} | JSN Admin Panel`,
+      adminSection: 'projects',
+      adminName: req.session.adminName || req.session.adminEmail,
+      project
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/content', requireAdminPage, async (req, res) => {
+  const content = await getSiteContentSafe();
+  res.render('admin/content', {
+    title: 'Website Content | JSN Admin Panel',
+    adminSection: 'content',
+    adminName: req.session.adminName || req.session.adminEmail,
+    content
+  });
+});
+
+router.get('/analytics', requireAdminPage, async (req, res, next) => {
+  try {
+    const [overview, dailySeries, popularPages, recentActivity] = await Promise.all([
+      analyticsService.getAnalyticsOverview(),
+      analyticsService.getDailySeries(14),
+      analyticsService.getPopularPages(10),
+      analyticsService.getRecentActivity(50)
+    ]);
+    res.render('admin/analytics', {
+      title: 'Visitor Analytics | JSN Admin Panel',
+      adminSection: 'analytics',
+      adminName: req.session.adminName || req.session.adminEmail,
+      overview,
+      dailySeries,
+      popularPages,
+      recentActivity
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/settings', requireAdminPage, async (req, res) => {
+  const content = await getSiteContentSafe();
+  res.render('admin/settings', {
+    title: 'Settings | JSN Admin Panel',
+    adminSection: 'settings',
+    adminName: req.session.adminName || req.session.adminEmail,
+    adminEmail: req.session.adminEmail,
+    content
+  });
+});
+
+module.exports = router;

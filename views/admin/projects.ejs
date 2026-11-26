@@ -1,0 +1,67 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen bg-[#F4F6F9]">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-6 sm:p-8 space-y-6 overflow-x-hidden">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#06265C]">Projects Management</h1>
+        <p class="text-xs text-[#64748B]">Published projects appear automatically on the public Projects page and generate their own detail URLs.</p>
+      </div>
+      <a href="/admin/projects/new" class="btn-orange-primary px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+        <i class="fa-solid fa-plus"></i> Add New Project
+      </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#E2E8F0] overflow-x-auto">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-[#FAFCFF] border-b border-[#E2E8F0] text-[#64748B] uppercase">
+          <tr>
+            <th class="p-4">Cover</th>
+            <th class="p-4">Project</th>
+            <th class="p-4">Location</th>
+            <th class="p-4">Capacity</th>
+            <th class="p-4">Gallery</th>
+            <th class="p-4">Status</th>
+            <th class="p-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E2E8F0]">
+          <% projects.forEach(p => { %>
+            <tr>
+              <td class="p-4"><img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="" class="w-16 h-11 object-cover rounded-lg border border-[#E2E8F0]"></td>
+              <td class="p-4">
+                <div class="font-bold text-[#06265C]"><%= p.title %></div>
+                <div class="text-[11px] text-[#64748B]">/projects/<%= p.slug %></div>
+              </td>
+              <td class="p-4"><%= p.location %>, <%= p.state %></td>
+              <td class="p-4 font-bold text-[#FF6900]"><%= p.capacity %> <%= p.capacityUnit %></td>
+              <td class="p-4"><%= p.images.length %> photos</td>
+              <td class="p-4">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold <%= p.status === 'PUBLISHED' ? 'bg-emerald-50 text-[#008C45]' : 'bg-orange-50 text-[#FF6900]' %>"><%= p.status %></span>
+              </td>
+              <td class="p-4 whitespace-nowrap space-x-2">
+                <a href="/projects/<%= p.slug %>" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] text-[#06265C] font-semibold hover:bg-[#EAF6FC]">View</a>
+                <a href="/admin/projects/<%= p.id %>/edit" class="px-2.5 py-1.5 rounded-lg bg-[#EAF6FC] text-[#009FE3] font-semibold">Edit</a>
+                <button onclick="deleteProject(<%= p.id %>)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold">Delete</button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  async function deleteProject(id) {
+    if (!confirm('Delete this project and all its uploaded images?')) return;
+    const res = await fetch('/api/admin/projects/' + id, {
+      method: 'DELETE',
+      headers: { 'x-csrf-token': '<%= csrfToken %>' }
+    });
+    if (res.ok) window.location.reload();
+    else alert('Failed to delete project');
+  }
+</script>
+</body></html>

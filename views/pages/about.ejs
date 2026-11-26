@@ -1,0 +1,37 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section class="pt-36 pb-16 px-4 sm:px-8 bg-[#06265C] text-white text-center">
+  <div class="max-w-4xl mx-auto space-y-3">
+    <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFBF00]">About JSN Renewable Energy</span>
+    <h1 class="text-4xl sm:text-5xl font-extrabold text-white">Engineering Clean Power for India's Future</h1>
+    <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto"><%= content.companyIntro %></p>
+  </div>
+</section>
+
+<section class="py-20 px-4 sm:px-8 bg-white">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-6">
+      <img src="/assets/solar-engineering.jpg" alt="JSN Renewable Engineering" class="w-full rounded-2xl shadow-lg border border-[#E2E8F0]">
+    </div>
+    <div class="lg:col-span-6 space-y-5">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF6900]">Vision &amp; Mission</span>
+      <h2 class="text-3xl font-extrabold text-[#06265C]">25-Year Performance-Engineered Solar Assets</h2>
+      <p class="text-sm text-[#64748B] leading-relaxed"><%= content.aboutContent %></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div class="p-4 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
+          <div class="font-bold text-[#06265C] text-sm">Nishar Alam</div>
+          <div class="text-xs text-[#009FE3] font-semibold mt-0.5">Director | Engineering &amp; Execution</div>
+          <div class="text-[11px] text-[#64748B] mt-1">B.Tech Electrical Engineering</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
+          <div class="font-bold text-[#06265C] text-sm">Vipin Kashyap</div>
+          <div class="text-xs text-[#FF6900] font-semibold mt-0.5">Director | Strategy &amp; Finance</div>
+          <div class="text-[11px] text-[#64748B] mt-1">MBA Finance</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

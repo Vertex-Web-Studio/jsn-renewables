@@ -1,0 +1,294 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section id="hero" class="hero-bg-wrapper pt-32 sm:pt-40 pb-14 px-4 sm:px-8">
+  <div class="max-w-7xl mx-auto w-full relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-[#FF6900]"></span>
+          <span>JSN Renewable Energy • A new way to power</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.1] text-white"><%= content.heroHeading %></h1>
+        <p class="text-base sm:text-lg text-slate-100 max-w-2xl leading-relaxed"><%= content.heroSubhead %></p>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="<%= content.heroCtaLink %>" class="btn-orange-primary px-8 py-3.5 rounded-full text-sm font-bold flex items-center gap-3">
+            <span><%= content.heroCtaText %></span> <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="/projects" class="btn-outline-light px-7 py-3.5 rounded-full text-sm font-semibold">Explore Projects</a>
+        </div>
+      </div>
+      <div class="lg:col-span-4 hidden sm:block">
+        <div class="p-6 rounded-2xl bg-[#041B40]/85 border border-white/20 text-left shadow-xl">
+          <div class="text-xs font-bold uppercase tracking-widest text-[#FFBF00] mb-1">DISCOM Approved EPC</div>
+          <div class="text-lg font-extrabold text-white font-heading">5.85+ MW Commissioned Across 5 States</div>
+          <p class="text-xs text-slate-200 mt-2">Haryana · Delhi NCR · Uttar Pradesh · Rajasthan · Maharashtra</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto w-full relative z-20 mt-10">
+    <div class="bg-white border border-[#E2E8F0] shadow-xl rounded-2xl p-5 sm:p-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E2E8F0]">
+        <div class="flex items-center gap-4 px-2 lg:px-4 pt-3 sm:pt-0">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF6FC] text-[#008C45] flex items-center justify-center text-lg"><i class="fa-solid fa-leaf"></i></div>
+          <div><h5 class="text-sm font-bold text-[#06265C]">Clean Energy</h5><p class="text-xs text-[#64748B]">For a Greener Future</p></div>
+        </div>
+        <div class="flex items-center gap-4 px-2 lg:px-4 pt-3 sm:pt-0">
+          <div class="w-11 h-11 rounded-xl bg-orange-50 text-[#FF6900] flex items-center justify-center text-lg"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <div><h5 class="text-sm font-bold text-[#06265C]">Lower Electricity Bills</h5><p class="text-xs text-[#64748B]">Save More Every Year</p></div>
+        </div>
+        <div class="flex items-center gap-4 px-2 lg:px-4 pt-3 sm:pt-0">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center text-lg"><i class="fa-solid fa-chart-line"></i></div>
+          <div><h5 class="text-sm font-bold text-[#06265C]">High ROI</h5><p class="text-xs text-[#64748B]">Smart Investment</p></div>
+        </div>
+        <div class="flex items-center gap-4 px-2 lg:px-4 pt-3 sm:pt-0">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF6FC] text-[#06265C] flex items-center justify-center text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+          <div><h5 class="text-sm font-bold text-[#06265C]">Reliable Performance</h5><p class="text-xs text-[#64748B]">25-Year Asset Design</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES SECTION (WHITE) -->
+<section id="services" class="py-20 px-4 sm:px-8 bg-white">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12 space-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF6900]">Solar EPC Solutions</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#06265C]">Engineered Solar Infrastructure</h2>
+      <p class="text-sm text-[#64748B]">Turnkey solar solutions tailored for homes, commercial campuses, industrial sheds, and utility farms.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="solar-card rounded-2xl p-6 space-y-3">
+        <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF6900] flex items-center justify-center text-xl"><i class="fa-solid fa-house"></i></div>
+        <h3 class="text-lg font-bold text-[#06265C]">Rooftop Solar</h3>
+        <p class="text-xs text-[#64748B] leading-relaxed">High-efficiency residential &amp; RWA rooftop solar systems with net metering.</p>
+        <a href="/services#rooftop" class="text-xs font-bold text-[#009FE3] hover:text-[#06265C] inline-block">Explore →</a>
+      </div>
+      <div class="solar-card rounded-2xl p-6 space-y-3">
+        <div class="w-12 h-12 rounded-xl bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center text-xl"><i class="fa-solid fa-industry"></i></div>
+        <h3 class="text-lg font-bold text-[#06265C]">Industrial Solar</h3>
+        <p class="text-xs text-[#64748B] leading-relaxed">Non-penetrative factory shed mounting engineered for maximum daytime tariff offset.</p>
+        <a href="/services#industrial" class="text-xs font-bold text-[#009FE3] hover:text-[#06265C] inline-block">Explore →</a>
+      </div>
+      <div class="solar-card rounded-2xl p-6 space-y-3">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-[#008C45] flex items-center justify-center text-xl"><i class="fa-solid fa-solar-panel"></i></div>
+        <h3 class="text-lg font-bold text-[#06265C]">PM-KUSUM Ground</h3>
+        <p class="text-xs text-[#64748B] leading-relaxed">MW-scale utility solar farms with 33kV substation synchronization &amp; PPA support.</p>
+        <a href="/services#epc" class="text-xs font-bold text-[#009FE3] hover:text-[#06265C] inline-block">Explore →</a>
+      </div>
+      <div class="solar-card rounded-2xl p-6 space-y-3">
+        <div class="w-12 h-12 rounded-xl bg-[#F4F6F9] text-[#06265C] flex items-center justify-center text-xl"><i class="fa-solid fa-bolt"></i></div>
+        <h3 class="text-lg font-bold text-[#06265C]">DISCOM &amp; O&amp;M</h3>
+        <p class="text-xs text-[#64748B] leading-relaxed">Complete CEIG clearances, net-metering approvals, and 25-year preventive AMC.</p>
+        <a href="/services#engineering" class="text-xs font-bold text-[#009FE3] hover:text-[#06265C] inline-block">Explore →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLAR ROI CALCULATOR (LIGHT BLUE #EAF6FC) -->
+<section id="calculator" class="py-20 px-4 sm:px-8 bg-[#EAF6FC] border-y border-[#E2E8F0]"
+  data-yield-per-kw="<%= content.calcConfig?.yieldPerKwYear || 1400 %>"
+  data-sqft-per-kw="<%= content.calcConfig?.sqFtPerKw || 100 %>">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12 space-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-[#009FE3]">Interactive Estimator</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#06265C]">Solar Savings &amp; ROI Calculator</h2>
+      <p class="text-sm text-[#64748B]">Estimate recommended plant capacity, generation, investment breakdown, and 25-year financial savings.</p>
+    </div>
+
+    <div class="solar-card rounded-3xl p-6 sm:p-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <label for="calcPropertyType" class="block text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">System Category</label>
+            <select id="calcPropertyType" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm font-medium text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+              <option value="residential">Residential Rooftop Solar</option>
+              <option value="commercial" selected>Commercial / Office Rooftop</option>
+              <option value="industrial">Industrial Factory / Warehouse</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-[#64748B]">Monthly Electricity Bill</span>
+              <span id="calcBillDisplay" class="font-bold text-[#06265C]">₹18,000</span>
+            </div>
+            <input type="range" id="calcBillSlider" min="3000" max="300000" step="1000" value="18000" class="w-full">
+            <div class="flex justify-between text-[10px] text-[#64748B] mt-1">
+              <span>₹3,000</span>
+              <span>₹3,00,000</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-[#64748B]">Shade-Free Roof Area</span>
+              <span id="calcRoofDisplay" class="font-bold text-[#009FE3]">1,500 sq.ft</span>
+            </div>
+            <input type="range" id="calcRoofSlider" min="150" max="50000" step="100" value="1500" class="w-full">
+            <div class="flex justify-between text-[10px] text-[#64748B] mt-1">
+              <span>150 sq.ft</span>
+              <span>50,000 sq.ft</span>
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-xs font-semibold text-[#10213F] cursor-pointer select-none">
+            <input type="checkbox" id="calcBatteryToggle" class="w-4 h-4 accent-[#FF6900] rounded"> Include Lithium Battery Backup (BESS)
+          </label>
+          <div class="hidden"><select id="calcCurrency"><option value="INR" selected>INR</option></select></div>
+          <div id="calcRoofWarning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
+            Roof area is limiting the maximum plant size below your full monthly electricity bill.
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F4F6F9] border-l-4 border-[#FF6900] text-[11px] text-[#64748B] leading-relaxed">
+            <strong>Engineering Basis:</strong> Assumes ~<%= content.calcConfig?.yieldPerKwYear || 1400 %> kWh/kWp/year generation, ~<%= content.calcConfig?.sqFtPerKw || 100 %> sq.ft/kWp roof footprint, and up to 92% bill offset (net-metering).
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
+              <div class="text-[11px] text-[#64748B] font-semibold">Recommended Size</div>
+              <div id="calcSystemSize" class="text-xl sm:text-2xl font-extrabold text-[#06265C] mt-1">1.9 kWp</div>
+              <div id="calcRoofUsed" class="text-[10px] text-[#64748B] mt-0.5">~190 sq.ft roof</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
+              <div class="text-[11px] text-[#64748B] font-semibold">Monthly Savings</div>
+              <div id="calcMonthlySavings" class="text-xl sm:text-2xl font-extrabold text-[#008C45] mt-1">₹2,760</div>
+              <div class="text-[10px] text-[#64748B] mt-0.5">Net-metered est.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
+              <div class="text-[11px] text-[#64748B] font-semibold">Annual Savings</div>
+              <div id="calcAnnualSavings" class="text-xl sm:text-2xl font-extrabold text-[#FF6900] mt-1">₹33,120</div>
+              <div id="calcAnnualGen" class="text-[10px] text-[#64748B] mt-0.5">~2,770 kWh/yr</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
+              <div class="text-[11px] text-[#64748B] font-semibold">Est. Payback</div>
+              <div id="calcPaybackPeriod" class="text-xl sm:text-2xl font-extrabold text-[#009FE3] mt-1">3.2 Years</div>
+              <div id="calcAnnualRoi" class="text-[10px] text-[#64748B] mt-0.5">~31% Annual ROI</div>
+            </div>
+          </div>
+
+          <!-- Investment & 25-Year Financial Breakdown (No Graph) -->
+          <div class="p-5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#06265C]">Investment &amp; Return Breakdown</span>
+              <span class="text-[11px] font-semibold text-[#008C45] bg-[#008C45]/10 px-2.5 py-0.5 rounded-full">25-Yr Warranty Class</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                <div class="text-[#64748B] text-[11px]">Est. System Cost</div>
+                <div id="calcGrossCost" class="text-base font-extrabold text-[#10213F] mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                <div id="calcIncentiveLabel" class="text-[#64748B] text-[11px]">Incentive / Tax Benefit</div>
+                <div id="calcSubsidyValue" class="text-base font-extrabold text-[#FF6900] mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#06265C] text-white">
+                <div class="text-slate-300 text-[11px]">Net Investment</div>
+                <div id="calcNetCost" class="text-base font-extrabold text-white mt-0.5">—</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
+                <span class="text-[#64748B]">25-Yr Net Savings</span>
+                <strong id="calcLifetimeSavings" class="text-[#06265C] text-sm">—</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
+                <span class="text-[#64748B]">CO₂ Offset</span>
+                <strong id="calcCo2Offset" class="text-[#008C45] text-sm">—</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
+                <span class="text-[#64748B]">Trees Equivalent</span>
+                <strong id="calcTreesPlanted" class="text-[#008C45] text-sm">—</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
+              <p class="text-[11px] text-[#64748B]">Includes 4.5% annual tariff escalation &amp; 0.5% annual panel degradation over 25 years.</p>
+              <button type="button" id="calcClaimBtn" class="px-5 py-2.5 rounded-xl bg-[#FF6900] hover:bg-[#e05c00] text-white text-xs font-bold transition shadow-sm whitespace-nowrap cursor-pointer">
+                Get Detailed Proposal <i class="fa-solid fa-arrow-right ml-1.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERIFIED STATISTICS BANNER (DEEP NAVY #06265C) -->
+<section class="py-16 px-4 sm:px-8 bg-[#06265C] text-white">
+  <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+    <div>
+      <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">5.85 <span class="text-[#FF6900]">MW</span></div>
+      <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">Commissioned Capacity</div>
+    </div>
+    <div>
+      <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">5.10 <span class="text-[#009FE3]">MW</span></div>
+      <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">PM-KUSUM Ground Solar</div>
+    </div>
+    <div>
+      <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">745 <span class="text-[#FFBF00]">kW</span></div>
+      <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">Rooftop Portfolio</div>
+    </div>
+    <div>
+      <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">100<span class="text-[#008C45]">%</span></div>
+      <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">DISCOM Clearance</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PROJECTS FROM POSTGRESQL DB (LIGHT GREY #F4F6F9) -->
+<section id="projects" class="py-20 px-4 sm:px-8 bg-[#F4F6F9]">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF6900]">Commissioned Portfolio</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#06265C] mt-1">Featured Executed Projects</h2>
+      </div>
+      <a href="/projects" class="btn-navy-secondary px-6 py-2.5 rounded-full text-xs font-bold">View All Projects →</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% if (projects && projects.length > 0) { %>
+        <% projects.forEach(p => { %>
+          <a href="/projects/<%= p.slug %>" class="solar-card rounded-2xl overflow-hidden group block">
+            <div class="relative h-56 overflow-hidden">
+              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= p.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <div class="absolute top-3 left-3 bg-[#06265C]/90 px-3 py-1 rounded-full text-[10px] font-bold text-white"><%= p.category %></div>
+              <div class="absolute bottom-3 right-3 bg-[#FF6900] px-3 py-1 rounded-full text-[11px] font-bold text-white"><%= p.capacity %> <%= p.capacityUnit %></div>
+            </div>
+            <div class="p-6 space-y-2">
+              <div class="text-xs font-semibold text-[#009FE3]"><%= p.location %>, <%= p.state %> · <%= p.installationYear %></div>
+              <h3 class="text-lg font-bold text-[#06265C] group-hover:text-[#009FE3] transition-colors"><%= p.title %></h3>
+              <p class="text-xs text-[#64748B] line-clamp-2"><%= p.description %></p>
+            </div>
+          </a>
+        <% }) %>
+      <% } else { %>
+        <div class="col-span-full solar-card rounded-2xl p-8 text-center text-sm text-[#64748B]">
+          No published projects found yet. Run <code>npm run seed</code> or publish projects from the Admin Panel.
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT CTA -->
+<section class="py-16 px-4 sm:px-8 bg-[#06265C] text-white text-center">
+  <div class="max-w-3xl mx-auto space-y-4">
+    <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Ready to Lower Your Power Costs?</h2>
+    <p class="text-sm text-slate-200">Schedule a zero-cost site survey with our engineering team in Ghaziabad, Delhi NCR, Haryana, UP, Rajasthan, or Maharashtra.</p>
+    <div class="pt-2">
+      <a href="/contact" class="btn-orange-primary px-8 py-3.5 rounded-full text-sm font-bold inline-flex items-center gap-2">
+        <span>Request Free Site Survey</span> <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script src="/js/calculator.js"></script>
+<%- include('../partials/footer') %>

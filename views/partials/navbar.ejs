@@ -1,0 +1,77 @@
+<header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-3 px-4 sm:px-8 xl:px-12 bg-white border-b border-[#E2E8F0]">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+    <a href="/" class="flex items-center group focus:outline-none flex-shrink-0">
+      <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-2 xl:gap-3 text-[13.5px]">
+      <a href="/" class="nav-pill-link <%= activePage === 'home' ? 'active' : '' %>">Home</a>
+      <a href="/about" class="nav-pill-link <%= activePage === 'about' ? 'active' : '' %>">About Us</a>
+      <div class="relative group">
+        <a href="/services" class="nav-pill-link <%= activePage === 'services' ? 'active' : '' %>">
+          <span>Services</span>
+          <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
+        </a>
+        <div class="nav-dropdown-pane w-80 p-2.5 rounded-2xl">
+          <a href="/services#rooftop" class="nav-dropdown-item group/item">
+            <div>
+              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900] transition-colors">Rooftop Solar EPC</div>
+              <div class="text-[11px] text-[#64748B] mt-0.5">Residential, RWA &amp; Commercial Systems</div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#FF6900] group-hover/item:translate-x-1 transition-all"></i>
+          </a>
+          <a href="/services#industrial" class="nav-dropdown-item group/item mt-1">
+            <div>
+              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3] transition-colors">Industrial Solar Sheds</div>
+              <div class="text-[11px] text-[#64748B] mt-0.5">MW-Scale Factory, Warehouse &amp; Ground Mount</div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#009FE3] group-hover/item:translate-x-1 transition-all"></i>
+          </a>
+          <a href="/services#engineering" class="nav-dropdown-item group/item mt-1">
+            <div>
+              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#008C45] transition-colors">DISCOM &amp; Net Metering</div>
+              <div class="text-[11px] text-[#64748B] mt-0.5">CEIG Approval, HT Grid Liaison &amp; O&amp;M</div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#008C45] group-hover/item:translate-x-1 transition-all"></i>
+          </a>
+        </div>
+      </div>
+      <a href="/projects" class="nav-pill-link <%= activePage === 'projects' ? 'active' : '' %>">Projects</a>
+      <a href="/contact" class="nav-pill-link <%= activePage === 'contact' ? 'active' : '' %>">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <a href="/contact" class="btn-orange-primary px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 group shadow-lg whitespace-nowrap">
+        <span>Get a Quote</span>
+        <i class="fa-solid fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1"></i>
+      </a>
+      <button id="mobileMenuBtn" class="lg:hidden w-10 h-10 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-center text-[#10213F] hover:text-[#009FE3]" aria-label="Menu">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobileDrawer" class="fixed inset-0 z-50 bg-white/95 backdrop-blur-2xl transition-transform duration-300 translate-x-full lg:hidden flex flex-col justify-between p-6 overflow-y-auto">
+  <div>
+    <div class="flex items-center justify-between pb-6 border-b border-[#E2E8F0]">
+      <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-10 w-auto object-contain">
+      <button id="closeDrawerBtn" class="w-10 h-10 rounded-full bg-[#F4F6F9] flex items-center justify-center text-[#10213F]">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col space-y-4 py-8 text-base font-semibold">
+      <a href="/" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Home</a>
+      <a href="/about" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">About Us</a>
+      <a href="/services" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Services</a>
+      <a href="/projects" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Projects</a>
+      <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact</a>
+    </nav>
+  </div>
+  <div class="pt-6 border-t border-[#E2E8F0]">
+    <a href="/contact" class="w-full btn-orange-primary py-3.5 rounded-xl font-bold flex items-center justify-center gap-2">
+      <span>Get a Quote</span>
+      <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+</div>

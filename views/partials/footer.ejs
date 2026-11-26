@@ -1,0 +1,118 @@
+<footer class="bg-[#041B40] border-t-4 border-[#FF6900] pt-16 pb-10 px-4 sm:px-8 text-sm text-slate-300">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
+      <div class="lg:col-span-4 space-y-4">
+        <a href="/" class="inline-block bg-white px-2.5 py-1.5 rounded-xl shadow-md">
+          <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-14 sm:h-16 w-auto object-contain">
+        </a>
+        <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FFBF00]">A new way to power</div>
+        <p class="text-sm text-slate-300 leading-relaxed max-w-sm"><%= content.companyIntro %></p>
+      </div>
+
+      <div class="lg:col-span-2 space-y-3.5">
+        <h5 class="text-sm font-extrabold text-white uppercase tracking-wider font-heading">Company</h5>
+        <ul class="space-y-2.5 text-slate-300">
+          <li><a href="/" class="hover:text-[#009FE3] transition-colors">Home</a></li>
+          <li><a href="/about" class="hover:text-[#009FE3] transition-colors">About Us</a></li>
+          <li><a href="/services" class="hover:text-[#009FE3] transition-colors">Services</a></li>
+          <li><a href="/projects" class="hover:text-[#009FE3] transition-colors">Projects</a></li>
+          <li><a href="/contact" class="hover:text-[#009FE3] transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3 space-y-3.5">
+        <h5 class="text-sm font-extrabold text-white uppercase tracking-wider font-heading">Solar Solutions</h5>
+        <ul class="space-y-2.5 text-slate-300">
+          <li><a href="/services#rooftop" class="hover:text-[#009FE3] transition-colors">Residential &amp; RWA Rooftop</a></li>
+          <li><a href="/services#industrial" class="hover:text-[#009FE3] transition-colors">Industrial Solar Sheds</a></li>
+          <li><a href="/services#epc" class="hover:text-[#009FE3] transition-colors">PM-KUSUM Ground Solar</a></li>
+          <li><a href="/services#engineering" class="hover:text-[#009FE3] transition-colors">DISCOM &amp; Net Metering</a></li>
+          <li><a href="/#calculator" class="hover:text-[#009FE3] transition-colors">Solar ROI Calculator</a></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3 space-y-3.5">
+        <h5 class="text-sm font-extrabold text-white uppercase tracking-wider font-heading">Head Office &amp; Support</h5>
+        <div class="space-y-2.5 text-slate-300">
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-building text-[#FF6900] mt-1"></i>
+            <span><%= content.address %></span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-phone text-[#009FE3]"></i>
+            <span><%= content.phone %></span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-envelope text-[#009FE3]"></i>
+            <a href="mailto:<%= content.email %>" class="hover:text-white transition-colors"><%= content.email %></a>
+          </div>
+        </div>
+        <div class="pt-1">
+          <a href="https://wa.me/919289044454" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#008C45] hover:bg-emerald-700 text-white font-semibold text-sm transition-colors">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>WhatsApp Engineering Desk</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>© 2026 JSN Renewable Energy Private Limited. All rights reserved. &bull; <span class="text-slate-200 font-semibold">A new way to power</span></div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="document.getElementById('termsModal').classList.remove('hidden')" class="text-slate-300 hover:text-[#FF6900] underline">Website Terms &amp; Privacy</button>
+        <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="text-slate-300 hover:text-[#FF6900] font-semibold flex items-center gap-1.5">
+          <span>Back to Top</span> <i class="fa-solid fa-arrow-up text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Cookie Consent & Terms Banner -->
+<div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl p-5 text-xs text-[#10213F]">
+  <div class="font-bold text-[#06265C] text-sm mb-1">Cookies &amp; Website Terms</div>
+  <p class="text-[#64748B] leading-relaxed mb-3">
+    We use essential session cookies and privacy-conscious location analytics (State/City) to improve JSN Renewable Energy services.
+    <button type="button" onclick="document.getElementById('termsModal').classList.remove('hidden')" class="text-[#009FE3] font-semibold underline">Read Terms</button>
+  </p>
+  <div class="flex items-center gap-2">
+    <button id="acceptCookiesBtn" class="flex-1 btn-orange-primary py-2 px-3 rounded-lg font-bold text-xs">Accept All</button>
+    <button id="rejectCookiesBtn" class="flex-1 bg-[#F4F6F9] hover:bg-[#E2E8F0] text-[#10213F] py-2 px-3 rounded-lg font-semibold text-xs border border-[#E2E8F0]">Reject</button>
+  </div>
+</div>
+
+<!-- Website Terms & Privacy Modal -->
+<div id="termsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E8F0] shadow-2xl space-y-3 text-xs text-[#10213F]">
+    <div class="flex justify-between items-center border-b border-[#E2E8F0] pb-3">
+      <h3 class="text-base font-extrabold text-[#06265C]">Website Terms &amp; Privacy Notice</h3>
+      <button type="button" onclick="document.getElementById('termsModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-[#F4F6F9] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="text-[#64748B] leading-relaxed">1. <strong>Solar Estimates:</strong> Calculator outputs are indicative engineering estimates subject to site survey, shading, and DISCOM tariff rules.</p>
+    <p class="text-[#64748B] leading-relaxed">2. <strong>Cookies &amp; IP Privacy:</strong> Essential cookies keep sessions secure. When accepted, masked IP and approximate State/City are logged for 90 days for security and traffic analytics.</p>
+    <div class="pt-2 flex justify-end gap-2">
+      <button type="button" onclick="document.getElementById('termsModal').classList.add('hidden')" class="btn-navy-secondary px-5 py-2 rounded-lg text-xs font-bold">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const getCookie = (n) => document.cookie.split('; ').find(r => r.startsWith(n + '='));
+    const banner = document.getElementById('cookieBanner');
+    if (banner && !getCookie('jsn_consent')) {
+      banner.classList.remove('hidden');
+    }
+    document.getElementById('acceptCookiesBtn')?.addEventListener('click', () => {
+      document.cookie = 'jsn_consent=accepted; path=/; max-age=15552000; SameSite=Lax';
+      banner?.classList.add('hidden');
+    });
+    document.getElementById('rejectCookiesBtn')?.addEventListener('click', () => {
+      document.cookie = 'jsn_consent=rejected; path=/; max-age=15552000; SameSite=Lax';
+      banner?.classList.add('hidden');
+    });
+  })();
+</script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  PUBLISHED
+  DRAFT
+}
+
+enum CapacityUnit {
+  kW
+  MW
+}
+
+model Admin {
+  id           Int             @id @default(autoincrement())
+  email        String          @unique
+  name         String
+  passwordHash String
+  lastLogin    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  activities   AdminActivity[]
+}
+
+model Project {
+  id               Int            @id @default(autoincrement())
+  title            String
+  slug             String         @unique
+  location         String
+  state            String
+  category         String
+  capacity         Float
+  capacityUnit     CapacityUnit   @default(kW)
+  installationYear Int
+  description      String         @db.Text
+  coverImage       String?
+  status           ProjectStatus  @default(PUBLISHED)
+  isFeatured       Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  images           ProjectImage[]
+
+  @@index([status, isFeatured])
+  @@index([category])
+}
+
+model ProjectImage {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  imagePath String
+  filename  String
+  mimeType  String
+  fileSize  Int
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+}
+
+model WebsiteContent {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique
+  heroHeading  String
+  heroSubhead  String   @db.Text
+  heroCtaText  String
+  heroCtaLink  String
+  companyIntro String   @db.Text
+  aboutContent String   @db.Text
+  phone        String
+  email        String
+  address      String   @db.Text
+  calcConfig   Json?
+  updatedAt    DateTime @updatedAt
+}
+
+model Visitor {
+  id        Int        @id @default(autoincrement())
+  visitorId String     @unique
+  ipMasked  String
+  city      String     @default("Unknown")
+  region    String     @default("Unknown")
+  country   String     @default("Unknown")
+  browser   String
+  os        String
+  device    String
+  firstSeen DateTime   @default(now())
+  lastSeen  DateTime   @default(now())
+  pageViews PageView[]
+
+  @@index([lastSeen])
+  @@index([region])
+}
+
+model PageView {
+  id        Int      @id @default(autoincrement())
+  visitorId String
+  path      String
+  referrer  String?
+  ipAddress String
+  city      String   @default("Unknown")
+  region    String   @default("Unknown")
+  country   String   @default("Unknown")
+  browser   String
+  os        String
+  device    String
+  createdAt DateTime @default(now())
+  visitor   Visitor  @relation(fields: [visitorId], references: [visitorId], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([visitorId, createdAt])
+}
+
+model AdminActivity {
+  id        Int      @id @default(autoincrement())
+  adminId   Int
+  action    String
+  entity    String
+  details   String?
+  createdAt DateTime @default(now())
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}

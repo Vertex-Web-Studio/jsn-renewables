@@ -1,0 +1,66 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<section class="pt-36 pb-16 px-4 sm:px-8 bg-[#06265C] text-white text-center">
+  <div class="max-w-4xl mx-auto space-y-3">
+    <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFBF00]">Direct Engineering Consultation</span>
+    <h1 class="text-4xl sm:text-5xl font-extrabold text-white">Contact JSN Renewable Energy</h1>
+    <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto">Schedule a zero-cost site survey, load feasibility study, or commercial solar proposal.</p>
+  </div>
+</section>
+
+<section class="py-20 px-4 sm:px-8 bg-[#F4F6F9]">
+  <div class="max-w-7xl mx-auto solar-card rounded-3xl p-6 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+    <div class="lg:col-span-5 space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#06265C]">Head Office &amp; Engineering Desk</h2>
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+          <div><div class="font-bold text-[#10213F]">Address</div><div class="text-[#64748B]"><%= content.address %></div></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF6900] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-phone"></i></div>
+          <div><div class="font-bold text-[#10213F]">Hotline</div><div class="text-[#64748B]"><%= content.phone %></div></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#008C45] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
+          <div><div class="font-bold text-[#10213F]">Email</div><div class="text-[#64748B]"><%= content.email %></div></div>
+        </div>
+      </div>
+      <a href="https://wa.me/919289044454" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#008C45] text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
+        <i class="fa-brands fa-whatsapp text-sm"></i> Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="lg:col-span-7">
+      <form id="mainContactForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Full Name *</label><input type="text" required placeholder="Your full name" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Phone Number *</label><input type="tel" required placeholder="+91 92890 44454" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Email *</label><input type="email" required placeholder="name@company.com" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">City / State</label><input type="text" placeholder="e.g. Ghaziabad, UP" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Solar Requirement</label>
+          <select class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]">
+            <option>Commercial Rooftop Solar</option>
+            <option>Industrial Factory Shed Solar</option>
+            <option>PM-KUSUM Ground Solar</option>
+            <option>Housing Society RWA Solar</option>
+            <option>Residential Rooftop Solar</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full btn-orange-primary py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+          <span>Submit Site Survey Request</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+      <div id="contactSuccessToast" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-[#008C45] text-[#008C45] text-xs font-semibold">
+        Thank you! Your request has been recorded. Our engineering team will connect shortly.
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

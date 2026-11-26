@@ -1,0 +1,63 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<% if (!project) { %>
+  <section class="pt-40 pb-24 px-4 text-center bg-white">
+    <h1 class="text-3xl font-extrabold text-[#06265C] mb-3">Project Not Found</h1>
+    <p class="text-sm text-[#64748B] mb-6">This project may have been unpublished or removed.</p>
+    <a href="/projects" class="btn-orange-primary px-6 py-3 rounded-full text-sm font-bold inline-block">Back to Projects</a>
+  </section>
+<% } else { %>
+  <section class="pt-36 pb-14 px-4 sm:px-8 bg-[#06265C] text-white">
+    <div class="max-w-7xl mx-auto space-y-2">
+      <div class="text-xs font-bold uppercase tracking-widest text-[#FFBF00]">
+        <a href="/" class="hover:underline">Home</a> / <a href="/projects" class="hover:underline">Projects</a> / <%= project.category %>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-white"><%= project.title %></h1>
+      <p class="text-sm text-slate-200"><%= project.capacity %> <%= project.capacityUnit %> &bull; <%= project.location %>, <%= project.state %> &bull; Commissioned <%= project.installationYear %></p>
+    </div>
+  </section>
+
+  <section class="py-16 px-4 sm:px-8 bg-white">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-8 space-y-8">
+        <img src="<%= project.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= project.title %>" class="w-full h-80 sm:h-[420px] object-cover rounded-2xl shadow-lg border border-[#E2E8F0]">
+
+        <div class="space-y-3">
+          <h2 class="text-2xl font-extrabold text-[#06265C]">Project Overview</h2>
+          <p class="text-sm sm:text-base text-[#10213F] leading-relaxed whitespace-pre-line"><%= project.description %></p>
+        </div>
+
+        <% if (project.images && project.images.length > 0) { %>
+          <div class="space-y-4">
+            <h3 class="text-xl font-bold text-[#06265C]">Project Gallery</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <% project.images.forEach(img => { %>
+                <a href="<%= img.imagePath %>" target="_blank" class="block overflow-hidden rounded-xl border border-[#E2E8F0] shadow-sm group">
+                  <img src="<%= img.imagePath %>" alt="<%= project.title %>" class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                </a>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="lg:col-span-4">
+        <div class="solar-card rounded-2xl p-6 space-y-5 sticky top-28">
+          <h3 class="text-lg font-extrabold text-[#06265C] pb-3 border-b border-[#E2E8F0]">Technical Specifications</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between"><span class="text-[#64748B]">Capacity:</span><strong class="text-[#FF6900]"><%= project.capacity %> <%= project.capacityUnit %></strong></div>
+            <div class="flex justify-between"><span class="text-[#64748B]">Category:</span><strong class="text-[#10213F]"><%= project.category %></strong></div>
+            <div class="flex justify-between"><span class="text-[#64748B]">Location:</span><strong class="text-[#10213F]"><%= project.location %>, <%= project.state %></strong></div>
+            <div class="flex justify-between"><span class="text-[#64748B]">Installation Year:</span><strong class="text-[#10213F]"><%= project.installationYear %></strong></div>
+          </div>
+          <a href="/contact" class="w-full btn-orange-primary py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+            <span>Request Similar Plant Quote</span> <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<%- include('../partials/footer') %>

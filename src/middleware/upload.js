@@ -1,0 +1,64 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const multer = require('multer');
+
+const UPLOAD_ROOT = path.resolve(__dirname, '../../public/uploads');
+const PROJECTS_DIR = path.join(UPLOAD_ROOT, 'projects');
+const GALLERY_DIR = path.join(UPLOAD_ROOT, 'gallery');
+
+[PROJECTS_DIR, GALLERY_DIR].forEach((dir) => {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+});
+
+const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+
+const storage = multer.diskStorage({
+  destination(req, file, cb) {
+    const sub = file.fieldname === 'galleryImages' ? GALLERY_DIR : PROJECTS_DIR;
+    cb(null, sub);
+  },
+  filename(req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const safeExt = ALLOWED_EXTS.has(ext) ? ext : '.jpg';
+    const unique = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${safeExt}`;
+    cb(null, unique);
+  }
+});
+
+function fileFilter(req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (!ALLOWED_MIMES.has(file.mimetype) || !ALLOWED_EXTS.has(ext)) {
+    return cb(new Error('Invalid file type. Only JPG, JPEG, PNG, and WebP images are allowed.'));
+  }
+  return cb(null, true);
+}
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 12
+  }
+});
+
+function toPublicUploadPath(file) {
+  const folder = file.fieldname === 'galleryImages' ? 'gallery' : 'projects';
+  return `/uploads/${folder}/${file.filename}`;
+}
+
+function deleteLocalUpload(publicPath) {
+  if (!publicPath || !publicPath.startsWith('/uploads/')) return false;
+  const rel = publicPath.replace(/^\/uploads\//, '');
+  const full = path.resolve(UPLOAD_ROOT, rel);
+  if (!full.startsWith(UPLOAD_ROOT)) return false;
+  if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+    fs.unlinkSync(full);
+    return true;
+  }
+  return false;
+}
+
+module.exports = { upload, toPublicUploadPath, deleteLocalUpload };

@@ -1,0 +1,370 @@
+﻿/**
+ * JSN Renewable Main Application Controller
+ * Handles Navigation, Quote Modal Wizard, Command Palette, and Interactive Components.
+ * (Photon canvas & audio FX removed per user specification for a clean, ultra-aesthetic look)
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  initNavbar();
+  initQuoteWizard();
+  initCommandPalette();
+  initPortfolioTabs();
+  initFaqAccordion();
+  initContactForm();
+});
+
+/* ---------------- 1. NAVBAR & MOBILE DRAWER ---------------- */
+function initNavbar() {
+  const navbar = document.getElementById('mainNavbar');
+  const mobileToggle = document.getElementById('mobileMenuBtn');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+  window.addEventListener('scroll', () => {
+    if (!navbar) return;
+    if (window.scrollY > 20) {
+      navbar.classList.add('bg-white/95', 'shadow-md', 'border-b', 'border-[#E2E8F0]');
+    } else {
+      navbar.classList.remove('shadow-md');
+      navbar.classList.add('bg-white', 'border-b', 'border-[#E2E8F0]');
+    }
+  });
+
+  if (mobileToggle && mobileDrawer) {
+    mobileToggle.addEventListener('click', () => {
+      mobileDrawer.classList.remove('translate-x-full');
+    });
+  }
+
+  if (closeDrawerBtn && mobileDrawer) {
+    closeDrawerBtn.addEventListener('click', () => {
+      mobileDrawer.classList.add('translate-x-full');
+    });
+  }
+
+  // Close drawer on clicking links
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      if (mobileDrawer) mobileDrawer.classList.add('translate-x-full');
+    });
+  });
+}
+
+/* ---------------- 2. AI SOLAR QUOTE WIZARD MODAL ---------------- */
+function initQuoteWizard() {
+  const modal = document.getElementById('quoteModal');
+  const openBtns = document.querySelectorAll('.open-quote-modal');
+  const closeBtn = document.getElementById('closeQuoteModal');
+
+  if (!modal) return;
+
+  openBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    });
+  }
+
+  // Backdrop click
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  });
+
+  // Wizard Step Switching
+  let currentStep = 1;
+  const stepCount = 4;
+  const nextBtn = document.getElementById('quoteNextBtn');
+  const prevBtn = document.getElementById('quotePrevBtn');
+  const submitBtn = document.getElementById('quoteSubmitBtn');
+  const progressBar = document.getElementById('quoteProgressBar');
+  const stepLabel = document.getElementById('quoteStepLabel');
+
+  const updateWizardStep = () => {
+    for (let i = 1; i <= stepCount; i++) {
+      const stepEl = document.getElementById(`quoteStep${i}`);
+      if (stepEl) {
+        stepEl.classList.toggle('hidden', i !== currentStep);
+      }
+    }
+
+    if (progressBar) {
+      progressBar.style.width = `${(currentStep / stepCount) * 100}%`;
+    }
+    if (stepLabel) {
+      stepLabel.textContent = `Step ${currentStep} of ${stepCount}`;
+    }
+
+    if (prevBtn) prevBtn.classList.toggle('hidden', currentStep === 1);
+    if (nextBtn) nextBtn.classList.toggle('hidden', currentStep === stepCount);
+    if (submitBtn) submitBtn.classList.toggle('hidden', currentStep !== stepCount);
+  };
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < stepCount) {
+        currentStep++;
+        updateWizardStep();
+      }
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 1) {
+        currentStep--;
+        updateWizardStep();
+      }
+    });
+  }
+
+  if (submitBtn) {
+    submitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Show proposal generated view
+      const resultBox = document.getElementById('quoteResultBox');
+      const wizardBody = document.getElementById('quoteWizardBody');
+      if (resultBox && wizardBody) {
+        wizardBody.classList.add('hidden');
+        resultBox.classList.remove('hidden');
+
+        // Confetti celebration if library is available
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ff7600', '#00d2ff', '#10b981', '#ffaa00']
+          });
+        }
+      }
+    });
+  }
+
+  const restartBtn = document.getElementById('quoteRestartBtn');
+  if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+      currentStep = 1;
+      const resultBox = document.getElementById('quoteResultBox');
+      const wizardBody = document.getElementById('quoteWizardBody');
+      if (resultBox && wizardBody) {
+        resultBox.classList.add('hidden');
+        wizardBody.classList.remove('hidden');
+        updateWizardStep();
+      }
+    });
+  }
+}
+
+/* ---------------- 3. COMMAND PALETTE (CTRL+K / SEARCH) ---------------- */
+function initCommandPalette() {
+  const palette = document.getElementById('commandPaletteModal');
+  const searchInput = document.getElementById('commandSearchInput');
+  const searchBtns = document.querySelectorAll('.open-search-palette');
+  const closeBtn = document.getElementById('closePaletteBtn');
+  const resultsList = document.getElementById('paletteResultsList');
+
+  if (!palette || !searchInput) return;
+
+  const openPalette = () => {
+    palette.classList.remove('hidden');
+    searchInput.value = '';
+    searchInput.focus();
+    renderFilteredItems('');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closePalette = () => {
+    palette.classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+
+  searchBtns.forEach(btn => btn.addEventListener('click', openPalette));
+  if (closeBtn) closeBtn.addEventListener('click', closePalette);
+
+  palette.addEventListener('click', (e) => {
+    if (e.target === palette) closePalette();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      if (palette.classList.contains('hidden')) {
+        openPalette();
+      } else {
+        closePalette();
+      }
+    }
+    if (e.key === 'Escape' && !palette.classList.contains('hidden')) {
+      closePalette();
+    }
+  });
+
+  const searchableIndex = [
+    { title: 'Solar ROI & Savings Calculator', cat: 'Interactive Tool', desc: 'Estimate 25-yr savings, payback period & CO2 offset', link: 'index.html#calculator' },
+    { title: 'Live Sun Position & Irradiance Simulator', cat: 'Interactive Tool', desc: '24-hour sun elevation, weather irradiance & rooftop solar generation', link: 'index.html#simulator' },
+    { title: 'Rooftop Solar Solutions', cat: 'Services', desc: 'High-efficiency residential, RWA & commercial rooftop solar', link: 'services.html#rooftop' },
+    { title: 'Industrial Solar EPC', cat: 'Services', desc: 'Turnkey MW-scale solar engineering, procurement & build', link: 'services.html#industrial' },
+    { title: 'Engineering & DISCOM Liaison', cat: 'Services', desc: 'PVSyst 3D simulation, CEIG clearance & HT net-metering', link: 'services.html#engineering' },
+    { title: 'Live SCADA IoT Telemetry', cat: 'Feature', desc: 'Real-time power generation & fleet monitoring dashboard', link: 'index.html#telemetry' },
+    { title: 'Commissioned Projects & Case Studies', cat: 'Portfolio', desc: 'Explore 5.85+ MW commissioned across Bhiwani, Bikaner, Jhajjar & Maharashtra', link: 'projects.html' },
+    { title: 'About JSN Renewable Energy', cat: 'Company', desc: 'Leadership (Nishar Alam & Vipin Kashyap), Wave City Ghaziabad HQ & 25-year warranty', link: 'about.html' },
+    { title: 'Get a Quote / Solar Proposal', cat: 'Action', desc: 'Instant solar quote wizard & free site survey', link: '#', action: 'openQuote' },
+    { title: 'Contact Us & Head Office', cat: 'Contact', desc: 'Wave City Ghaziabad HQ • +91 92890 44454 • info@jsnrenewable.com', link: 'contact.html' }
+  ];
+
+  function renderFilteredItems(query) {
+    if (!resultsList) return;
+    const q = query.toLowerCase().trim();
+    const matches = searchableIndex.filter(item => 
+      item.title.toLowerCase().includes(q) || 
+      item.desc.toLowerCase().includes(q) || 
+      item.cat.toLowerCase().includes(q)
+    );
+
+    if (matches.length === 0) {
+      resultsList.innerHTML = `
+        <div class="p-8 text-center text-slate-400">
+          <i class="fa-solid fa-magnifying-glass text-2xl mb-2 text-slate-500"></i>
+          <p>No results found for "${query}"</p>
+        </div>
+      `;
+      return;
+    }
+
+    resultsList.innerHTML = matches.map((item) => `
+      <a href="${item.link}" data-action="${item.action || ''}" class="palette-item flex items-center justify-between p-3.5 rounded-xl hover:bg-[#EAF6FC] hover:border-[#009FE3]/30 border border-transparent transition-all group">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#EAF6FC] flex items-center justify-center text-[#009FE3] group-hover:bg-[#009FE3]/15">
+            <i class="fa-solid ${getCategoryIcon(item.cat)} text-xs"></i>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-[#10213F] group-hover:text-[#06265C]">${item.title}</div>
+            <div class="text-xs text-[#64748B]">${item.desc}</div>
+          </div>
+        </div>
+        <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-[#F4F6F9] text-[#64748B] border border-[#E2E8F0]">${item.cat}</span>
+      </a>
+    `).join('');
+
+    resultsList.querySelectorAll('.palette-item').forEach(el => {
+      el.addEventListener('click', (e) => {
+        closePalette();
+        if (el.dataset.action === 'openQuote') {
+          e.preventDefault();
+          const qModal = document.getElementById('quoteModal');
+          if (qModal) qModal.classList.remove('hidden');
+        }
+      });
+    });
+  }
+
+  function getCategoryIcon(cat) {
+    switch (cat) {
+      case 'Tool': return 'fa-calculator';
+      case 'Services': return 'fa-solar-panel';
+      case 'Products': return 'fa-boxes-stacked';
+      case 'Portfolio': return 'fa-building';
+      case 'Industries': return 'fa-industry';
+      case 'Company': return 'fa-circle-info';
+      case 'Action': return 'fa-bolt';
+      default: return 'fa-arrow-right';
+    }
+  }
+
+  searchInput.addEventListener('input', (e) => {
+    renderFilteredItems(e.target.value);
+  });
+}
+
+/* ---------------- 4. PORTFOLIO TABS ---------------- */
+function initPortfolioTabs() {
+  const tabs = document.querySelectorAll('.project-tab-btn');
+  const projectCards = document.querySelectorAll('.project-card');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('bg-[#06265C]', 'text-white', 'border-[#06265C]'));
+      tabs.forEach(t => t.classList.add('bg-white', 'text-[#64748B]', 'border-[#E2E8F0]'));
+
+      tab.classList.remove('bg-white', 'text-[#64748B]', 'border-[#E2E8F0]');
+      tab.classList.add('bg-[#06265C]', 'text-white', 'border-[#06265C]');
+
+      const filter = tab.dataset.filter;
+      projectCards.forEach(card => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+}
+
+/* ---------------- 5. FAQ ACCORDION ---------------- */
+function initFaqAccordion() {
+  const faqItems = document.querySelectorAll('.faq-accordion-item');
+
+  faqItems.forEach(item => {
+    const trigger = item.querySelector('.faq-trigger');
+    const content = item.querySelector('.faq-content');
+    const icon = item.querySelector('.faq-icon');
+
+    if (trigger && content) {
+      trigger.addEventListener('click', () => {
+        const isOpen = !content.classList.contains('hidden');
+
+        // Close all
+        faqItems.forEach(other => {
+          other.querySelector('.faq-content')?.classList.add('hidden');
+          other.querySelector('.faq-icon')?.classList.remove('rotate-180');
+        });
+
+        if (!isOpen) {
+          content.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+        }
+      });
+    }
+  });
+}
+
+/* ---------------- 6. CONTACT FORM ---------------- */
+function initContactForm() {
+  const form = document.getElementById('mainContactForm');
+  const toast = document.getElementById('contactSuccessToast');
+
+  if (!form) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+
+    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Site Audit...';
+    submitBtn.disabled = true;
+
+    setTimeout(() => {
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+      form.reset();
+
+      if (toast) {
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 5000);
+      }
+    }, 1200);
+  });
+}

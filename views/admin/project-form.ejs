@@ -1,0 +1,116 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen bg-[#F4F6F9]">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-6 sm:p-8 space-y-6 overflow-x-hidden">
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-extrabold text-[#06265C]"><%= project ? 'Edit Project' : 'Add New Solar Project' %></h1>
+      <a href="/admin/projects" class="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#06265C]">← Back to Projects</a>
+    </div>
+
+    <div id="formMsg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+    <form id="projectForm" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <div><label class="block text-xs font-semibold mb-1">Project Title *</label><input type="text" name="title" required value="<%= project?.title || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+        <div><label class="block text-xs font-semibold mb-1">Slug (auto-generated if blank)</label><input type="text" name="slug" value="<%= project?.slug || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold mb-1">Location (City) *</label><input type="text" name="location" required value="<%= project?.location || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+          <div><label class="block text-xs font-semibold mb-1">State *</label><input type="text" name="state" required value="<%= project?.state || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1">Category *</label>
+            <select name="category" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
+              <% ['PM-KUSUM Ground Solar', 'Industrial Solar', 'Commercial Solar', 'Housing Societies', 'Residential Solar'].forEach(c => { %>
+                <option value="<%= c %>" <%= project?.category === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">Capacity *</label><input type="number" step="0.01" name="capacity" required value="<%= project?.capacity || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Unit</label>
+            <select name="capacityUnit" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
+              <option value="kW" <%= project?.capacityUnit === 'kW' ? 'selected' : '' %>>kW</option>
+              <option value="MW" <%= project?.capacityUnit === 'MW' ? 'selected' : '' %>>MW</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold mb-1">Installation Year *</label><input type="number" name="installationYear" required value="<%= project?.installationYear || 2026 %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Status</label>
+            <select name="status" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
+              <option value="PUBLISHED" <%= project?.status !== 'DRAFT' ? 'selected' : '' %>>Published</option>
+              <option value="DRAFT" <%= project?.status === 'DRAFT' ? 'selected' : '' %>>Draft</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Description *</label><textarea name="description" rows="4" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"><%= project?.description || '' %></textarea></div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+          <h3 class="text-sm font-bold text-[#06265C]">Cover &amp; Gallery Images</h3>
+          <% if (project?.coverImage) { %>
+            <img src="<%= project.coverImage %>" class="w-full h-36 object-cover rounded-xl border border-[#E2E8F0]">
+          <% } %>
+          <div><label class="block text-xs font-semibold mb-1">Upload Cover Image (JPG/PNG/WebP)</label><input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp" class="w-full text-xs"></div>
+          <div><label class="block text-xs font-semibold mb-1">Or Existing Cover Path</label><input type="text" name="coverImageUrl" value="<%= project?.coverImage || '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs"></div>
+          <div><label class="block text-xs font-semibold mb-1">Upload Gallery Images (Multiple)</label><input type="file" name="galleryImages" multiple accept="image/jpeg,image/png,image/webp" class="w-full text-xs"></div>
+          <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" name="isFeatured" <%= project?.isFeatured ? 'checked' : '' %>> Feature on Homepage</label>
+          <button type="submit" class="w-full btn-orange-primary py-3 rounded-xl text-sm font-bold"><%= project ? 'Update Project' : 'Create Project' %></button>
+        </div>
+      </div>
+    </form>
+
+    <% if (project && project.images && project.images.length > 0) { %>
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h3 class="text-sm font-bold text-[#06265C]">Existing Gallery Images</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+          <% project.images.forEach(img => { %>
+            <div class="border border-[#E2E8F0] rounded-xl p-2 space-y-2 bg-[#FAFCFF]">
+              <img src="<%= img.imagePath %>" class="w-full h-24 object-cover rounded-lg">
+              <button onclick="deleteGalleryImg(<%= project.id %>, <%= img.id %>)" class="w-full py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold">Delete</button>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  </main>
+</div>
+
+<script>
+  const projectId = <%= project ? project.id : 'null' %>;
+  document.getElementById('projectForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const url = projectId ? '/api/admin/projects/' + projectId : '/api/admin/projects';
+    const method = projectId ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'x-csrf-token': '<%= csrfToken %>' },
+      body: formData
+    });
+    const data = await res.json();
+    const msg = document.getElementById('formMsg');
+    msg.classList.remove('hidden');
+    if (res.ok) {
+      msg.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+      msg.textContent = 'Project saved! Redirecting...';
+      setTimeout(() => { window.location.href = '/admin/projects/' + data.project.id + '/edit'; }, 600);
+    } else {
+      msg.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+      msg.textContent = data.error || 'Error saving project';
+    }
+  });
+
+  async function deleteGalleryImg(pid, imgId) {
+    const res = await fetch(`/api/admin/projects/${pid}/images/${imgId}`, {
+      method: 'DELETE',
+      headers: { 'x-csrf-token': '<%= csrfToken %>' }
+    });
+    if (res.ok) window.location.reload();
+  }
+</script>
+</body></html>

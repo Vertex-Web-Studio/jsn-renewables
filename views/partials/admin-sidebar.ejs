@@ -1,0 +1,37 @@
+<aside class="w-64 bg-[#041B40] text-white min-h-screen flex flex-col justify-between flex-shrink-0 border-r border-[#06265C]">
+  <div>
+    <div class="p-6 border-b border-white/10 text-center">
+      <a href="/admin" class="inline-block bg-white px-3 py-1.5 rounded-xl">
+        <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-10 w-auto object-contain">
+      </a>
+      <div class="text-[10px] font-bold uppercase tracking-widest text-[#FFBF00] mt-2">A new way to power</div>
+    </div>
+
+    <nav class="p-4 space-y-1.5 text-sm font-semibold">
+      <a href="/admin" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'dashboard' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-gauge-high w-4"></i> <span>Dashboard</span>
+      </a>
+      <a href="/admin/projects" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'projects' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-solar-panel w-4"></i> <span>Projects</span>
+      </a>
+      <a href="/admin/content" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'content' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-pen-to-square w-4"></i> <span>Website Content</span>
+      </a>
+      <a href="/admin/analytics" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'analytics' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-chart-line w-4"></i> <span>Visitor Analytics</span>
+      </a>
+      <a href="/admin/settings" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'settings' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-gear w-4"></i> <span>Settings</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="p-4 border-t border-white/10 space-y-2">
+    <a href="/" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white">
+      <i class="fa-solid fa-arrow-up-right-from-square w-4"></i> <span>View Live Site</span>
+    </a>
+    <a href="/admin/logout" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-red-300 hover:bg-red-500/20 hover:text-white">
+      <i class="fa-solid fa-right-from-bracket w-4"></i> <span>Logout</span>
+    </a>
+  </div>
+</aside>
