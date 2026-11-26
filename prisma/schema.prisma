@@ -129,3 +129,28 @@ model AdminActivity {
 
   @@index([createdAt])
 }
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Lead {
+  id          Int        @id @default(autoincrement())
+  name        String
+  phone       String
+  email       String
+  cityState   String?
+  requirement String
+  monthlyBill String?
+  source      String     @default("contact")
+  status      LeadStatus @default(NEW)
+  ipAddress   String?
+  geoCity     String     @default("Unknown")
+  geoRegion   String     @default("Unknown")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}

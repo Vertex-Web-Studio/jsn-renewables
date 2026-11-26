@@ -108,6 +108,10 @@ class SolarCalculator {
           modal.classList.remove('hidden');
           const quoteBillInput = document.getElementById('quoteBillInput');
           if (quoteBillInput) quoteBillInput.value = this.billSlider.value;
+        } else {
+          const bill = encodeURIComponent(this.billSlider.value);
+          const cat = encodeURIComponent(this.propertySelect.value);
+          window.location.href = `/contact?bill=${bill}&category=${cat}`;
         }
       });
     }

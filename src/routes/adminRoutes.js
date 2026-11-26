@@ -16,7 +16,7 @@ router.get('/logout', authController.logout);
 
 router.get('/', requireAdminPage, async (req, res, next) => {
   try {
-    const [totalProjects, publishedProjects, draftProjects, recentProjects, recentAdminActivity, analytics] = await Promise.all([
+    const [totalProjects, publishedProjects, draftProjects, recentProjects, recentAdminActivity, analytics, recentLeads, newLeadsCount] = await Promise.all([
       prisma.project.count(),
       prisma.project.count({ where: { status: 'PUBLISHED' } }),
       prisma.project.count({ where: { status: 'DRAFT' } }),
@@ -26,7 +26,9 @@ router.get('/', requireAdminPage, async (req, res, next) => {
         take: 6,
         include: { admin: { select: { name: true, email: true } } }
       }),
-      analyticsService.getAnalyticsOverview()
+      analyticsService.getAnalyticsOverview(),
+      prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }).catch(() => []),
+      prisma.lead.count({ where: { status: 'NEW' } }).catch(() => 0)
     ]);
 
     const recentVisitors = await analyticsService.getRecentActivity(10);
@@ -36,8 +38,9 @@ router.get('/', requireAdminPage, async (req, res, next) => {
       title: 'Dashboard | JSN Admin Panel',
       adminSection: 'dashboard',
       adminName: req.session.adminName || req.session.adminEmail,
-      stats: { totalProjects, publishedProjects, draftProjects, ...analytics },
+      stats: { totalProjects, publishedProjects, draftProjects, newLeadsCount, ...analytics },
       recentProjects,
+      recentLeads,
       recentVisitors,
       recentAdminActivity,
       dailySeries
@@ -118,6 +121,20 @@ router.get('/analytics', requireAdminPage, async (req, res, next) => {
       dailySeries,
       popularPages,
       recentActivity
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/leads', requireAdminPage, async (req, res, next) => {
+  try {
+    const leads = await prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 200 });
+    res.render('admin/leads', {
+      title: 'Leads & Quotes | JSN Admin Panel',
+      adminSection: 'leads',
+      adminName: req.session.adminName || req.session.adminEmail,
+      leads
     });
   } catch (err) {
     next(err);

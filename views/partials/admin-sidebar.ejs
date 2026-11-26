@@ -1,10 +1,32 @@
-<aside class="w-64 bg-[#041B40] text-white min-h-screen flex flex-col justify-between flex-shrink-0 border-r border-[#06265C]">
+<!-- Mobile Admin Top Header -->
+<header class="lg:hidden sticky top-0 z-40 bg-[#041B40] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 shadow-md">
+  <a href="/admin" class="inline-flex items-center gap-2.5">
+    <span class="bg-white px-2.5 py-1 rounded-lg">
+      <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-7 w-auto object-contain">
+    </span>
+    <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFBF00]">Admin</span>
+  </a>
+  <button id="adminMobileMenuBtn" type="button" aria-label="Open admin menu" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+    <i class="fa-solid fa-bars text-base"></i>
+  </button>
+</header>
+
+<!-- Mobile Backdrop -->
+<div id="adminSidebarOverlay" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+<!-- Responsive Sidebar Drawer -->
+<aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#041B40] text-white min-h-screen flex flex-col justify-between flex-shrink-0 border-r border-[#06265C] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out">
   <div>
-    <div class="p-6 border-b border-white/10 text-center">
-      <a href="/admin" class="inline-block bg-white px-3 py-1.5 rounded-xl">
-        <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-10 w-auto object-contain">
-      </a>
-      <div class="text-[10px] font-bold uppercase tracking-widest text-[#FFBF00] mt-2">A new way to power</div>
+    <div class="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between lg:block lg:text-center">
+      <div>
+        <a href="/admin" class="inline-block bg-white px-3 py-1.5 rounded-xl">
+          <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-9 sm:h-10 w-auto object-contain">
+        </a>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-[#FFBF00] mt-2">A new way to power</div>
+      </div>
+      <button id="adminSidebarClose" type="button" aria-label="Close admin menu" class="lg:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
     </div>
 
     <nav class="p-4 space-y-1.5 text-sm font-semibold">
@@ -13,6 +35,9 @@
       </a>
       <a href="/admin/projects" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'projects' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
         <i class="fa-solid fa-solar-panel w-4"></i> <span>Projects</span>
+      </a>
+      <a href="/admin/leads" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'leads' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
+        <i class="fa-solid fa-inbox w-4"></i> <span>Quotes &amp; Leads</span>
       </a>
       <a href="/admin/content" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'content' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
         <i class="fa-solid fa-pen-to-square w-4"></i> <span>Website Content</span>
@@ -35,3 +60,26 @@
     </a>
   </div>
 </aside>
+
+<script>
+  (function () {
+    const sidebar = document.getElementById('adminSidebar');
+    const overlay = document.getElementById('adminSidebarOverlay');
+    const openBtn = document.getElementById('adminMobileMenuBtn');
+    const closeBtn = document.getElementById('adminSidebarClose');
+    if (!sidebar) return;
+
+    function openMenu() {
+      sidebar.classList.remove('-translate-x-full');
+      overlay?.classList.remove('hidden');
+    }
+    function closeMenu() {
+      sidebar.classList.add('-translate-x-full');
+      overlay?.classList.add('hidden');
+    }
+
+    openBtn?.addEventListener('click', openMenu);
+    closeBtn?.addEventListener('click', closeMenu);
+    overlay?.addEventListener('click', closeMenu);
+  })();
+</script>

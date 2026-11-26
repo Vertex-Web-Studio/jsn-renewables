@@ -1,0 +1,107 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-[#F4F6F9] lg:flex">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#06265C]">Customer Quotes &amp; Site Survey Leads</h1>
+        <p class="text-xs text-[#64748B]">All inquiries submitted from the Contact page &amp; Solar Calculator appear here in real time.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="enableDesktopNotifBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#06265C] hover:bg-[#EAF6FC] inline-flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-bell text-[#FF6900]"></i> <span>Enable Desktop Alerts</span>
+        </button>
+        <a href="/admin/settings" class="btn-orange-primary px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button"></i> <span>Offline Push Setup</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#E2E8F0] overflow-x-auto">
+      <table class="w-full min-w-[780px] text-xs text-left">
+        <thead class="bg-[#FAFCFF] border-b border-[#E2E8F0] text-[#64748B] uppercase">
+          <tr>
+            <th class="p-4">Customer</th>
+            <th class="p-4">Contact</th>
+            <th class="p-4">Requirement</th>
+            <th class="p-4">Location</th>
+            <th class="p-4">Status</th>
+            <th class="p-4">Submitted</th>
+            <th class="p-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E2E8F0]">
+          <% if (!leads || leads.length === 0) { %>
+            <tr>
+              <td colspan="7" class="p-8 text-center text-[#64748B]">No customer quote requests yet. New submissions from `/contact` will appear here automatically.</td>
+            </tr>
+          <% } %>
+          <% (leads || []).forEach(l => { %>
+            <tr data-lead-id="<%= l.id %>">
+              <td class="p-4">
+                <div class="font-bold text-[#06265C]"><%= l.name %></div>
+                <div class="text-[11px] text-[#64748B]">Source: <%= l.source %></div>
+              </td>
+              <td class="p-4 space-y-1">
+                <div><a href="tel:<%= l.phone %>" class="font-semibold text-[#009FE3] hover:underline"><%= l.phone %></a></div>
+                <div><a href="mailto:<%= l.email %>" class="text-[#64748B] hover:underline"><%= l.email %></a></div>
+              </td>
+              <td class="p-4">
+                <div class="font-semibold text-[#10213F]"><%= l.requirement %></div>
+                <% if (l.monthlyBill) { %><div class="text-[11px] text-[#FF6900] font-semibold">Bill: ₹<%= l.monthlyBill %></div><% } %>
+              </td>
+              <td class="p-4">
+                <div class="text-[#10213F]"><%= l.cityState || '—' %></div>
+                <div class="text-[10px] text-[#64748B]"><%= l.geoCity %>, <%= l.geoRegion %></div>
+              </td>
+              <td class="p-4">
+                <select onchange="updateLeadStatus(<%= l.id %>, this.value)" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-[#06265C]">
+                  <option value="NEW" <%= l.status === 'NEW' ? 'selected' : '' %>>NEW</option>
+                  <option value="CONTACTED" <%= l.status === 'CONTACTED' ? 'selected' : '' %>>CONTACTED</option>
+                  <option value="CLOSED" <%= l.status === 'CLOSED' ? 'selected' : '' %>>CLOSED</option>
+                </select>
+              </td>
+              <td class="p-4 text-[#64748B] whitespace-nowrap"><%= new Date(l.createdAt).toLocaleString() %></td>
+              <td class="p-4 whitespace-nowrap space-x-1.5">
+                <a href="https://wa.me/<%= l.phone.replace(/\D/g, '') %>" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#008C45] font-semibold inline-flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                <button onclick="deleteLead(<%= l.id %>)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold cursor-pointer">Delete</button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  const csrfToken = '<%= csrfToken %>';
+
+  async function updateLeadStatus(id, status) {
+    const res = await fetch('/api/admin/leads/' + id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+      body: JSON.stringify({ status })
+    });
+    if (!res.ok) alert('Failed to update status.');
+  }
+
+  async function deleteLead(id) {
+    if (!confirm('Delete this customer lead?')) return;
+    const res = await fetch('/api/admin/leads/' + id, {
+      method: 'DELETE',
+      headers: { 'x-csrf-token': csrfToken }
+    });
+    if (res.ok) location.reload();
+  }
+
+  document.getElementById('enableDesktopNotifBtn')?.addEventListener('click', async () => {
+    if (!('Notification' in window)) return alert('Desktop notifications are not supported in this browser.');
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      new Notification('JSN Solar Admin Alerts Enabled', { body: 'You will receive desktop alerts for new leads while this tab is open.' });
+    }
+  });
+</script>
+</body></html>

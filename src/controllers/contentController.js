@@ -72,4 +72,4 @@ async function updateContent(req, res, next) {
   }
 }
 
-module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent };
+module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, clearContentCache };

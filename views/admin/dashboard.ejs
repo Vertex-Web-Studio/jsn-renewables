@@ -1,8 +1,8 @@
 <%- include('../partials/head') %>
-<div class="flex min-h-screen bg-[#F4F6F9]">
+<div class="min-h-screen bg-[#F4F6F9] lg:flex">
   <%- include('../partials/admin-sidebar') %>
 
-  <main class="flex-1 p-6 sm:p-8 space-y-8 overflow-x-hidden">
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 overflow-x-hidden">
     <div class="flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-2xl font-extrabold text-[#06265C]">Dashboard Overview</h1>
@@ -48,6 +48,34 @@
       </div>
     </div>
 
+    <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0]">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-base font-bold text-[#06265C]">Recent Customer Enquiries (<%= stats.newLeadsCount || 0 %> New)</h2>
+        <a href="/admin/leads" class="text-xs font-bold text-[#FF6900]">View All Leads →</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[600px] text-xs text-left">
+          <thead class="text-[#64748B] border-b border-[#E2E8F0]">
+            <tr><th class="py-2">Name</th><th class="py-2">Phone</th><th class="py-2">Requirement</th><th class="py-2">Location</th><th class="py-2">Status</th></tr>
+          </thead>
+          <tbody class="divide-y divide-[#E2E8F0]">
+            <% if (!recentLeads || recentLeads.length === 0) { %>
+              <tr><td colspan="5" class="py-4 text-center text-[#64748B]">No customer enquiries yet.</td></tr>
+            <% } %>
+            <% (recentLeads || []).forEach(l => { %>
+              <tr>
+                <td class="py-2 font-bold text-[#06265C]"><%= l.name %></td>
+                <td class="py-2 text-[#009FE3] font-semibold"><%= l.phone %></td>
+                <td class="py-2"><%= l.requirement %></td>
+                <td class="py-2 text-[#64748B]"><%= l.cityState || l.geoCity %></td>
+                <td class="py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold <%= l.status === 'NEW' ? 'bg-orange-50 text-[#FF6900]' : 'bg-emerald-50 text-[#008C45]' %>"><%= l.status %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0]">
         <h2 class="text-base font-bold text-[#06265C] mb-3">Recent Visitor Activity</h2>
@@ -78,6 +106,7 @@
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   const series = <%- JSON.stringify(dailySeries) %>;
   const ctx = document.getElementById('dashTrafficChart');

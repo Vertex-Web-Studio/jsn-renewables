@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const prisma = require('../config/prisma');
+const { clearAdminCache } = require('../middleware/auth');
 const { validateLogin } = require('../validators/authValidator');
 
 async function login(req, res, next) {
@@ -126,6 +127,7 @@ async function changeCredentials(req, res, next) {
       select: { id: true, email: true, name: true }
     });
 
+    clearAdminCache(admin.id);
     req.session.adminEmail = updated.email;
     req.session.adminName = updated.name;
 

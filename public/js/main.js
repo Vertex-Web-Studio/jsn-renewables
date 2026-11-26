@@ -344,27 +344,71 @@ function initFaqAccordion() {
 function initContactForm() {
   const form = document.getElementById('mainContactForm');
   const toast = document.getElementById('contactSuccessToast');
+  const errToast = document.getElementById('contactErrorToast');
 
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  const params = new URLSearchParams(window.location.search);
+  const billParam = params.get('bill');
+  const catParam = params.get('category');
+  const billInput = document.getElementById('contactMonthlyBill');
+  const reqSelect = document.getElementById('contactRequirementSelect');
+  if (billInput && billParam) billInput.value = billParam;
+  if (reqSelect && catParam) {
+    if (catParam === 'residential') reqSelect.value = 'Residential Rooftop Solar';
+    else if (catParam === 'commercial') reqSelect.value = 'Commercial Rooftop Solar';
+    else if (catParam === 'industrial') reqSelect.value = 'Industrial Factory Shed Solar';
+  }
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
+    if (toast) toast.classList.add('hidden');
+    if (errToast) errToast.classList.add('hidden');
 
-    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Site Audit...';
+    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting Request...';
     submitBtn.disabled = true;
 
-    setTimeout(() => {
+    const payload = {
+      name: form.elements['name']?.value || '',
+      phone: form.elements['phone']?.value || '',
+      email: form.elements['email']?.value || '',
+      cityState: form.elements['cityState']?.value || '',
+      requirement: form.elements['requirement']?.value || 'Solar Consultation',
+      monthlyBill: form.elements['monthlyBill']?.value || '',
+      source: billParam ? 'calculator' : 'contact'
+    };
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        form.reset();
+        if (toast) {
+          toast.textContent = data.message || 'Thank you! Your request has been recorded.';
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 8000);
+        }
+      } else {
+        if (errToast) {
+          errToast.textContent = data.error || 'Could not submit your request. Please check your details.';
+          errToast.classList.remove('hidden');
+        }
+      }
+    } catch (_) {
+      if (errToast) {
+        errToast.textContent = 'Network error while submitting request. Please try again.';
+        errToast.classList.remove('hidden');
+      }
+    } finally {
       submitBtn.innerHTML = originalText;
       submitBtn.disabled = false;
-      form.reset();
-
-      if (toast) {
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 5000);
-      }
-    }, 1200);
+    }
   });
 }

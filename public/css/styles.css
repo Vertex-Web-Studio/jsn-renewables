@@ -175,7 +175,6 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 .btn-orange-primary:hover {
   background-color: var(--hover-orange);
-  transform: translateY(-2px);
   box-shadow: 0 8px 22px rgba(255, 105, 0, 0.36);
 }
 

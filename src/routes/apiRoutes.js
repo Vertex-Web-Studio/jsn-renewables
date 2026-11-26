@@ -3,6 +3,7 @@ const authController = require('../controllers/authController');
 const projectController = require('../controllers/projectController');
 const contentController = require('../controllers/contentController');
 const analyticsController = require('../controllers/analyticsController');
+const leadController = require('../controllers/leadController');
 const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
 const { loginLimiter } = require('../middleware/rateLimit');
@@ -13,10 +14,11 @@ const router = express.Router();
 // Health check
 router.get('/health', (req, res) => res.json({ status: 'ok', service: 'jsn-renewable-energy' }));
 
-// Public Content & Projects APIs
+// Public Content, Projects & Lead Submission APIs
 router.get('/content', contentController.getContent);
 router.get('/projects', projectController.listPublicProjects);
 router.get('/projects/:slug', projectController.getPublicProjectBySlug);
+router.post('/leads', leadController.createLead);
 
 // Admin Auth & Credentials APIs
 router.post('/admin/login', loginLimiter, verifyCsrf, authController.login);
@@ -58,8 +60,15 @@ router.post(
 router.put('/admin/projects/:id/images/reorder', requireAdminApi, verifyCsrf, projectController.reorderGalleryImages);
 router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf, projectController.deleteGalleryImage);
 
-// Admin Content API
+// Admin Content & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
+router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);
+router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, leadController.sendTestNotification);
+
+// Admin Leads APIs
+router.get('/admin/leads', requireAdminApi, leadController.listAdminLeads);
+router.patch('/admin/leads/:id', requireAdminApi, verifyCsrf, leadController.updateLeadStatus);
+router.delete('/admin/leads/:id', requireAdminApi, verifyCsrf, leadController.deleteLead);
 
 // Admin Analytics APIs
 router.get('/admin/analytics/overview', requireAdminApi, analyticsController.overview);
