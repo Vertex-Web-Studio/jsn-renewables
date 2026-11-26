@@ -1,5 +1,19 @@
 const crypto = require('crypto');
-const geoip = require('geoip-lite');
+
+let geoip = null;
+let geoipLoadAttempted = false;
+
+function getGeoip() {
+  if (!geoipLoadAttempted) {
+    geoipLoadAttempted = true;
+    try {
+      geoip = require('geoip-lite');
+    } catch (_) {
+      geoip = null;
+    }
+  }
+  return geoip;
+}
 
 function getClientIp(req) {
   const cf = req.headers['cf-connecting-ip'];
@@ -22,20 +36,38 @@ function maskIp(ip = '') {
   return 'xxx.xxx.x.x';
 }
 
-function lookupGeoLocation(ip = '') {
+function lookupGeoLocation(ip = '', req = null) {
+  if (req && req.headers) {
+    const vCity = req.headers['x-vercel-ip-city'];
+    const vRegion = req.headers['x-vercel-ip-country-region'];
+    const vCountry = req.headers['x-vercel-ip-country'];
+    if (vCity || vRegion || vCountry) {
+      return {
+        city: vCity ? decodeURIComponent(String(vCity)) : 'Unknown',
+        region: vRegion ? String(vRegion) : 'Unknown',
+        country: vCountry ? String(vCountry) : 'Unknown'
+      };
+    }
+  }
+
   const clean = String(ip).replace(/^::ffff:/, '').trim();
   if (!clean || clean === '127.0.0.1' || clean === '::1' || clean.startsWith('192.168.') || clean.startsWith('10.')) {
     return { city: 'Localhost', region: 'Local Network', country: 'Local' };
   }
-  const geo = geoip.lookup(clean);
-  if (!geo) {
-    return { city: 'Unknown', region: 'Unknown', country: 'Unknown' };
-  }
-  return {
-    city: geo.city || 'Unknown',
-    region: geo.region || 'Unknown',
-    country: geo.country || 'Unknown'
-  };
+
+  try {
+    const engine = getGeoip();
+    const geo = engine ? engine.lookup(clean) : null;
+    if (geo) {
+      return {
+        city: geo.city || 'Unknown',
+        region: geo.region || 'Unknown',
+        country: geo.country || 'Unknown'
+      };
+    }
+  } catch (_) {}
+
+  return { city: 'Unknown', region: 'Unknown', country: 'Unknown' };
 }
 
 function getVisitorFingerprint(ip, ua) {

@@ -26,11 +26,13 @@ async function trackPageView(req, res, next) {
 
     const rawIp = getClientIp(req);
     const ipMasked = maskIp(rawIp);
-    const geo = lookupGeoLocation(rawIp);
+    const geo = lookupGeoLocation(rawIp, req);
     const ua = req.headers['user-agent'] || '';
     const { browser, os, device } = parseUserAgent(ua);
     const referrer = (req.headers['referer'] || '').slice(0, 255) || null;
     const visitPath = (req.path || '/').slice(0, 255);
+
+    if (!process.env.DATABASE_URL) return next();
 
     setImmediate(async () => {
       try {

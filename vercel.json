@@ -2,7 +2,8 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{views/**,public/**,prisma/**}"
+      "includeFiles": "{views/**,prisma/**}",
+      "excludeFiles": "node_modules/geoip-lite/data/**"
     }
   },
   "rewrites": [
