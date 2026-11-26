@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const { getClientIp, maskIp, lookupGeoLocation } = require('../utils/ipPrivacy');
+const { normalizeIndianPhone } = require('../utils/phoneUtils');
 const { getSiteContentSafe, clearContentCache } = require('./contentController');
 
 async function dispatchSystemAlert(lead) {
@@ -66,8 +67,9 @@ async function createLead(req, res, next) {
     if (name.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });
     }
-    if (phone.replace(/\D/g, '').length < 8) {
-      return res.status(400).json({ error: 'Please enter a valid phone number.' });
+    const phoneNorm = normalizeIndianPhone(phone);
+    if (!phoneNorm.valid) {
+      return res.status(400).json({ error: 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).' });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
@@ -84,7 +86,7 @@ async function createLead(req, res, next) {
     const lead = await prisma.lead.create({
       data: {
         name: name.slice(0, 100),
-        phone: phone.slice(0, 30),
+        phone: phoneNorm.e164,
         email: email.slice(0, 120),
         cityState,
         requirement,

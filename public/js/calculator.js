@@ -1,233 +1,318 @@
 ﻿/**
- * JSN Renewable Solar ROI & Savings Calculator Engine
- * Graph-free engineering & financial estimator aligned with Indian solar EPC benchmarks.
+ * JSN Renewable Energy — Solar Savings, RWA & PM Surya Ghar Subsidy Calculator
+ * Single-source-of-truth configuration injected from backend (#solarConfigData).
  */
 
 class SolarCalculator {
   constructor() {
-    this.currency = 'INR';
-    this.currencySymbols = { INR: '₹', USD: '$', EUR: '€' };
-    this.rates = {
-      INR: {
-        billMin: 3000,
-        billMax: 300000,
-        billDefault: 18000,
-        billStep: 1000,
-        batteryPerKWp: 18000,
-        categories: {
-          residential: { tariffPerKWh: 7.5, costPerKWp: 54000, costLargePerKWp: 49000, efficiencyFactor: 1.0, incentiveLabel: 'PM Surya Ghar Subsidy' },
-          commercial: { tariffPerKWh: 9.5, costPerKWp: 48000, costLargePerKWp: 45000, efficiencyFactor: 1.04, incentiveLabel: 'AD Tax Benefit (40%)' },
-          industrial: { tariffPerKWh: 8.5, costPerKWp: 44000, costLargePerKWp: 41000, efficiencyFactor: 1.08, incentiveLabel: 'AD Tax Benefit (40%)' }
-        }
-      },
-      USD: {
-        billMin: 80,
-        billMax: 5000,
-        billDefault: 280,
-        billStep: 20,
-        batteryPerKWp: 550,
-        categories: {
-          residential: { tariffPerKWh: 0.18, costPerKWp: 1800, costLargePerKWp: 1650, efficiencyFactor: 1.0, incentiveLabel: 'Federal ITC (30%)' },
-          commercial: { tariffPerKWh: 0.16, costPerKWp: 1650, costLargePerKWp: 1500, efficiencyFactor: 1.04, incentiveLabel: 'ITC + MACRS Benefit' },
-          industrial: { tariffPerKWh: 0.14, costPerKWp: 1500, costLargePerKWp: 1380, efficiencyFactor: 1.08, incentiveLabel: 'ITC + MACRS Benefit' }
-        }
-      },
-      EUR: {
-        billMin: 70,
-        billMax: 4500,
-        billDefault: 240,
-        billStep: 20,
-        batteryPerKWp: 500,
-        categories: {
-          residential: { tariffPerKWh: 0.26, costPerKWp: 1650, costLargePerKWp: 1500, efficiencyFactor: 1.0, incentiveLabel: 'Solar Rebate Est.' },
-          commercial: { tariffPerKWh: 0.22, costPerKWp: 1500, costLargePerKWp: 1380, efficiencyFactor: 1.04, incentiveLabel: 'Tax Depreciation Est.' },
-          industrial: { tariffPerKWh: 0.19, costPerKWp: 1380, costLargePerKWp: 1250, efficiencyFactor: 1.08, incentiveLabel: 'Tax Depreciation Est.' }
-        }
-      }
-    };
-
+    const raw = document.getElementById('solarConfigData')?.textContent || '{}';
+    this.config = JSON.parse(raw);
+    this.categories = new Map((this.config.categories || []).map((c) => [c.key, c]));
+    this.specialStates = new Set(this.config.specialStates || []);
+    this.lastResult = null;
     this.init();
   }
 
   init() {
     this.cacheElements();
-    if (!this.billSlider) return;
-
-    const section = document.getElementById('calculator');
-    this.yieldPerKwYear = parseFloat(section?.dataset.yieldPerKw) || 1400;
-    this.sqFtPerKw = parseFloat(section?.dataset.sqftPerKw) || 100;
-
+    if (!this.propertySelect || !this.capacityInput) return;
     this.bindEvents();
     this.updateCalculation();
   }
 
   cacheElements() {
-    this.billSlider = document.getElementById('calcBillSlider');
-    this.billValueDisplay = document.getElementById('calcBillDisplay');
-    this.roofSlider = document.getElementById('calcRoofSlider');
-    this.roofValueDisplay = document.getElementById('calcRoofDisplay');
     this.propertySelect = document.getElementById('calcPropertyType');
+    this.stateSelect = document.getElementById('calcState');
+    this.standardBox = document.getElementById('calcStandardCapacityBox');
+    this.capacityInput = document.getElementById('calcCapacityInput');
+    this.capacityBadge = document.getElementById('calcCapacityBadge');
+    this.capMinusBtn = document.getElementById('calcCapMinus');
+    this.capPlusBtn = document.getElementById('calcCapPlus');
+    this.presetBtns = document.querySelectorAll('.calc-cap-preset');
+
+    this.rwaBox = document.getElementById('calcRwaBox');
+    this.rwaHousesInput = document.getElementById('calcRwaHouses');
+    this.rwaCapacityInput = document.getElementById('calcRwaCapacity');
+    this.rwaLimitInfo = document.getElementById('calcRwaLimitInfo');
+
     this.batteryToggle = document.getElementById('calcBatteryToggle');
-    this.currencySelect = document.getElementById('calcCurrency');
+    this.eligibilityBox = document.getElementById('calcEligibilityBox');
 
     // Outputs
+    this.selectedCatOut = document.getElementById('calcSelectedCategoryOut');
     this.systemSizeOut = document.getElementById('calcSystemSize');
-    this.roofUsedOut = document.getElementById('calcRoofUsed');
-    this.roofWarningEl = document.getElementById('calcRoofWarning');
+    this.monthlyGenOut = document.getElementById('calcMonthlyGen');
+    this.annualGenOut = document.getElementById('calcAnnualGen');
     this.monthlySavingsOut = document.getElementById('calcMonthlySavings');
     this.annualSavingsOut = document.getElementById('calcAnnualSavings');
-    this.annualGenOut = document.getElementById('calcAnnualGen');
+    this.roofUsedOut = document.getElementById('calcRoofUsed');
     this.paybackPeriodOut = document.getElementById('calcPaybackPeriod');
     this.annualRoiOut = document.getElementById('calcAnnualRoi');
     this.grossCostOut = document.getElementById('calcGrossCost');
     this.incentiveLabelOut = document.getElementById('calcIncentiveLabel');
     this.subsidyValueOut = document.getElementById('calcSubsidyValue');
+    this.subsidyNoteOut = document.getElementById('calcSubsidyNote');
     this.netCostOut = document.getElementById('calcNetCost');
     this.lifetimeSavingsOut = document.getElementById('calcLifetimeSavings');
-    this.co2OffsetOut = document.getElementById('calcCo2Offset');
-    this.treesPlantedOut = document.getElementById('calcTreesPlanted');
+
+    // Quote Form
+    this.leadForm = document.getElementById('calcLeadForm');
+    this.leadSuccess = document.getElementById('calcLeadSuccess');
+    this.leadError = document.getElementById('calcLeadError');
+    this.waBtn = document.getElementById('calcWhatsAppBtn');
   }
 
   bindEvents() {
-    this.billSlider.addEventListener('input', () => this.updateCalculation());
-    this.roofSlider.addEventListener('input', () => this.updateCalculation());
     this.propertySelect.addEventListener('change', () => this.updateCalculation());
-    this.batteryToggle.addEventListener('change', () => this.updateCalculation());
+    this.stateSelect.addEventListener('change', () => this.updateCalculation());
+    this.batteryToggle?.addEventListener('change', () => this.updateCalculation());
 
-    if (this.currencySelect) {
-      this.currencySelect.addEventListener('change', (e) => {
-        this.setCurrency(e.target.value);
+    this.capacityInput.addEventListener('input', () => this.updateCalculation());
+    this.capMinusBtn?.addEventListener('click', () => {
+      const curr = Math.max(1, Math.round(parseFloat(this.capacityInput.value) || 1));
+      this.capacityInput.value = Math.max(1, curr - 1);
+      this.updateCalculation();
+    });
+    this.capPlusBtn?.addEventListener('click', () => {
+      const curr = Math.max(0, Math.round(parseFloat(this.capacityInput.value) || 0));
+      this.capacityInput.value = curr + 1;
+      this.updateCalculation();
+    });
+
+    this.presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.capacityInput.value = btn.dataset.capPreset;
+        this.updateCalculation();
       });
-    }
+    });
 
-    const claimBtn = document.getElementById('calcClaimBtn');
-    if (claimBtn) {
-      claimBtn.addEventListener('click', () => {
-        const modal = document.getElementById('quoteModal');
-        if (modal) {
-          modal.classList.remove('hidden');
-          const quoteBillInput = document.getElementById('quoteBillInput');
-          if (quoteBillInput) quoteBillInput.value = this.billSlider.value;
-        } else {
-          const bill = encodeURIComponent(this.billSlider.value);
-          const cat = encodeURIComponent(this.propertySelect.value);
-          window.location.href = `/contact?bill=${bill}&category=${cat}`;
-        }
-      });
+    this.rwaHousesInput?.addEventListener('input', () => this.updateCalculation());
+    this.rwaCapacityInput?.addEventListener('input', () => this.updateCalculation());
+
+    if (this.leadForm) {
+      this.leadForm.addEventListener('submit', (e) => this.handleLeadSubmit(e));
     }
   }
 
-  setCurrency(curr) {
-    if (!this.rates[curr]) return;
-    this.currency = curr;
-    const cfg = this.rates[curr];
-    this.billSlider.min = cfg.billMin;
-    this.billSlider.max = cfg.billMax;
-    this.billSlider.step = cfg.billStep;
-    this.billSlider.value = cfg.billDefault;
-    this.updateCalculation();
+  formatINR(num) {
+    if (num >= 10000000) return `₹${(num / 10000000).toFixed(2)} Cr`;
+    if (num >= 100000) return `₹${(num / 100000).toFixed(2)} Lakh`;
+    return `₹${Math.round(num).toLocaleString('en-IN')}`;
   }
 
-  formatMoney(num) {
-    const symbol = this.currencySymbols[this.currency];
-    if (this.currency === 'INR') {
-      if (num >= 10000000) return `${symbol}${(num / 10000000).toFixed(2)} Cr`;
-      if (num >= 100000) return `${symbol}${(num / 100000).toFixed(2)} Lakh`;
-      return `${symbol}${Math.round(num).toLocaleString('en-IN')}`;
-    }
-    return `${symbol}${Math.round(num).toLocaleString('en-US')}`;
-  }
+  calculateSubsidy(cat, stateName, capacityKw, rwaHouses) {
+    const subCfg = this.config.subsidy || {};
+    const isSpecial = this.specialStates.has(stateName);
+    const tierCfg = isSpecial ? (subCfg.special || {}) : (subCfg.general || {});
 
-  calculateIncentive(propType, kWp, baseCapex) {
-    if (this.currency === 'INR') {
-      if (propType === 'residential') {
-        // PM Surya Ghar Muft Bijli Yojana: ₹30k/kW up to 2 kW + ₹18k for 3rd kW (max ₹78,000)
-        if (kWp <= 2) return Math.round(kWp * 30000);
-        if (kWp <= 3) return Math.round(60000 + (kWp - 2) * 18000);
-        return 78000;
-      }
-      // Commercial & Industrial: 40% Accelerated Depreciation effective tax shield (~12% of capex)
-      return Math.round(baseCapex * 0.12);
+    if (cat.eligibleForResidentialCfa) {
+      const t1 = Number(tierCfg.tier1Rate) || 30000;
+      const t2 = Number(tierCfg.tier2Rate) || 18000;
+      const maxCfa = Number(tierCfg.maxCfa) || 78000;
+      const raw = t1 * Math.min(capacityKw, 2) + t2 * Math.min(Math.max(capacityKw - 2, 0), 1);
+      const cfa = Math.min(maxCfa, Math.round(raw));
+      return {
+        amount: cfa,
+        label: isSpecial ? 'Est. PM Surya Ghar CFA (Special)' : 'Est. PM Surya Ghar CFA',
+        note: 'Indicative central subsidy, subject to MNRE & DISCOM approval'
+      };
     }
-    return Math.round(baseCapex * (propType === 'residential' ? 0.30 : 0.35));
+
+    if (cat.eligibleForRwaCfa) {
+      const perKw = Number(tierCfg.rwaRatePerKw) || 18000;
+      const maxCap = Number(subCfg.rwaMaxCapacityKw) || 500;
+      const kwPerHouse = Number(subCfg.rwaKwPerHouse) || 3;
+      const maxEligibleKw = Math.min(maxCap, Math.max(1, rwaHouses) * kwPerHouse);
+      const eligibleKw = Math.min(capacityKw, maxEligibleKw);
+      const cfa = Math.round(perKw * eligibleKw);
+      return {
+        amount: cfa,
+        maxEligibleKw,
+        label: isSpecial ? 'Est. RWA Common CFA (Special)' : 'Est. RWA Common CFA',
+        note: `Indicative CFA on ${eligibleKw} kW (max ${maxEligibleKw} kW limit), subject to approval`
+      };
+    }
+
+    if (cat.isKusum) {
+      return {
+        amount: 0,
+        label: 'PM Surya Ghar CFA',
+        note: 'Separate agricultural scheme (PM-KUSUM); residential CFA not applied'
+      };
+    }
+
+    return {
+      amount: 0,
+      label: 'PM Surya Ghar CFA',
+      note: 'Not applicable to this customer category'
+    };
   }
 
   updateCalculation() {
-    const bill = parseFloat(this.billSlider.value) || 0;
-    const roofArea = parseFloat(this.roofSlider.value) || 0;
-    const propType = this.propertySelect.value in this.rates[this.currency].categories
-      ? this.propertySelect.value
-      : 'commercial';
-    const hasBattery = this.batteryToggle.checked;
+    const catKey = this.propertySelect.value;
+    const cat = this.categories.get(catKey) || this.categories.values().next().value;
+    const stateName = this.stateSelect.value;
+    const hasBattery = Boolean(this.batteryToggle?.checked);
+    const isRwa = Boolean(cat.eligibleForRwaCfa);
 
-    const currCfg = this.rates[this.currency];
-    const catCfg = currCfg.categories[propType];
+    this.standardBox?.classList.toggle('hidden', isRwa);
+    this.rwaBox?.classList.toggle('hidden', !isRwa);
 
-    this.billValueDisplay.textContent = this.formatMoney(bill);
-    this.roofValueDisplay.textContent = `${roofArea.toLocaleString('en-IN')} sq.ft`;
-
-    // Generation & sizing aligned with engineering basis (~1400 kWh/kWp/yr, ~100 sq.ft/kWp)
-    const monthlyYieldPerKWp = (this.yieldPerKwYear / 12) * catCfg.efficiencyFactor;
-    const monthlyUnits = bill / catCfg.tariffPerKWh;
-    const neededSystemKWp = monthlyUnits / monthlyYieldPerKWp;
-    const maxSystemByRoof = roofArea / this.sqFtPerKw;
-
-    const roofLimited = neededSystemKWp > maxSystemByRoof;
-    const recommendedKWp = Math.max(1, Math.round(Math.min(neededSystemKWp, maxSystemByRoof) * 10) / 10);
-    const requiredRoofSqFt = Math.round(recommendedKWp * this.sqFtPerKw);
-
-    if (this.roofWarningEl) {
-      this.roofWarningEl.classList.toggle('hidden', !roofLimited);
+    let capacityKw = Math.max(1, parseFloat(this.capacityInput.value) || 1);
+    let rwaHouses = 40;
+    if (isRwa) {
+      rwaHouses = Math.max(1, parseInt(this.rwaHousesInput?.value || '40', 10));
+      capacityKw = Math.max(1, parseFloat(this.rwaCapacityInput?.value || '60'));
     }
 
-    // Generation & bill savings (capped at 92% of bill due to fixed DISCOM charges)
-    const annualGenKWh = Math.round(recommendedKWp * this.yieldPerKwYear * catCfg.efficiencyFactor);
-    const genMonthlyKWh = annualGenKWh / 12;
-    const rawSavingsMonthly = Math.min(bill * 0.92, genMonthlyKWh * catCfg.tariffPerKWh);
-    const annualSavings = rawSavingsMonthly * 12;
+    // Highlight active preset button
+    this.presetBtns.forEach((btn) => {
+      const match = !isRwa && parseFloat(btn.dataset.capPreset) === capacityKw;
+      btn.classList.toggle('bg-[#06265C]', match);
+      btn.classList.toggle('text-white', match);
+      btn.classList.toggle('border-[#06265C]', match);
+    });
 
-    // Capital cost, incentive, and net investment
-    const unitCost = recommendedKWp > 3 ? catCfg.costLargePerKWp : catCfg.costPerKWp;
-    let baseCapex = recommendedKWp * unitCost;
-    if (hasBattery) baseCapex += recommendedKWp * currCfg.batteryPerKWp;
+    const yieldPerKwYear = Number(this.config.yieldPerKwYear) || 1400;
+    const sqFtPerKw = Number(this.config.sqFtPerKw) || 100;
+    const batteryPerKw = Number(this.config.batteryCostPerKw) || 18000;
+    const inflation = Number(this.config.tariffInflationRate) || 0.045;
+    const degradation = Number(this.config.annualDegradationRate) || 0.005;
 
-    const incentiveAmount = this.calculateIncentive(propType, recommendedKWp, baseCapex);
-    const netCost = Math.max(0, baseCapex - incentiveAmount);
+    const annualGenKWh = Math.round(capacityKw * yieldPerKwYear * (cat.efficiencyFactor || 1));
+    const monthlyGenKWh = Math.round(annualGenKWh / 12);
+    const monthlySavings = Math.round(monthlyGenKWh * (cat.tariffPerKWh || 8));
+    const annualSavings = monthlySavings * 12;
 
-    // Payback & First-Year ROI
+    const unitCost = capacityKw > 3 ? (cat.costLargePerKWp || 45000) : (cat.costPerKWp || 50000);
+    let grossCost = Math.round(capacityKw * unitCost);
+    if (hasBattery) grossCost += Math.round(capacityKw * batteryPerKw);
+
+    const subsidyInfo = this.calculateSubsidy(cat, stateName, capacityKw, rwaHouses);
+    const netCost = Math.max(0, grossCost - subsidyInfo.amount);
+
     const paybackYears = annualSavings > 0 ? (netCost / annualSavings).toFixed(1) : '—';
-    const annualRoiPct = netCost > 0 ? ((annualSavings / netCost) * 100).toFixed(0) : '0';
+    const annualRoiPct = netCost > 0 ? Math.round((annualSavings / netCost) * 100) : 0;
 
-    // 25-Year cumulative net savings (4.5% tariff escalation, 0.5% annual degradation)
-    let cumulativeSavings = 0;
+    let cumulative = 0;
     for (let yr = 1; yr <= 25; yr++) {
-      const inflationMult = Math.pow(1.045, yr - 1);
-      const degradationMult = Math.pow(0.995, yr - 1);
-      cumulativeSavings += annualSavings * inflationMult * degradationMult;
+      cumulative += annualSavings * Math.pow(1 + inflation, yr - 1) * Math.pow(1 - degradation, yr - 1);
     }
-    const lifetimeNetProfit = Math.max(0, cumulativeSavings - netCost);
+    const lifetimeNet = Math.max(0, cumulative - netCost);
 
-    // Environmental impact (0.82 kg CO2/kWh India grid factor; ~22 kg CO2/tree/yr)
-    const co2TonsAnnual = ((annualGenKWh * 0.82) / 1000).toFixed(1);
-    const treesEquivalent = Math.round(parseFloat(co2TonsAnnual) * 45);
+    if (isRwa && this.rwaLimitInfo) {
+      this.rwaLimitInfo.textContent = `Max eligible CFA capacity: up to ${subsidyInfo.maxEligibleKw} kW (3 kW/house, max 500 kW). Common facilities only; excludes individual rooftop installations.`;
+    }
 
-    // Render outputs
-    this.systemSizeOut.textContent = `${recommendedKWp.toFixed(1)} kWp`;
-    if (this.roofUsedOut) this.roofUsedOut.textContent = `~${requiredRoofSqFt.toLocaleString('en-IN')} sq.ft roof`;
-    this.monthlySavingsOut.textContent = this.formatMoney(rawSavingsMonthly);
-    this.annualSavingsOut.textContent = this.formatMoney(annualSavings);
-    if (this.annualGenOut) this.annualGenOut.textContent = `~${annualGenKWh.toLocaleString('en-IN')} kWh/yr`;
-    this.paybackPeriodOut.textContent = `${paybackYears} Years`;
+    if (this.capacityBadge) this.capacityBadge.textContent = `${capacityKw} kW`;
+    if (this.selectedCatOut) this.selectedCatOut.textContent = cat.label;
+    if (this.systemSizeOut) this.systemSizeOut.textContent = `${capacityKw} kW`;
+    if (this.monthlyGenOut) this.monthlyGenOut.textContent = `${monthlyGenKWh.toLocaleString('en-IN')} kWh`;
+    if (this.annualGenOut) this.annualGenOut.textContent = `${annualGenKWh.toLocaleString('en-IN')} kWh/yr`;
+    if (this.monthlySavingsOut) this.monthlySavingsOut.textContent = this.formatINR(monthlySavings);
+    if (this.annualSavingsOut) this.annualSavingsOut.textContent = this.formatINR(annualSavings);
+    if (this.roofUsedOut) this.roofUsedOut.textContent = `~${Math.round(capacityKw * sqFtPerKw).toLocaleString('en-IN')} sq.ft roof`;
+    if (this.paybackPeriodOut) this.paybackPeriodOut.textContent = `${paybackYears} Years`;
     if (this.annualRoiOut) this.annualRoiOut.textContent = `~${annualRoiPct}% Annual ROI`;
 
-    if (this.grossCostOut) this.grossCostOut.textContent = this.formatMoney(baseCapex);
-    if (this.incentiveLabelOut) this.incentiveLabelOut.textContent = catCfg.incentiveLabel;
-    if (this.subsidyValueOut) this.subsidyValueOut.textContent = `-${this.formatMoney(incentiveAmount)}`;
-    if (this.netCostOut) this.netCostOut.textContent = this.formatMoney(netCost);
+    if (this.grossCostOut) this.grossCostOut.textContent = this.formatINR(grossCost);
+    if (this.incentiveLabelOut) this.incentiveLabelOut.textContent = subsidyInfo.label;
+    if (this.subsidyValueOut) {
+      this.subsidyValueOut.textContent = subsidyInfo.amount > 0 ? `-${this.formatINR(subsidyInfo.amount)}` : '₹0 (Not Applicable)';
+    }
+    if (this.subsidyNoteOut) this.subsidyNoteOut.textContent = subsidyInfo.note;
+    if (this.netCostOut) this.netCostOut.textContent = this.formatINR(netCost);
+    if (this.lifetimeSavingsOut) this.lifetimeSavingsOut.textContent = this.formatINR(lifetimeNet);
+    if (this.eligibilityBox) this.eligibilityBox.textContent = cat.eligibilityNote;
 
-    this.lifetimeSavingsOut.textContent = this.formatMoney(lifetimeNetProfit);
-    this.co2OffsetOut.textContent = `${co2TonsAnnual} Tons/yr`;
-    this.treesPlantedOut.textContent = `${treesEquivalent.toLocaleString('en-IN')} Trees/yr`;
+    this.lastResult = {
+      category: cat.label,
+      state: stateName,
+      capacityKw,
+      grossCost: this.formatINR(grossCost),
+      subsidy: subsidyInfo.amount > 0 ? this.formatINR(subsidyInfo.amount) : '₹0 (Not Applicable)',
+      netCost: this.formatINR(netCost)
+    };
+
+    this.updateWhatsAppLink();
+  }
+
+  updateWhatsAppLink() {
+    if (!this.waBtn || !this.lastResult) return;
+    const r = this.lastResult;
+    const name = this.leadForm?.elements?.['name']?.value?.trim() || 'Customer';
+    const msg = [
+      `Hello JSN Renewable Energy, I would like a Solar Proposal:`,
+      `Name: ${name}`,
+      `Category: ${r.category}`,
+      `State: ${r.state}`,
+      `Capacity: ${r.capacityKw} kW`,
+      `Est. Cost: ${r.grossCost}`,
+      `Est. Subsidy: ${r.subsidy}`,
+      `Est. Net Investment: ${r.netCost}`
+    ].join('\n');
+    this.waBtn.href = `https://wa.me/919289044454?text=${encodeURIComponent(msg)}`;
+  }
+
+  async handleLeadSubmit(e) {
+    e.preventDefault();
+    if (!this.lastResult) return;
+    const f = this.leadForm;
+    const btn = f.querySelector('button[type="submit"]');
+    const orig = btn.innerHTML;
+
+    this.leadSuccess?.classList.add('hidden');
+    this.leadError?.classList.add('hidden');
+
+    const rawPhone = f.elements['phone']?.value || '';
+    const clean10 = window.normalizeInPhoneDigits ? window.normalizeInPhoneDigits(rawPhone) : rawPhone.replace(/\D/g, '');
+    if (!/^[6-9]\d{9}$/.test(clean10)) {
+      if (this.leadError) {
+        this.leadError.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).';
+        this.leadError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Quote...';
+
+    const r = this.lastResult;
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: f.elements['name'].value,
+          phone: `+91${clean10}`,
+          email: f.elements['email'].value,
+          cityState: r.state,
+          requirement: `${r.category} | ${r.capacityKw} kW | Cost: ${r.grossCost} | Subsidy: ${r.subsidy} | Net: ${r.netCost}`,
+          monthlyBill: `${r.capacityKw} kW`,
+          source: 'pm-surya-ghar-calculator'
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        this.updateWhatsAppLink();
+        f.reset();
+        if (this.leadSuccess) {
+          this.leadSuccess.textContent = data.message || 'Quote request saved! Our team will contact you shortly.';
+          this.leadSuccess.classList.remove('hidden');
+        }
+      } else if (this.leadError) {
+        this.leadError.textContent = data.error || 'Could not submit quote.';
+        this.leadError.classList.remove('hidden');
+      }
+    } catch (_) {
+      if (this.leadError) {
+        this.leadError.textContent = 'Network error. Please try again.';
+        this.leadError.classList.remove('hidden');
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
   }
 }
 

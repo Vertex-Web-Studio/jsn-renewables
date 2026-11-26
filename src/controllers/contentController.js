@@ -49,10 +49,17 @@ async function updateContent(req, res, next) {
     const check = validateContentInput(req.body);
     if (!check.valid) return res.status(400).json({ error: check.error });
 
+    const existing = await getSiteContentSafe();
+    const prevCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
+    const mergedData = {
+      ...check.data,
+      ...(check.data.calcConfig ? { calcConfig: { ...prevCalc, ...check.data.calcConfig } } : {})
+    };
+
     const updated = await prisma.websiteContent.upsert({
       where: { key: 'main' },
-      update: check.data,
-      create: { key: 'main', ...DEFAULT_CONTENT, ...check.data }
+      update: mergedData,
+      create: { key: 'main', ...DEFAULT_CONTENT, ...mergedData }
     });
 
     clearContentCache();

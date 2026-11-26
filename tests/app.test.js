@@ -103,3 +103,42 @@ test('Credentials update API rejects unauthenticated requests', async () => {
   });
   assert.equal(res.status, 401);
 });
+
+test('PM Surya Ghar subsidy, RWA limits, category exclusions, and +91 phone normalization', () => {
+  const { buildClientSolarConfig } = require('../src/config/solarConfig');
+  const { normalizeIndianPhone, buildWhatsAppUrl } = require('../src/utils/phoneUtils');
+  const cfg = buildClientSolarConfig();
+
+  assert.equal(cfg.categories.length, 8);
+  const calcResCfa = (cap, special) => {
+    const t = special ? cfg.subsidy.special : cfg.subsidy.general;
+    return Math.min(t.maxCfa, Math.round(t.tier1Rate * Math.min(cap, 2) + t.tier2Rate * Math.min(Math.max(cap - 2, 0), 1)));
+  };
+
+  // General states: 1kW=30k, 2kW=60k, 3kW=78k, 4kW=78k, 5kW=78k
+  assert.equal(calcResCfa(1, false), 30000);
+  assert.equal(calcResCfa(2, false), 60000);
+  assert.equal(calcResCfa(3, false), 78000);
+  assert.equal(calcResCfa(4, false), 78000);
+  assert.equal(calcResCfa(5, false), 78000);
+
+  // Special states: 1kW=33k, 2kW=66k, 3kW=85.8k, 4kW=85.8k
+  assert.equal(calcResCfa(1, true), 33000);
+  assert.equal(calcResCfa(2, true), 66000);
+  assert.equal(calcResCfa(3, true), 85800);
+  assert.equal(calcResCfa(4, true), 85800);
+
+  // Commercial / Industrial / Hospital / Education / Gov / KUSUM excluded from residential CFA
+  for (const key of ['commercial', 'industrial', 'hospital', 'education', 'government', 'kusum']) {
+    const cat = cfg.categories.find((c) => c.key === key);
+    assert.equal(Boolean(cat.eligibleForResidentialCfa), false);
+  }
+
+  // Phone normalization & duplicate +91 prevention
+  assert.equal(normalizeIndianPhone('9876543210').e164, '+919876543210');
+  assert.equal(normalizeIndianPhone('+91 91 9876543210').e164, '+919876543210');
+  assert.equal(normalizeIndianPhone('09876543210').waDigits, '919876543210');
+  assert.equal(normalizeIndianPhone('12345').valid, false);
+  assert.equal(normalizeIndianPhone('5123456789').valid, false);
+  assert.ok(buildWhatsAppUrl('+91 98765-43210', 'Hi').startsWith('https://wa.me/919876543210?text='));
+});

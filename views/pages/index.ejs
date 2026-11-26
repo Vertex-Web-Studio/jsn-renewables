@@ -89,135 +89,205 @@
   </div>
 </section>
 
-<!-- SOLAR ROI CALCULATOR (LIGHT BLUE #EAF6FC) -->
-<section id="calculator" class="py-20 px-4 sm:px-8 bg-[#EAF6FC] border-y border-[#E2E8F0]"
-  data-yield-per-kw="<%= content.calcConfig?.yieldPerKwYear || 1400 %>"
-  data-sqft-per-kw="<%= content.calcConfig?.sqFtPerKw || 100 %>">
+<!-- PM SURYA GHAR PROMOTIONAL SECTION -->
+<section id="pm-surya-ghar" class="py-16 px-4 sm:px-8 bg-[#FAFCFF] border-t border-[#E2E8F0]">
+  <div class="max-w-7xl mx-auto bg-white border border-[#E2E8F0] shadow-lg rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div class="lg:col-span-8 space-y-4">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-[#FF6900] text-xs font-extrabold uppercase tracking-wider">PM Surya Ghar: Muft Bijli Yojana</span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-[#06265C]">Switch to Solar with PM Surya Ghar Yojana</h2>
+      <p class="text-sm text-[#64748B] leading-relaxed">
+        Install rooftop solar for your home and explore government subsidy benefits under PM Surya Ghar: Muft Bijli Yojana. Let JSN Renewable Energy assist you through the solar installation process.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[#EAF6FC] border border-[#E2E8F0]">
+          <div class="font-extrabold text-[#06265C] text-base">Up to ₹78,000</div>
+          <div class="text-[#64748B] mt-0.5">Central subsidy in general states (up to 3 kW)</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-orange-50 border border-[#E2E8F0]">
+          <div class="font-extrabold text-[#FF6900] text-base">Up to ₹85,800</div>
+          <div class="text-[#64748B] mt-0.5">Central subsidy in eligible special category states</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-[#E2E8F0]">
+          <div class="font-extrabold text-[#008C45] text-base">End-to-End Guidance</div>
+          <div class="text-[#64748B] mt-0.5">National Portal, DISCOM &amp; net-metering assistance</div>
+        </div>
+      </div>
+      <p class="text-[11px] text-[#64748B]">*Indicative central financial assistance (CFA) for eligible residential connections, subject to MNRE scheme guidelines and DISCOM approval.</p>
+    </div>
+    <div class="lg:col-span-4 flex flex-col gap-3">
+      <a href="#calculator" onclick="document.getElementById('calcPropertyType').value='residential'; document.getElementById('calcPropertyType').dispatchEvent(new Event('change'));" class="btn-orange-primary px-6 py-4 rounded-full text-sm font-bold text-center">
+        Check Your Solar Subsidy →
+      </a>
+      <a href="/services#pm-surya-ghar" class="btn-navy-secondary px-6 py-3.5 rounded-full text-xs font-bold text-center">
+        View Eligibility &amp; Process
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SOLAR ROI & PM SURYA GHAR CALCULATOR (LIGHT BLUE #EAF6FC) -->
+<section id="calculator" class="py-20 px-4 sm:px-8 bg-[#EAF6FC] border-y border-[#E2E8F0]">
   <div class="max-w-7xl mx-auto">
     <div class="text-center max-w-3xl mx-auto mb-12 space-y-2">
       <span class="text-xs font-extrabold uppercase tracking-widest text-[#009FE3]">Interactive Estimator</span>
-      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#06265C]">Solar Savings &amp; ROI Calculator</h2>
-      <p class="text-sm text-[#64748B]">Estimate recommended plant capacity, generation, investment breakdown, and 25-year financial savings.</p>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#06265C]">Solar Savings &amp; PM Surya Ghar Calculator</h2>
+      <p class="text-sm text-[#64748B]">Select your solar category, state, and kW capacity to estimate installation cost, eligible subsidy, generation, and payback.</p>
     </div>
 
     <div class="bg-white border border-[#E2E8F0] shadow-lg rounded-3xl p-6 sm:p-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-5 space-y-5">
+        <div class="lg:col-span-5 space-y-4">
           <div>
-            <label for="calcPropertyType" class="block text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">System Category</label>
+            <label for="calcPropertyType" class="block text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">Solar Category</label>
             <select id="calcPropertyType" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm font-medium text-[#10213F] focus:outline-none focus:border-[#009FE3]">
-              <option value="residential">Residential Rooftop Solar</option>
-              <option value="commercial" selected>Commercial / Office Rooftop</option>
-              <option value="industrial">Industrial Factory / Warehouse</option>
+              <% (solarConfig?.categories || []).forEach(cat => { %>
+                <option value="<%= cat.key %>" <%= cat.key === 'residential' ? 'selected' : '' %>><%= cat.label %></option>
+              <% }) %>
             </select>
           </div>
+
           <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="font-semibold text-[#64748B]">Monthly Electricity Bill</span>
-              <span id="calcBillDisplay" class="font-bold text-[#06265C]">₹18,000</span>
+            <label for="calcState" class="block text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">State / Union Territory</label>
+            <select id="calcState" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm font-medium text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+              <optgroup label="General Category States / UTs (Up to ₹78,000 CFA)">
+                <% (solarConfig?.generalStates || []).forEach(st => { %>
+                  <option value="<%= st %>" data-tier="general" <%= st === 'Uttar Pradesh' ? 'selected' : '' %>><%= st %></option>
+                <% }) %>
+              </optgroup>
+              <optgroup label="Special Category States / UTs (Up to ₹85,800 CFA)">
+                <% (solarConfig?.specialStates || []).forEach(st => { %>
+                  <option value="<%= st %>" data-tier="special"><%= st %></option>
+                <% }) %>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Individual / Standard Capacity Control (1 kW to 10 kW + Custom with +/- 1 kW) -->
+          <div id="calcStandardCapacityBox" class="space-y-2.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-semibold text-[#64748B]">Solar Capacity (kW)</span>
+              <span id="calcCapacityBadge" class="font-bold text-[#06265C]">3 kW</span>
             </div>
-            <input type="range" id="calcBillSlider" min="3000" max="300000" step="1000" value="18000" class="w-full">
-            <div class="flex justify-between text-[10px] text-[#64748B] mt-1">
-              <span>₹3,000</span>
-              <span>₹3,00,000</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="calcCapMinus" aria-label="Decrease 1 kW" class="w-11 h-11 rounded-xl bg-[#F4F6F9] hover:bg-[#EAF6FC] border border-[#E2E8F0] text-[#06265C] font-extrabold text-base cursor-pointer">−</button>
+              <input type="number" id="calcCapacityInput" min="1" max="5000" step="1" value="3" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-center text-sm font-extrabold text-[#06265C]">
+              <button type="button" id="calcCapPlus" aria-label="Increase 1 kW" class="w-11 h-11 rounded-xl bg-[#F4F6F9] hover:bg-[#EAF6FC] border border-[#E2E8F0] text-[#06265C] font-extrabold text-base cursor-pointer">+</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <% [1,2,3,4,5,6,7,8,9,10].forEach(kw => { %>
+                <button type="button" data-cap-preset="<%= kw %>" class="calc-cap-preset py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] font-bold text-[#10213F] hover:border-[#009FE3] cursor-pointer"><%= kw %> kW</button>
+              <% }) %>
             </div>
           </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="font-semibold text-[#64748B]">Shade-Free Roof Area</span>
-              <span id="calcRoofDisplay" class="font-bold text-[#009FE3]">1,500 sq.ft</span>
+
+          <!-- RWA / Housing Society Mode -->
+          <div id="calcRwaBox" class="hidden p-4 rounded-2xl bg-[#F4F6F9] border border-[#E2E8F0] space-y-3">
+            <div class="text-xs font-extrabold text-[#06265C]">RWA Common-Facility Solar Mode</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="calcRwaHouses" class="block text-[11px] font-semibold text-[#64748B] mb-1">Number of Houses</label>
+                <input type="number" id="calcRwaHouses" min="1" max="5000" value="40" class="w-full bg-white border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-bold text-[#06265C]">
+              </div>
+              <div>
+                <label for="calcRwaCapacity" class="block text-[11px] font-semibold text-[#64748B] mb-1">Proposed kW</label>
+                <input type="number" id="calcRwaCapacity" min="1" max="1000" value="60" class="w-full bg-white border border-[#E2E8F0] rounded-xl px-3 py-2 text-xs font-bold text-[#06265C]">
+              </div>
             </div>
-            <input type="range" id="calcRoofSlider" min="150" max="50000" step="100" value="1500" class="w-full">
-            <div class="flex justify-between text-[10px] text-[#64748B] mt-1">
-              <span>150 sq.ft</span>
-              <span>50,000 sq.ft</span>
-            </div>
+            <p id="calcRwaLimitInfo" class="text-[11px] text-[#64748B]">Max eligible CFA capacity: up to 120 kW (3 kW/house, max 500 kW). Excludes individual rooftop installations.</p>
           </div>
+
           <label class="flex items-center gap-2.5 text-xs font-semibold text-[#10213F] cursor-pointer select-none">
             <input type="checkbox" id="calcBatteryToggle" class="w-4 h-4 accent-[#FF6900] rounded"> Include Lithium Battery Backup (BESS)
           </label>
           <div class="hidden"><select id="calcCurrency"><option value="INR" selected>INR</option></select></div>
-          <div id="calcRoofWarning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
-            Roof area is limiting the maximum plant size below your full monthly electricity bill.
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#F4F6F9] border-l-4 border-[#FF6900] text-[11px] text-[#64748B] leading-relaxed">
-            <strong>Engineering Basis:</strong> Assumes ~<%= content.calcConfig?.yieldPerKwYear || 1400 %> kWh/kWp/year generation, ~<%= content.calcConfig?.sqFtPerKw || 100 %> sq.ft/kWp roof footprint, and up to 92% bill offset (net-metering).
+
+          <div id="calcEligibilityBox" class="p-3.5 rounded-xl bg-[#F4F6F9] border-l-4 border-[#FF6900] text-[11px] text-[#64748B] leading-relaxed">
+            Eligible residential consumers with a qualifying grid-connected residential electricity connection can explore PM Surya Ghar CFA, subject to scheme requirements.
           </div>
         </div>
 
         <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0] text-xs">
+            <div><span class="text-[#64748B]">Selected Category:</span> <strong id="calcSelectedCategoryOut" class="text-[#06265C]">Residential Rooftop Solar — PM Surya Ghar</strong></div>
+            <div><span class="text-[#64748B]">Capacity:</span> <strong id="calcSystemSize" class="text-[#FF6900]">3 kW</strong></div>
+          </div>
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
-              <div class="text-[11px] text-[#64748B] font-semibold">Recommended Size</div>
-              <div id="calcSystemSize" class="text-xl sm:text-2xl font-extrabold text-[#06265C] mt-1">1.9 kWp</div>
-              <div id="calcRoofUsed" class="text-[10px] text-[#64748B] mt-0.5">~190 sq.ft roof</div>
+              <div class="text-[11px] text-[#64748B] font-semibold">Monthly Generation</div>
+              <div id="calcMonthlyGen" class="text-lg sm:text-xl font-extrabold text-[#06265C] mt-1">350 kWh</div>
+              <div id="calcAnnualGen" class="text-[10px] text-[#64748B] mt-0.5">4,200 kWh/yr</div>
             </div>
             <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Monthly Savings</div>
-              <div id="calcMonthlySavings" class="text-xl sm:text-2xl font-extrabold text-[#008C45] mt-1">₹2,760</div>
-              <div class="text-[10px] text-[#64748B] mt-0.5">Net-metered est.</div>
+              <div id="calcMonthlySavings" class="text-lg sm:text-xl font-extrabold text-[#008C45] mt-1">₹2,625</div>
+              <div class="text-[10px] text-[#64748B] mt-0.5">Indicative est.</div>
             </div>
             <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Annual Savings</div>
-              <div id="calcAnnualSavings" class="text-xl sm:text-2xl font-extrabold text-[#FF6900] mt-1">₹33,120</div>
-              <div id="calcAnnualGen" class="text-[10px] text-[#64748B] mt-0.5">~2,770 kWh/yr</div>
+              <div id="calcAnnualSavings" class="text-lg sm:text-xl font-extrabold text-[#FF6900] mt-1">₹31,500</div>
+              <div id="calcRoofUsed" class="text-[10px] text-[#64748B] mt-0.5">~300 sq.ft roof</div>
             </div>
             <div class="p-4 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Est. Payback</div>
-              <div id="calcPaybackPeriod" class="text-xl sm:text-2xl font-extrabold text-[#009FE3] mt-1">3.2 Years</div>
-              <div id="calcAnnualRoi" class="text-[10px] text-[#64748B] mt-0.5">~31% Annual ROI</div>
+              <div id="calcPaybackPeriod" class="text-lg sm:text-xl font-extrabold text-[#009FE3] mt-1">2.7 Years</div>
+              <div id="calcAnnualRoi" class="text-[10px] text-[#64748B] mt-0.5">~37% Annual ROI</div>
             </div>
           </div>
 
-          <!-- Investment & 25-Year Financial Breakdown (No Graph) -->
+          <!-- Investment & Subsidy Breakdown -->
           <div class="p-5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0] space-y-4">
-            <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-[#06265C]">Investment &amp; Return Breakdown</span>
-              <span class="text-[11px] font-semibold text-[#008C45] bg-[#008C45]/10 px-2.5 py-0.5 rounded-full">25-Yr Warranty Class</span>
-            </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
-                <div class="text-[#64748B] text-[11px]">Est. System Cost</div>
+              <div class="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div class="text-[#64748B] text-[11px]">Est. Installation Cost</div>
                 <div id="calcGrossCost" class="text-base font-extrabold text-[#10213F] mt-0.5">—</div>
+                <div class="text-[10px] text-[#64748B]">Vendor estimate (non-govt rate)</div>
               </div>
-              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
-                <div id="calcIncentiveLabel" class="text-[#64748B] text-[11px]">Incentive / Tax Benefit</div>
+              <div class="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                <div id="calcIncentiveLabel" class="text-[#64748B] text-[11px]">Est. Govt. Subsidy (CFA)</div>
                 <div id="calcSubsidyValue" class="text-base font-extrabold text-[#FF6900] mt-0.5">—</div>
+                <div id="calcSubsidyNote" class="text-[10px] text-[#64748B]">Subject to scheme approval</div>
               </div>
-              <div class="p-3 rounded-xl bg-[#06265C] text-white">
-                <div class="text-slate-300 text-[11px]">Net Investment</div>
+              <div class="p-3.5 rounded-xl bg-[#06265C] text-white">
+                <div class="text-slate-300 text-[11px]">Est. Investment After Subsidy</div>
                 <div id="calcNetCost" class="text-base font-extrabold text-white mt-0.5">—</div>
+                <div class="text-[10px] text-slate-300">25-Yr Net: <span id="calcLifetimeSavings">—</span></div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
-              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
-                <span class="text-[#64748B]">25-Yr Net Savings</span>
-                <strong id="calcLifetimeSavings" class="text-[#06265C] text-sm">—</strong>
-              </div>
-              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
-                <span class="text-[#64748B]">CO₂ Offset</span>
-                <strong id="calcCo2Offset" class="text-[#008C45] text-sm">—</strong>
-              </div>
-              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
-                <span class="text-[#64748B]">Trees Equivalent</span>
-                <strong id="calcTreesPlanted" class="text-[#008C45] text-sm">—</strong>
-              </div>
-            </div>
+            <p class="text-[11px] text-[#64748B] leading-relaxed">
+              All values are indicative estimates. Actual cost, generation, savings and subsidy depend on site conditions, system specifications, DISCOM requirements and government approval.
+            </p>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
-              <p class="text-[11px] text-[#64748B]">Includes 4.5% annual tariff escalation &amp; 0.5% annual panel degradation over 25 years.</p>
-              <button type="button" id="calcClaimBtn" class="px-5 py-2.5 rounded-xl bg-[#FF6900] hover:bg-[#e05c00] text-white text-xs font-bold transition shadow-sm whitespace-nowrap cursor-pointer">
-                Get Detailed Proposal <i class="fa-solid fa-arrow-right ml-1.5"></i>
-              </button>
-            </div>
+            <!-- PM Surya Ghar Lead Generation Form -->
+            <form id="calcLeadForm" class="pt-3 border-t border-[#E2E8F0] space-y-3">
+              <div class="text-xs font-extrabold text-[#06265C] uppercase tracking-wider">Get Your Solar Installation Quote</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input type="text" name="name" required placeholder="Your Full Name *" class="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F]">
+                <div class="flex items-center bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+                  <span class="px-2.5 py-2.5 bg-[#F4F6F9] text-[11px] font-bold text-[#06265C] select-none">+91</span>
+                  <input type="tel" name="phone" required inputmode="numeric" maxlength="14" placeholder="10-digit Mobile *" data-in-phone="true" class="w-full bg-transparent px-2.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+                </div>
+                <input type="email" name="email" required placeholder="Email Address *" class="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F]">
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="submit" class="btn-orange-primary px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                  Get Your Solar Installation Quote →
+                </button>
+                <a id="calcWhatsAppBtn" href="https://wa.me/919289044454" target="_blank" class="px-4 py-2.5 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                  <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp Quote</span>
+                </a>
+              </div>
+              <div id="calcLeadSuccess" class="hidden p-3 rounded-xl bg-emerald-50 border border-[#008C45] text-[#008C45] text-xs font-semibold"></div>
+              <div id="calcLeadError" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-semibold"></div>
+            </form>
           </div>
         </div>
       </div>
     </div>
   </div>
 </section>
+<script id="solarConfigData" type="application/json"><%- JSON.stringify(solarConfig) %></script>
 
 <!-- VERIFIED STATISTICS BANNER (DEEP NAVY #06265C) -->
 <section class="py-16 px-4 sm:px-8 bg-[#06265C] text-white">
@@ -321,5 +391,5 @@
   </div>
 </section>
 
-<script src="/js/calculator.js?v=20261126"></script>
+<script src="/js/calculator.js?v=20261126b"></script>
 <%- include('../partials/footer') %>

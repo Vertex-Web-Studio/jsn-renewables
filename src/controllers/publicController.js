@@ -1,5 +1,6 @@
 const projectService = require('../services/projectService');
 const { getSiteContentSafe } = require('./contentController');
+const { buildClientSolarConfig } = require('../config/solarConfig');
 
 async function renderHome(req, res) {
   const [content, allProjects] = await Promise.all([
@@ -11,6 +12,7 @@ async function renderHome(req, res) {
     title: 'JSN Renewable Energy – Commercial & Industrial Solar EPC | A new way to power',
     activePage: 'home',
     content,
+    solarConfig: buildClientSolarConfig(content.calcConfig),
     projects: featuredProjects
   });
 }
@@ -29,7 +31,8 @@ async function renderServices(req, res) {
   res.render('pages/services', {
     title: 'Solar EPC & Engineering Services | JSN Renewable Energy',
     activePage: 'services',
-    content
+    content,
+    solarConfig: buildClientSolarConfig(content.calcConfig)
   });
 }
 
@@ -76,7 +79,8 @@ async function renderContact(req, res) {
   res.render('pages/contact', {
     title: 'Contact Us | JSN Renewable Energy',
     activePage: 'contact',
-    content
+    content,
+    solarConfig: buildClientSolarConfig(content.calcConfig)
   });
 }
 

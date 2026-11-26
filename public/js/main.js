@@ -340,11 +340,31 @@ function initFaqAccordion() {
   });
 }
 
-/* ---------------- 6. CONTACT FORM ---------------- */
+/* ---------------- 6. INDIAN +91 PHONE & CONTACT FORM ---------------- */
+window.normalizeInPhoneDigits = function normalizeInPhoneDigits(raw = '') {
+  let digits = String(raw).replace(/\D/g, '');
+  while (digits.length > 10 && (digits.startsWith('91') || digits.startsWith('0'))) {
+    if (digits.startsWith('91')) digits = digits.slice(2);
+    else if (digits.startsWith('0')) digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+};
+
+function initIndianPhoneInputs() {
+  document.querySelectorAll('input[data-in-phone="true"]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const clean = window.normalizeInPhoneDigits(input.value);
+      if (input.value !== clean) input.value = clean;
+    });
+  });
+}
+
 function initContactForm() {
+  initIndianPhoneInputs();
   const form = document.getElementById('mainContactForm');
   const toast = document.getElementById('contactSuccessToast');
   const errToast = document.getElementById('contactErrorToast');
+  const waBtn = document.getElementById('contactWhatsAppBtn');
 
   if (!form) return;
 
@@ -355,10 +375,22 @@ function initContactForm() {
   const reqSelect = document.getElementById('contactRequirementSelect');
   if (billInput && billParam) billInput.value = billParam;
   if (reqSelect && catParam) {
-    if (catParam === 'residential') reqSelect.value = 'Residential Rooftop Solar';
-    else if (catParam === 'commercial') reqSelect.value = 'Commercial Rooftop Solar';
-    else if (catParam === 'industrial') reqSelect.value = 'Industrial Factory Shed Solar';
+    const opt = Array.from(reqSelect.options).find((o) => o.dataset.key === catParam);
+    if (opt) reqSelect.value = opt.value;
   }
+
+  const syncWhatsAppLink = () => {
+    if (!waBtn) return;
+    const name = form.elements['name']?.value?.trim() || 'Customer';
+    const clean10 = window.normalizeInPhoneDigits(form.elements['phone']?.value || '');
+    const cityState = form.elements['cityState']?.value?.trim() || 'India';
+    const reqText = form.elements['requirement']?.value || 'Solar Consultation';
+    const msg = `Hello JSN Renewable Energy,\nName: ${name}\nMobile: ${clean10 ? '+91' + clean10 : 'Not provided'}\nLocation: ${cityState}\nCategory: ${reqText}`;
+    waBtn.href = `https://wa.me/919289044454?text=${encodeURIComponent(msg)}`;
+  };
+  form.addEventListener('input', syncWhatsAppLink);
+  form.addEventListener('change', syncWhatsAppLink);
+  syncWhatsAppLink();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -368,12 +400,21 @@ function initContactForm() {
     if (toast) toast.classList.add('hidden');
     if (errToast) errToast.classList.add('hidden');
 
+    const clean10 = window.normalizeInPhoneDigits(form.elements['phone']?.value || '');
+    if (!/^[6-9]\d{9}$/.test(clean10)) {
+      if (errToast) {
+        errToast.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).';
+        errToast.classList.remove('hidden');
+      }
+      return;
+    }
+
     submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting Request...';
     submitBtn.disabled = true;
 
     const payload = {
       name: form.elements['name']?.value || '',
-      phone: form.elements['phone']?.value || '',
+      phone: `+91${clean10}`,
       email: form.elements['email']?.value || '',
       cityState: form.elements['cityState']?.value || '',
       requirement: form.elements['requirement']?.value || 'Solar Consultation',
@@ -390,16 +431,15 @@ function initContactForm() {
       const data = await res.json();
       if (res.ok && data.success) {
         form.reset();
+        syncWhatsAppLink();
         if (toast) {
           toast.textContent = data.message || 'Thank you! Your request has been recorded.';
           toast.classList.remove('hidden');
           setTimeout(() => toast.classList.add('hidden'), 8000);
         }
-      } else {
-        if (errToast) {
-          errToast.textContent = data.error || 'Could not submit your request. Please check your details.';
-          errToast.classList.remove('hidden');
-        }
+      } else if (errToast) {
+        errToast.textContent = data.error || 'Could not submit your request. Please check your details.';
+        errToast.classList.remove('hidden');
       }
     } catch (_) {
       if (errToast) {

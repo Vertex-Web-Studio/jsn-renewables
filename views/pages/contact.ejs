@@ -5,7 +5,7 @@
   <div class="max-w-4xl mx-auto space-y-3">
     <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFBF00]">Direct Engineering Consultation</span>
     <h1 class="text-4xl sm:text-5xl font-extrabold text-white">Contact JSN Renewable Energy</h1>
-    <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto">Schedule a zero-cost site survey, load feasibility study, or commercial solar proposal.</p>
+    <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto">Schedule a zero-cost site survey, PM Surya Ghar assistance, or commercial solar proposal.</p>
   </div>
 </section>
 
@@ -35,27 +35,45 @@
     <div class="lg:col-span-7">
       <form id="mainContactForm" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Full Name *</label><input type="text" name="name" required placeholder="Your full name" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
-          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Phone Number *</label><input type="tel" name="phone" required placeholder="+91 92890 44454" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Full Name *</label>
+            <input type="text" name="name" required placeholder="Your full name" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Mobile Number (10 digits) *</label>
+            <div class="flex items-center bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl overflow-hidden focus-within:border-[#009FE3]">
+              <span class="px-3 py-3 bg-[#E2E8F0]/60 text-xs font-bold text-[#06265C] select-none">+91</span>
+              <input type="tel" name="phone" required inputmode="numeric" maxlength="14" placeholder="9876543210" data-in-phone="true" class="w-full bg-transparent px-3 py-3 text-xs text-[#10213F] focus:outline-none">
+            </div>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">Email *</label><input type="email" name="email" required placeholder="name@company.com" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
-          <div><label class="block text-xs font-semibold text-[#10213F] mb-1.5">City / State</label><input type="text" name="cityState" placeholder="e.g. Ghaziabad, UP" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]"></div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Email *</label>
+            <input type="email" name="email" required placeholder="name@company.com" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#10213F] mb-1.5">City / State</label>
+            <input type="text" name="cityState" placeholder="e.g. Ghaziabad, UP" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]">
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Solar Requirement</label>
+          <label class="block text-xs font-semibold text-[#10213F] mb-1.5">Solar Category / Requirement</label>
           <select name="requirement" id="contactRequirementSelect" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-xs text-[#10213F]">
-            <option value="Commercial Rooftop Solar">Commercial Rooftop Solar</option>
-            <option value="Industrial Factory Shed Solar">Industrial Factory Shed Solar</option>
-            <option value="PM-KUSUM Ground Solar">PM-KUSUM Ground Solar</option>
-            <option value="Housing Society RWA Solar">Housing Society RWA Solar</option>
-            <option value="Residential Rooftop Solar">Residential Rooftop Solar</option>
+            <% (solarConfig?.categories || []).forEach(cat => { %>
+              <option value="<%= cat.label %>" data-key="<%= cat.key %>"><%= cat.label %></option>
+            <% }) %>
           </select>
         </div>
         <input type="hidden" name="monthlyBill" id="contactMonthlyBill" value="">
-        <button type="submit" class="w-full btn-orange-primary py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
-          <span>Submit Site Survey Request</span> <i class="fa-solid fa-arrow-right"></i>
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="submit" class="w-full btn-orange-primary py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <span>Submit Site Survey Request</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <a id="contactWhatsAppBtn" href="https://wa.me/919289044454" target="_blank" class="w-full py-4 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-brands fa-whatsapp text-base"></i> <span>Send via WhatsApp</span>
+          </a>
+        </div>
       </form>
       <div id="contactSuccessToast" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-[#008C45] text-[#008C45] text-xs font-semibold">
         Thank you! Your request has been recorded. Our engineering team will connect shortly.
