@@ -1,6 +1,11 @@
 require('dotenv').config();
 const crypto = require('crypto');
 
+if (!process.env.DATABASE_URL || (process.env.VERCEL && process.env.DATABASE_URL.includes('.supabase.co:5432'))) {
+  const poolerUrl = process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL;
+  if (poolerUrl) process.env.DATABASE_URL = poolerUrl;
+}
+
 const isProd = process.env.NODE_ENV === 'production';
 
 function resolveSessionSecret() {
