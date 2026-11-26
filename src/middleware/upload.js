@@ -3,12 +3,16 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 
-const UPLOAD_ROOT = path.resolve(__dirname, '../../public/uploads');
+const UPLOAD_ROOT = process.env.VERCEL
+  ? path.resolve('/tmp', 'uploads')
+  : path.resolve(__dirname, '../../public/uploads');
 const PROJECTS_DIR = path.join(UPLOAD_ROOT, 'projects');
 const GALLERY_DIR = path.join(UPLOAD_ROOT, 'gallery');
 
 [PROJECTS_DIR, GALLERY_DIR].forEach((dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  } catch (_) {}
 });
 
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
