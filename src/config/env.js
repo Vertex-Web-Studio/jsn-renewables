@@ -6,6 +6,16 @@ if (!process.env.DATABASE_URL || (process.env.VERCEL && process.env.DATABASE_URL
   if (poolerUrl) process.env.DATABASE_URL = poolerUrl;
 }
 
+if (process.env.VERCEL && process.env.DATABASE_URL && process.env.DATABASE_URL.includes('.pooler.supabase.com')) {
+  try {
+    const parsed = new URL(process.env.DATABASE_URL);
+    if (parsed.port === '5432' || !parsed.port) parsed.port = '6543';
+    if (!parsed.searchParams.has('pgbouncer')) parsed.searchParams.set('pgbouncer', 'true');
+    if (!parsed.searchParams.has('connection_limit')) parsed.searchParams.set('connection_limit', '1');
+    process.env.DATABASE_URL = parsed.toString();
+  } catch (_) {}
+}
+
 const isProd = process.env.NODE_ENV === 'production';
 
 function resolveSessionSecret() {
