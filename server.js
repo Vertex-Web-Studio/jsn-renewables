@@ -2,9 +2,9 @@ const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
-const session = require('express-session');
 
 const env = require('./src/config/env');
+const { createCookieSession } = require('./src/middleware/cookieSession');
 const { ensureCsrfToken } = require('./src/middleware/csrf');
 const { trackPageView } = require('./src/middleware/visitorTracker');
 const { errorHandler } = require('./src/middleware/errorHandler');
@@ -28,17 +28,9 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
 app.use(
-  session({
-    name: 'jsn.sid',
+  createCookieSession({
     secret: env.sessionSecret,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: env.isProd,
-      maxAge: 24 * 60 * 60 * 1000
-    }
+    secure: env.isProd
   })
 );
 
