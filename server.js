@@ -43,7 +43,7 @@ app.use(
 );
 
 app.use(ensureCsrfToken);
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: env.isProd ? '7d' : 0 }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: (env.isProd || process.env.VERCEL) ? '7d' : 0 }));
 app.use(trackPageView);
 
 app.use('/api', apiRoutes);

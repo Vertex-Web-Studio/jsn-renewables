@@ -15,14 +15,28 @@ const DEFAULT_CONTENT = {
   calcConfig: { yieldPerKwYear: 1400, sqFtPerKw: 100 }
 };
 
+let contentCache = null;
+let contentCacheExpiresAt = 0;
+const CONTENT_CACHE_TTL_MS = 30 * 1000;
+
 async function getSiteContentSafe() {
   if (!process.env.DATABASE_URL) return DEFAULT_CONTENT;
+  const now = Date.now();
+  if (contentCache && now < contentCacheExpiresAt) return contentCache;
   try {
     const row = await prisma.websiteContent.findUnique({ where: { key: 'main' } });
-    return row || DEFAULT_CONTENT;
+    const resolved = row || DEFAULT_CONTENT;
+    contentCache = resolved;
+    contentCacheExpiresAt = now + CONTENT_CACHE_TTL_MS;
+    return resolved;
   } catch (_) {
-    return DEFAULT_CONTENT;
+    return contentCache || DEFAULT_CONTENT;
   }
+}
+
+function clearContentCache() {
+  contentCache = null;
+  contentCacheExpiresAt = 0;
 }
 
 async function getContent(req, res) {
@@ -40,6 +54,8 @@ async function updateContent(req, res, next) {
       update: check.data,
       create: { key: 'main', ...DEFAULT_CONTENT, ...check.data }
     });
+
+    clearContentCache();
 
     await prisma.adminActivity.create({
       data: {

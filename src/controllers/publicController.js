@@ -2,12 +2,11 @@ const projectService = require('../services/projectService');
 const { getSiteContentSafe } = require('./contentController');
 
 async function renderHome(req, res) {
-  const content = await getSiteContentSafe();
-  let featuredProjects = [];
-  try {
-    featuredProjects = await projectService.getPublishedProjects();
-    featuredProjects = featuredProjects.slice(0, 6);
-  } catch (_) {}
+  const [content, allProjects] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getPublishedProjects().catch(() => [])
+  ]);
+  const featuredProjects = allProjects.slice(0, 6);
   res.render('pages/index', {
     title: 'JSN Renewable Energy – Commercial & Industrial Solar EPC | A new way to power',
     activePage: 'home',

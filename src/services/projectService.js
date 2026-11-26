@@ -1,8 +1,20 @@
 const prisma = require('../config/prisma');
 
+const projectsCache = new Map();
+const PROJECTS_CACHE_TTL_MS = 30 * 1000;
+
+function clearProjectsCache() {
+  projectsCache.clear();
+}
+
 async function getPublishedProjects(category = '') {
   if (!process.env.DATABASE_URL) return [];
-  return prisma.project.findMany({
+  const key = category || '__all__';
+  const now = Date.now();
+  const cached = projectsCache.get(key);
+  if (cached && now < cached.expiresAt) return cached.data;
+
+  const data = await prisma.project.findMany({
     where: {
       status: 'PUBLISHED',
       ...(category ? { category } : {})
@@ -12,6 +24,8 @@ async function getPublishedProjects(category = '') {
     },
     orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }]
   });
+  projectsCache.set(key, { data, expiresAt: now + PROJECTS_CACHE_TTL_MS });
+  return data;
 }
 
 async function getPublishedProjectBySlug(slug) {
@@ -42,5 +56,6 @@ async function ensureUniqueSlug(baseSlug, excludeId = null) {
 module.exports = {
   getPublishedProjects,
   getPublishedProjectBySlug,
-  ensureUniqueSlug
+  ensureUniqueSlug,
+  clearProjectsCache
 };
