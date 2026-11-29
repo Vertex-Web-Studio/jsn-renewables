@@ -4,7 +4,7 @@ const publicController = require('../controllers/publicController');
 const router = express.Router();
 
 router.use((req, res, next) => {
-  res.set('Cache-Control', 'no-cache, must-revalidate');
+  res.set('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
   next();
 });
 

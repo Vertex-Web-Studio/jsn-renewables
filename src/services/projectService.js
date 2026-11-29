@@ -86,6 +86,8 @@ async function getProjectStats() {
   if (!process.env.DATABASE_URL) {
     return aggregateProjectStats([]);
   }
+  const now = Date.now();
+  if (statsCache && now < statsCacheExpiresAt) return statsCache;
 
   const rows = await prisma.project.findMany({
     where: { status: { in: ['PUBLISHED', 'UNDER_CONSTRUCTION'] } },
@@ -99,7 +101,10 @@ async function getProjectStats() {
     }
   });
 
-  return aggregateProjectStats(rows);
+  const stats = aggregateProjectStats(rows);
+  statsCache = stats;
+  statsCacheExpiresAt = now + 15 * 1000;
+  return stats;
 }
 
 async function getPublishedProjects(category = '', state = '') {
