@@ -4,10 +4,12 @@ const publicController = require('../controllers/publicController');
 const router = express.Router();
 
 router.use((req, res, next) => {
-  res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  res.set('Cache-Control', 'no-cache, must-revalidate');
   next();
 });
 
+router.get('/robots.txt', publicController.renderRobotsTxt);
+router.get('/sitemap.xml', publicController.renderSitemapXml);
 router.get(['/', '/index.html'], publicController.renderHome);
 router.get(['/about', '/about.html'], publicController.renderAbout);
 router.get(['/services', '/services.html'], publicController.renderServices);

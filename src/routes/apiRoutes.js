@@ -4,9 +4,11 @@ const projectController = require('../controllers/projectController');
 const contentController = require('../controllers/contentController');
 const analyticsController = require('../controllers/analyticsController');
 const leadController = require('../controllers/leadController');
+const publicController = require('../controllers/publicController');
+const faqController = require('../controllers/faqController');
 const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
-const { loginLimiter } = require('../middleware/rateLimit');
+const { loginLimiter, leadLimiter, questionLimiter } = require('../middleware/rateLimit');
 const { upload } = require('../middleware/upload');
 
 const router = express.Router();
@@ -14,11 +16,14 @@ const router = express.Router();
 // Health check
 router.get('/health', (req, res) => res.json({ status: 'ok', service: 'jsn-renewable-energy' }));
 
-// Public Content, Projects & Lead Submission APIs
+// Public Content, Stats, Calculator & Lead Submission APIs
 router.get('/content', contentController.getContent);
+router.get('/stats', publicController.getPublicStats);
+router.post('/calculator/estimate', publicController.estimateSolarApi);
+router.post('/faq/ask', questionLimiter, faqController.askQuestion);
 router.get('/projects', projectController.listPublicProjects);
 router.get('/projects/:slug', projectController.getPublicProjectBySlug);
-router.post('/leads', leadController.createLead);
+router.post('/leads', leadLimiter, leadController.createLead);
 
 // Admin Auth & Credentials APIs
 router.post('/admin/login', loginLimiter, verifyCsrf, authController.login);
@@ -60,13 +65,15 @@ router.post(
 router.put('/admin/projects/:id/images/reorder', requireAdminApi, verifyCsrf, projectController.reorderGalleryImages);
 router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf, projectController.deleteGalleryImage);
 
-// Admin Content & Notification Settings API
+// Admin Content, SEO/SXO & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
+router.put('/admin/seo-sxo', requireAdminApi, verifyCsrf, contentController.updateSeoSxo);
 router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);
 router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, leadController.sendTestNotification);
 
-// Admin Leads APIs
+// Admin Leads & Visitor Questions APIs
 router.get('/admin/leads', requireAdminApi, leadController.listAdminLeads);
+router.get('/admin/questions', requireAdminApi, faqController.listAdminQuestions);
 router.patch('/admin/leads/:id', requireAdminApi, verifyCsrf, leadController.updateLeadStatus);
 router.delete('/admin/leads/:id', requireAdminApi, verifyCsrf, leadController.deleteLead);
 

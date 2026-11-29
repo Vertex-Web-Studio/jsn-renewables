@@ -3,7 +3,9 @@ const prisma = require('../config/prisma');
 const { requireAdminPage } = require('../middleware/auth');
 const authController = require('../controllers/authController');
 const analyticsService = require('../services/analyticsService');
+const { buildQuestionAnalytics } = require('../controllers/faqController');
 const { getSiteContentSafe } = require('../controllers/contentController');
+const { buildSeoSxoConfig } = require('../config/seoConfig');
 
 const router = express.Router();
 
@@ -112,6 +114,17 @@ router.get('/content', requireAdminPage, async (req, res) => {
   });
 });
 
+router.get('/seo-sxo', requireAdminPage, async (req, res) => {
+  const content = await getSiteContentSafe();
+  res.render('admin/seo-sxo', {
+    title: 'SEO / AEO / GEO / SXO | JSN Admin Panel',
+    adminSection: 'seo-sxo',
+    adminName: req.session.adminName || req.session.adminEmail,
+    content,
+    seoSxo: buildSeoSxoConfig(content?.calcConfig)
+  });
+});
+
 router.get('/analytics', requireAdminPage, async (req, res, next) => {
   try {
     const [overview, dailySeries, popularPages, recentActivity] = await Promise.all([
@@ -142,6 +155,25 @@ router.get('/leads', requireAdminPage, async (req, res, next) => {
       adminSection: 'leads',
       adminName: req.session.adminName || req.session.adminEmail,
       leads
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/questions', requireAdminPage, async (req, res, next) => {
+  try {
+    const questions = await prisma.visitorQuestion.findMany({
+      orderBy: { createdAt: 'desc' }
+    });
+    const { topicClusters, topKeywords } = buildQuestionAnalytics(questions);
+    res.render('admin/questions', {
+      title: 'Visitor Questions | JSN Admin Panel',
+      adminSection: 'questions',
+      adminName: req.session.adminName || req.session.adminEmail,
+      questions,
+      topicClusters,
+      topKeywords
     });
   } catch (err) {
     next(err);

@@ -8,8 +8,10 @@ function validateProjectInput(body = {}) {
   const capacity = parseFloat(body.capacity);
   const capacityUnit = body.capacityUnit === 'MW' ? 'MW' : 'kW';
   const installationYear = parseInt(body.installationYear || new Date().getFullYear(), 10);
+  const rawCommDate = String(body.commissioningDate || '').trim();
+  const commissioningDate = rawCommDate && !Number.isNaN(Date.parse(rawCommDate)) ? new Date(rawCommDate) : null;
   const description = String(body.description || '').trim();
-  const status = body.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED';
+  const status = ['PUBLISHED', 'UNDER_CONSTRUCTION', 'DRAFT'].includes(body.status) ? body.status : 'PUBLISHED';
   const isFeatured = body.isFeatured === true || body.isFeatured === 'true' || body.isFeatured === '1' || body.isFeatured === 'on';
   const slug = body.slug ? slugify(body.slug) : slugify(title);
 
@@ -37,6 +39,7 @@ function validateProjectInput(body = {}) {
       capacity,
       capacityUnit,
       installationYear,
+      commissioningDate,
       description: description || `${title} commissioned in ${location}, ${state}.`,
       status,
       isFeatured

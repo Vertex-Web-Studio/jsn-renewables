@@ -7,6 +7,11 @@
         </a>
         <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FFBF00]">A new way to power</div>
         <p class="text-sm text-slate-300 leading-relaxed max-w-sm"><%= content.companyIntro %></p>
+        <div class="flex items-center gap-3 pt-1">
+          <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#009FE3] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#009FE3] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/jsnrenewable" target="_blank" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#FF6900] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+        </div>
       </div>
 
       <div class="lg:col-span-2 space-y-3.5">
@@ -35,8 +40,10 @@
         <h5 class="text-sm font-extrabold text-white uppercase tracking-wider font-heading">Head Office &amp; Support</h5>
         <div class="space-y-2.5 text-slate-300">
           <div class="flex items-start gap-2.5">
-            <i class="fa-solid fa-building text-[#FF6900] mt-1"></i>
-            <span><%= content.address %></span>
+            <i class="fa-solid fa-location-dot text-[#FF6900] mt-1"></i>
+            <a href="https://www.google.com/maps?q=28.7031627,77.4403017&z=17&hl=en" target="_blank" rel="noopener noreferrer" class="hover:text-[#FFBF00] hover:underline transition-colors leading-relaxed">
+              <%= content.address %>
+            </a>
           </div>
           <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-phone text-[#009FE3]"></i>
@@ -46,6 +53,15 @@
             <i class="fa-solid fa-envelope text-[#009FE3]"></i>
             <a href="mailto:<%= content.email %>" class="hover:text-white transition-colors"><%= content.email %></a>
           </div>
+        </div>
+        <div class="rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-white/5">
+          <iframe
+            title="JSN Renewable Energy Location Map"
+            src="https://maps.google.com/maps?q=28.7031627,77.4403017&z=17&output=embed"
+            class="w-full h-44 border-0 block"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
         </div>
         <div class="pt-1">
           <a href="https://wa.me/919289044454" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#008C45] hover:bg-emerald-700 text-white font-semibold text-sm transition-colors">
@@ -112,7 +128,32 @@
       banner?.classList.add('hidden');
     });
   })();
+
+  // Client-side deterrence against casual View Source / DevTools shortcuts on public pages
+  (function() {
+    document.addEventListener('contextmenu', function(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      e.preventDefault();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      const key = (e.key || '').toLowerCase();
+      const ctrlOrCmd = e.ctrlKey || e.metaKey;
+      if (
+        e.key === 'F12' ||
+        (ctrlOrCmd && key === 'u') ||
+        (ctrlOrCmd && key === 's') ||
+        (ctrlOrCmd && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+        (e.metaKey && e.altKey && (key === 'i' || key === 'j' || key === 'c' || key === 'u'))
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  })();
 </script>
 <script src="/js/main.js?v=20261126b"></script>
+<script src="/js/scrollMotion.js?v=20261127"></script>
 </body>
 </html>

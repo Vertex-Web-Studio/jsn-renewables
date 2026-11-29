@@ -7,10 +7,13 @@
     <h1 class="text-4xl sm:text-5xl font-extrabold text-white">Executed Solar Projects</h1>
     <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto">Live database-driven portfolio of published solar installations across India.</p>
     <div class="flex flex-wrap justify-center gap-2 pt-4">
-      <a href="/projects" class="px-4 py-2 rounded-full text-xs font-bold border <%= !selectedCategory ? 'bg-[#FF6900] text-white border-[#FF6900]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20' %>">All Projects</a>
+      <a href="/projects" class="px-4 py-2 rounded-full text-xs font-bold border <%= !selectedCategory && !selectedState ? 'bg-[#FF6900] text-white border-[#FF6900]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20' %>">All Projects</a>
       <% ['PM-KUSUM Ground Solar', 'Industrial Solar', 'Commercial Solar', 'Housing Societies', 'Residential Solar'].forEach(cat => { %>
         <a href="/projects?category=<%= encodeURIComponent(cat) %>" class="px-4 py-2 rounded-full text-xs font-bold border <%= selectedCategory === cat ? 'bg-[#FF6900] text-white border-[#FF6900]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20' %>"><%= cat %></a>
       <% }) %>
+      <% if (selectedState) { %>
+        <a href="/projects" class="px-4 py-2 rounded-full text-xs font-bold bg-[#009FE3] text-white border border-[#009FE3]">State: <%= selectedState %> ×</a>
+      <% } %>
     </div>
   </div>
 </section>

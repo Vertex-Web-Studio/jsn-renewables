@@ -9,6 +9,7 @@ datasource db {
 
 enum ProjectStatus {
   PUBLISHED
+  UNDER_CONSTRUCTION
   DRAFT
 }
 
@@ -37,8 +38,9 @@ model Project {
   category         String
   capacity         Float
   capacityUnit     CapacityUnit   @default(kW)
-  installationYear Int
-  description      String         @db.Text
+  installationYear  Int
+  commissioningDate DateTime?
+  description       String         @db.Text
   coverImage       String?
   status           ProjectStatus  @default(PUBLISHED)
   isFeatured       Boolean        @default(false)
@@ -153,4 +155,21 @@ model Lead {
   updatedAt   DateTime   @updatedAt
 
   @@index([status, createdAt])
+}
+
+model VisitorQuestion {
+  id              Int      @id @default(autoincrement())
+  question        String   @db.Text
+  normalizedTopic String
+  matchedKeywords String   @default("")
+  isSupported     Boolean  @default(true)
+  answerGiven     String   @db.Text
+  ipAddress       String?
+  geoCity         String   @default("Unknown")
+  geoRegion       String   @default("Unknown")
+  createdAt       DateTime @default(now())
+
+  @@index([isSupported, createdAt])
+  @@index([normalizedTopic])
+  @@index([createdAt])
 }

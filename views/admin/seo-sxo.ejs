@@ -1,0 +1,181 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-[#F4F6F9] lg:flex">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#06265C]">SEO / AEO / GEO / SXO Control Center</h1>
+        <p class="text-xs text-[#64748B]">Manage Search Engine, Answer Engine (AI), Geographic LocalBusiness, and Search Experience settings.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="/robots.txt" target="_blank" class="px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] font-bold text-[#06265C] hover:border-[#009FE3]">robots.txt ↗</a>
+        <a href="/sitemap.xml" target="_blank" class="px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] font-bold text-[#06265C] hover:border-[#009FE3]">sitemap.xml ↗</a>
+      </div>
+    </div>
+
+    <!-- Readiness & Live Signal Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+      <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0]">
+        <div class="text-[#64748B] font-semibold">SEO Indexing</div>
+        <div class="text-lg font-extrabold <%= seoSxo.robotsIndex ? 'text-[#008C45]' : 'text-amber-600' %> mt-1">
+          <%= seoSxo.robotsIndex ? 'Index & Follow Active' : 'NoIndex Mode' %>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0]">
+        <div class="text-[#64748B] font-semibold">AEO Schema</div>
+        <div class="text-lg font-extrabold text-[#009FE3] mt-1">
+          <%= seoSxo.enableFaqSchema ? 'FAQPage + Org JSON-LD' : 'Org Schema Only' %>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0]">
+        <div class="text-[#64748B] font-semibold">GEO Target</div>
+        <div class="text-lg font-extrabold text-[#06265C] mt-1"><%= seoSxo.hqCity %> · <%= seoSxo.areaServed.length %> Regions</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0]">
+        <div class="text-[#64748B] font-semibold">SXO Readiness</div>
+        <div class="text-lg font-extrabold text-[#FF6900] mt-1">Optimal</div>
+      </div>
+    </div>
+
+    <div id="seoMsg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+    <form id="seoSxoForm" class="space-y-6">
+      <!-- 1. SEO Section -->
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h2 class="text-base font-extrabold text-[#06265C] border-b border-[#E2E8F0] pb-2">
+          <i class="fa-solid fa-magnifying-glass text-[#009FE3] mr-2"></i>1. SEO — Search Meta &amp; Canonical
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold mb-1">Site Name</label>
+            <input type="text" name="siteName" value="<%= seoSxo.siteName %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Homepage Meta Title</label>
+            <input type="text" name="metaTitle" value="<%= seoSxo.metaTitle %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Canonical Base URL</label>
+            <input type="url" name="canonicalBaseUrl" value="<%= seoSxo.canonicalBaseUrl %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Open Graph Image Path</label>
+            <input type="text" name="ogImage" value="<%= seoSxo.ogImage %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+        </div>
+        <div class="text-xs">
+          <label class="block font-semibold mb-1">Meta Description</label>
+          <textarea name="metaDescription" rows="2" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"><%= seoSxo.metaDescription %></textarea>
+        </div>
+        <div class="text-xs">
+          <label class="block font-semibold mb-1">Meta Keywords (comma-separated)</label>
+          <input type="text" name="metaKeywords" value="<%= seoSxo.metaKeywords %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#06265C] cursor-pointer">
+          <input type="checkbox" name="robotsIndex" <%= seoSxo.robotsIndex ? 'checked' : '' %> class="w-4 h-4 accent-[#FF6900]"> Allow Search Engine Indexing (<code>index, follow</code>)
+        </label>
+      </div>
+
+      <!-- 2. AEO Section -->
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h2 class="text-base font-extrabold text-[#06265C] border-b border-[#E2E8F0] pb-2">
+          <i class="fa-solid fa-robot text-[#FF6900] mr-2"></i>2. AEO — Answer Engine &amp; AI Schema
+        </h2>
+        <div class="text-xs">
+          <label class="block font-semibold mb-1">AI Entity Summary (JSON-LD Organization Description)</label>
+          <textarea name="aeoSummary" rows="2" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"><%= seoSxo.aeoSummary %></textarea>
+        </div>
+        <div class="flex flex-wrap gap-6 text-xs font-semibold text-[#06265C]">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="enableFaqSchema" <%= seoSxo.enableFaqSchema ? 'checked' : '' %> class="w-4 h-4 accent-[#FF6900]"> Enable <code>FAQPage</code> JSON-LD (15 FAQs)
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="enableBreadcrumbSchema" <%= seoSxo.enableBreadcrumbSchema ? 'checked' : '' %> class="w-4 h-4 accent-[#FF6900]"> Enable <code>BreadcrumbList</code> JSON-LD
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. GEO Section -->
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h2 class="text-base font-extrabold text-[#06265C] border-b border-[#E2E8F0] pb-2">
+          <i class="fa-solid fa-location-dot text-[#008C45] mr-2"></i>3. GEO — LocalBusiness &amp; Regional Targeting
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+          <div><label class="block font-semibold mb-1">HQ City</label><input type="text" name="hqCity" value="<%= seoSxo.hqCity %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">HQ State</label><input type="text" name="hqState" value="<%= seoSxo.hqState %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">ISO Region Code</label><input type="text" name="geoRegionCode" value="<%= seoSxo.geoRegionCode %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">Postal Code</label><input type="text" name="postalCode" value="<%= seoSxo.postalCode %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">Latitude</label><input type="text" name="geoLat" value="<%= seoSxo.geoLat %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">Longitude</label><input type="text" name="geoLon" value="<%= seoSxo.geoLon %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+        </div>
+        <div class="text-xs">
+          <label class="block font-semibold mb-1">Area Served (comma-separated States/Hubs)</label>
+          <input type="text" name="areaServed" value="<%= (seoSxo.areaServed || []).join(', ') %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+        </div>
+      </div>
+
+      <!-- 4. SXO Section -->
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <h2 class="text-base font-extrabold text-[#06265C] border-b border-[#E2E8F0] pb-2">
+          <i class="fa-solid fa-bolt text-[#FFBF00] mr-2"></i>4. SXO — Search Experience &amp; Conversion Signals
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div><label class="block font-semibold mb-1">Search Intent Badge</label><input type="text" name="sxoIntentBadge" value="<%= seoSxo.sxoIntentBadge %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">Primary Conversion CTA</label><input type="text" name="sxoPrimaryCtaLabel" value="<%= seoSxo.sxoPrimaryCtaLabel %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+          <div><label class="block font-semibold mb-1">Trust Signal Line</label><input type="text" name="sxoTrustSignal" value="<%= seoSxo.sxoTrustSignal %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-orange-primary px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">
+        Save SEO / AEO / GEO / SXO Settings
+      </button>
+    </form>
+  </main>
+</div>
+
+<script>
+  document.getElementById('seoSxoForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      siteName: fd.get('siteName'),
+      metaTitle: fd.get('metaTitle'),
+      metaDescription: fd.get('metaDescription'),
+      metaKeywords: fd.get('metaKeywords'),
+      canonicalBaseUrl: fd.get('canonicalBaseUrl'),
+      ogImage: fd.get('ogImage'),
+      robotsIndex: fd.get('robotsIndex') === 'on',
+      aeoSummary: fd.get('aeoSummary'),
+      enableFaqSchema: fd.get('enableFaqSchema') === 'on',
+      enableBreadcrumbSchema: fd.get('enableBreadcrumbSchema') === 'on',
+      hqCity: fd.get('hqCity'),
+      hqState: fd.get('hqState'),
+      geoRegionCode: fd.get('geoRegionCode'),
+      postalCode: fd.get('postalCode'),
+      geoLat: fd.get('geoLat'),
+      geoLon: fd.get('geoLon'),
+      areaServed: fd.get('areaServed'),
+      sxoIntentBadge: fd.get('sxoIntentBadge'),
+      sxoPrimaryCtaLabel: fd.get('sxoPrimaryCtaLabel'),
+      sxoTrustSignal: fd.get('sxoTrustSignal')
+    };
+
+    const res = await fetch('/api/admin/seo-sxo', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const msg = document.getElementById('seoMsg');
+    msg.classList.remove('hidden');
+    if (res.ok) {
+      msg.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+      msg.textContent = 'SEO / AEO / GEO / SXO settings saved and applied live!';
+    } else {
+      msg.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+      msg.textContent = data.error || 'Failed to save settings';
+    }
+  });
+</script>
+</body></html>

@@ -11,7 +11,7 @@ const DEFAULT_CONTENT = {
   aboutContent: 'We engineer 25-year solar assets backed by PVSyst 3D simulation, ALMM Tier-1 modules, CEIG safety clearances, and full DISCOM net-metering execution.',
   phone: '+91 92890 44454 / +91 88820 44448',
   email: 'info@jsnrenewable.com',
-  address: 'Plot No. 86, Kajipura, Near LK International School, Wave City, Ghaziabad, UP-201002',
+  address: 'Plot No - C, Khasra No. 1371, Noor Nagar Near by RKGIT College Guldhar Metro Station Meerut Road Ghaziabad. 201001',
   calcConfig: { yieldPerKwYear: 1400, sqFtPerKw: 100 }
 };
 
@@ -41,7 +41,16 @@ function clearContentCache() {
 
 async function getContent(req, res) {
   const content = await getSiteContentSafe();
-  return res.json({ content });
+  const safeCalcConfig =
+    content?.calcConfig && typeof content.calcConfig === 'object'
+      ? (({ ntfyTopic, alertWebhookUrl, ...rest }) => rest)(content.calcConfig)
+      : {};
+  return res.json({
+    content: {
+      ...content,
+      calcConfig: safeCalcConfig
+    }
+  });
 }
 
 async function updateContent(req, res, next) {
@@ -79,4 +88,66 @@ async function updateContent(req, res, next) {
   }
 }
 
-module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, clearContentCache };
+async function updateSeoSxo(req, res, next) {
+  try {
+    const b = req.body || {};
+    const existing = await getSiteContentSafe();
+    const prevCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
+    const prevSeo = prevCalc.seoSxo && typeof prevCalc.seoSxo === 'object' ? prevCalc.seoSxo : {};
+
+    const areaServed = Array.isArray(b.areaServed)
+      ? b.areaServed.map((s) => String(s).trim()).filter(Boolean)
+      : String(b.areaServed || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const seoSxo = {
+      ...prevSeo,
+      siteName: String(b.siteName || 'JSN Renewable Energy').trim().slice(0, 80),
+      metaTitle: String(b.metaTitle || 'JSN Renewable Energy').trim().slice(0, 120),
+      metaDescription: String(b.metaDescription || '').trim().slice(0, 320),
+      metaKeywords: String(b.metaKeywords || '').trim().slice(0, 400),
+      canonicalBaseUrl: String(b.canonicalBaseUrl || 'https://jsnrenewable.com').trim().replace(/\/+$/, ''),
+      robotsIndex: b.robotsIndex === true || b.robotsIndex === 'true' || b.robotsIndex === 'on',
+      ogImage: String(b.ogImage || '/assets/hero-daylight-bg.jpg').trim().slice(0, 200),
+      aeoSummary: String(b.aeoSummary || '').trim().slice(0, 500),
+      enableFaqSchema: b.enableFaqSchema === true || b.enableFaqSchema === 'true' || b.enableFaqSchema === 'on',
+      enableBreadcrumbSchema:
+        b.enableBreadcrumbSchema === true || b.enableBreadcrumbSchema === 'true' || b.enableBreadcrumbSchema === 'on',
+      hqCity: String(b.hqCity || 'Ghaziabad').trim().slice(0, 80),
+      hqState: String(b.hqState || 'Uttar Pradesh').trim().slice(0, 80),
+      geoRegionCode: String(b.geoRegionCode || 'IN-UP').trim().slice(0, 16),
+      postalCode: String(b.postalCode || '201001').trim().slice(0, 16),
+      geoLat: String(b.geoLat || '28.7031627').trim().slice(0, 20),
+      geoLon: String(b.geoLon || '77.4403017').trim().slice(0, 20),
+      areaServed: areaServed.length ? areaServed : ['Haryana', 'Delhi NCR', 'Uttar Pradesh', 'Rajasthan', 'Maharashtra'],
+      sxoIntentBadge: String(b.sxoIntentBadge || 'DISCOM-Approved Solar EPC').trim().slice(0, 80),
+      sxoPrimaryCtaLabel: String(b.sxoPrimaryCtaLabel || 'Get Free Site Survey & ROI Quote').trim().slice(0, 80),
+      sxoTrustSignal: String(b.sxoTrustSignal || '25-Year Performance-Engineered Solar Assets').trim().slice(0, 120)
+    };
+
+    const updated = await prisma.websiteContent.upsert({
+      where: { key: 'main' },
+      update: { calcConfig: { ...prevCalc, seoSxo } },
+      create: { key: 'main', ...DEFAULT_CONTENT, calcConfig: { ...prevCalc, seoSxo } }
+    });
+
+    clearContentCache();
+
+    await prisma.adminActivity.create({
+      data: {
+        adminId: req.session.adminId,
+        action: 'UPDATE_SEO_SXO',
+        entity: 'WebsiteContent',
+        details: 'Updated SEO, AEO, GEO & SXO configuration'
+      }
+    });
+
+    return res.json({ success: true, seoSxo: updated.calcConfig?.seoSxo || seoSxo });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, updateSeoSxo, clearContentCache };

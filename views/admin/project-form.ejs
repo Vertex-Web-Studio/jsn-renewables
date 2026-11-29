@@ -36,13 +36,15 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div><label class="block text-xs font-semibold mb-1">Installation Year *</label><input type="number" name="installationYear" required value="<%= project?.installationYear || 2026 %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
+          <div><label class="block text-xs font-semibold mb-1">Commissioning Date</label><input type="date" name="commissioningDate" value="<%= project?.commissioningDate ? new Date(project.commissioningDate).toISOString().slice(0, 10) : '' %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
           <div>
             <label class="block text-xs font-semibold mb-1">Status</label>
             <select name="status" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
-              <option value="PUBLISHED" <%= project?.status !== 'DRAFT' ? 'selected' : '' %>>Published</option>
-              <option value="DRAFT" <%= project?.status === 'DRAFT' ? 'selected' : '' %>>Draft</option>
+              <option value="PUBLISHED" <%= project?.status === 'PUBLISHED' || !project ? 'selected' : '' %>>Installed / Commissioned</option>
+              <option value="UNDER_CONSTRUCTION" <%= project?.status === 'UNDER_CONSTRUCTION' ? 'selected' : '' %>>Under Construction</option>
+              <option value="DRAFT" <%= project?.status === 'DRAFT' ? 'selected' : '' %>>Draft (Hidden)</option>
             </select>
           </div>
         </div>

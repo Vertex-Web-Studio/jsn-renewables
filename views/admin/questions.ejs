@@ -1,0 +1,171 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-[#F4F6F9] lg:flex">
+  <%- include('../partials/admin-sidebar') %>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#06265C]">All Visitor Questions &amp; Matched Keywords</h1>
+        <p class="text-xs text-[#64748B]">Every question typed by visitors (not just recent) with similar topic counts &amp; keyword filtering.</p>
+      </div>
+      <div class="text-xs font-bold px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#06265C]">
+        Total Stored Questions: <span class="text-[#FF6900]"><%= questions.length %></span>
+      </div>
+    </div>
+
+    <!-- TOP SUMMARY: SIMILAR / MOST ASKED TOPICS GROUPED AT TOP -->
+    <section class="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-[#06265C]">
+          <i class="fa-solid fa-layer-group text-[#FF6900] mr-1.5"></i>Similar Questions Grouped (Most Typed at Top)
+        </h2>
+        <button type="button" id="resetQuestionFilters" class="text-[11px] font-bold text-[#009FE3] hover:underline cursor-pointer">Show All Questions</button>
+      </div>
+      <% if (!topicClusters.length) { %>
+        <p class="text-xs text-[#64748B]">No visitor questions recorded yet.</p>
+      <% } else { %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <% topicClusters.forEach(c => { %>
+            <button type="button" data-filter-topic="<%= c.topic %>" class="topic-cluster-btn text-left p-3.5 rounded-xl border border-[#E2E8F0] bg-[#FAFCFF] hover:border-[#009FE3] transition-colors cursor-pointer space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#06265C]"><%= c.topic %></span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold <%= c.isSupported ? 'bg-[#06265C] text-white' : 'bg-amber-100 text-amber-800' %>">
+                  <%= c.count %>x typed
+                </span>
+              </div>
+              <div class="text-[11px] text-[#64748B] truncate"><%= c.samples[0] || '' %></div>
+            </button>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- FILTER BY SEARCH, SUPPORTED STATUS & MATCHED KEYWORD -->
+    <section class="bg-white p-5 rounded-2xl border border-[#E2E8F0] space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <input type="text" id="qSearchInput" placeholder="Search question text or keyword..." class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-[#06265C]">
+        <select id="qSupportFilter" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 font-semibold text-[#06265C]">
+          <option value="all">All Questions (<%= questions.length %>)</option>
+          <option value="supported">Solar &amp; Subsidy Supported Only</option>
+          <option value="unsupported">Not Supported Only</option>
+        </select>
+        <select id="qKeywordFilter" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 font-semibold text-[#06265C]">
+          <option value="">Filter by Matched Keyword (All)</option>
+          <% topKeywords.forEach(k => { %>
+            <option value="<%= k.keyword %>"><%= k.keyword %> (<%= k.count %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <% if (topKeywords.length) { %>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+          <span class="text-[#64748B] font-semibold mr-1">Matched Keywords:</span>
+          <% topKeywords.slice(0, 18).forEach(k => { %>
+            <button type="button" data-filter-kw="<%= k.keyword %>" class="kw-chip-btn px-2.5 py-1 rounded-full bg-[#EAF6FC] hover:bg-[#009FE3] hover:text-white text-[#06265C] font-bold transition-colors cursor-pointer">
+              <%= k.keyword %> (<%= k.count %>)
+            </button>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- ALL QUESTIONS LIST (TEXT CARDS - RESPONSIVE) -->
+    <section id="allQuestionsList" class="space-y-3">
+      <% if (!questions.length) { %>
+        <div class="bg-white p-8 rounded-2xl border border-[#E2E8F0] text-center text-xs text-[#64748B]">
+          Visitors have not asked any questions yet. Once someone uses the Solar &amp; Subsidy Ask Box on the homepage, every question appears here.
+        </div>
+      <% } else { %>
+        <% questions.forEach((q, idx) => { %>
+          <article
+            class="q-row bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] space-y-2.5"
+            data-topic="<%= q.normalizedTopic %>"
+            data-supported="<%= q.isSupported ? 'supported' : 'unsupported' %>"
+            data-keywords="<%= q.matchedKeywords.toLowerCase() %>"
+            data-text="<%= (q.question + ' ' + q.matchedKeywords + ' ' + q.normalizedTopic).toLowerCase() %>"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-[#64748B]">#<%= questions.length - idx %></span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold <%= q.isSupported ? 'bg-emerald-50 text-[#008C45] border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-300' %>">
+                  <%= q.isSupported ? 'Supported · ' + q.normalizedTopic : 'Not Supported' %>
+                </span>
+                <span class="text-[#64748B]"><%= q.geoCity %>, <%= q.geoRegion %></span>
+              </div>
+              <span class="text-[#64748B]"><%= new Date(q.createdAt).toLocaleString('en-IN') %></span>
+            </div>
+
+            <div class="text-sm font-extrabold text-[#06265C]">“<%= q.question %>”</div>
+            <div class="text-xs text-[#475569] leading-relaxed bg-[#FAFCFF] p-3 rounded-xl border border-[#E2E8F0]"><%= q.answerGiven %></div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span class="font-semibold text-[#64748B]">Matched Keywords:</span>
+              <% const kws = String(q.matchedKeywords || '').split(',').map(s => s.trim()).filter(Boolean); %>
+              <% if (kws.length) { %>
+                <% kws.forEach(kw => { %>
+                  <span class="px-2 py-0.5 rounded-full bg-[#EAF6FC] text-[#06265C] font-bold border border-[#CBD5E1]"><%= kw %></span>
+                <% }) %>
+              <% } else { %>
+                <span class="text-amber-700 font-semibold">None (Off-topic)</span>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      <% } %>
+    </section>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const searchEl = document.getElementById('qSearchInput');
+    const supportEl = document.getElementById('qSupportFilter');
+    const kwEl = document.getElementById('qKeywordFilter');
+    const resetBtn = document.getElementById('resetQuestionFilters');
+    const rows = Array.from(document.querySelectorAll('.q-row'));
+    let activeTopic = '';
+
+    function applyFilters() {
+      const term = (searchEl?.value || '').trim().toLowerCase();
+      const sup = supportEl?.value || 'all';
+      const kw = (kwEl?.value || '').trim().toLowerCase();
+
+      rows.forEach((row) => {
+        const matchTopic = !activeTopic || row.dataset.topic === activeTopic;
+        const matchSup = sup === 'all' || row.dataset.supported === sup;
+        const matchKw = !kw || (row.dataset.keywords || '').split(',').map((s) => s.trim()).includes(kw);
+        const matchTerm = !term || (row.dataset.text || '').includes(term);
+        row.classList.toggle('hidden', !(matchTopic && matchSup && matchKw && matchTerm));
+      });
+    }
+
+    searchEl?.addEventListener('input', applyFilters);
+    supportEl?.addEventListener('change', applyFilters);
+    kwEl?.addEventListener('change', applyFilters);
+
+    document.querySelectorAll('.topic-cluster-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTopic = activeTopic === btn.dataset.filterTopic ? '' : btn.dataset.filterTopic;
+        document.querySelectorAll('.topic-cluster-btn').forEach((b) => b.classList.toggle('border-[#FF6900]', b.dataset.filterTopic === activeTopic && activeTopic !== ''));
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll('.kw-chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (kwEl) kwEl.value = btn.dataset.filterKw || '';
+        applyFilters();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeTopic = '';
+      if (searchEl) searchEl.value = '';
+      if (supportEl) supportEl.value = 'all';
+      if (kwEl) kwEl.value = '';
+      document.querySelectorAll('.topic-cluster-btn').forEach((b) => b.classList.remove('border-[#FF6900]'));
+      applyFilters();
+    });
+  })();
+</script>
+</body></html>

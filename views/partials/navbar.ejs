@@ -1,53 +1,154 @@
-<header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-2 px-4 sm:px-8 xl:px-12 bg-white border-b border-[#E2E8F0]">
-  <div class="max-w-[1440px] mx-auto flex items-center justify-between">
-    <a href="/" class="flex items-center group focus:outline-none flex-shrink-0">
-      <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
-    </a>
-
-    <nav class="hidden lg:flex items-center gap-2 xl:gap-3 text-[13.5px]">
-      <a href="/" class="nav-pill-link <%= activePage === 'home' ? 'active' : '' %>">Home</a>
-      <a href="/about" class="nav-pill-link <%= activePage === 'about' ? 'active' : '' %>">About Us</a>
-      <div class="relative group">
-        <a href="/services" class="nav-pill-link <%= activePage === 'services' ? 'active' : '' %>">
-          <span>Services</span>
-          <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
-        </a>
-        <div class="nav-dropdown-pane w-80 p-2.5 rounded-2xl">
-          <a href="/services#rooftop" class="nav-dropdown-item group/item">
-            <div>
-              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900] transition-colors">Rooftop Solar EPC</div>
-              <div class="text-[11px] text-[#64748B] mt-0.5">Residential, RWA &amp; Commercial Systems</div>
-            </div>
-            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#FF6900] group-hover/item:translate-x-1 transition-all"></i>
-          </a>
-          <a href="/services#industrial" class="nav-dropdown-item group/item mt-1">
-            <div>
-              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3] transition-colors">Industrial Solar Sheds</div>
-              <div class="text-[11px] text-[#64748B] mt-0.5">MW-Scale Factory, Warehouse &amp; Ground Mount</div>
-            </div>
-            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#009FE3] group-hover/item:translate-x-1 transition-all"></i>
-          </a>
-          <a href="/services#engineering" class="nav-dropdown-item group/item mt-1">
-            <div>
-              <div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#008C45] transition-colors">DISCOM &amp; Net Metering</div>
-              <div class="text-[11px] text-[#64748B] mt-0.5">CEIG Approval, HT Grid Liaison &amp; O&amp;M</div>
-            </div>
-            <i class="fa-solid fa-arrow-right text-[11px] text-[#94A3B8] group-hover/item:text-[#008C45] group-hover/item:translate-x-1 transition-all"></i>
-          </a>
-        </div>
+<header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-[#E2E8F0]/80">
+  <!-- Top Utility Bar (Harmonized Daylight Sky Tint) -->
+  <div class="hidden lg:block bg-[#EAF6FC]/95 text-[#06265C] text-[11px] font-semibold py-1.5 px-4 sm:px-8 xl:px-12 border-b border-[#E2E8F0]/70">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="tel:+919289044454" class="hover:text-[#FF6900] transition-colors"><i class="fa-solid fa-phone text-[#FF6900] mr-1.5"></i>+91-9289044454</a>
+        <a href="mailto:info@jsnrenewable.com" class="hover:text-[#009FE3] transition-colors"><i class="fa-solid fa-envelope text-[#009FE3] mr-1.5"></i>info@jsnrenewable.com</a>
       </div>
-      <a href="/projects" class="nav-pill-link <%= activePage === 'projects' ? 'active' : '' %>">Projects</a>
-      <a href="/contact" class="nav-pill-link <%= activePage === 'contact' ? 'active' : '' %>">Contact</a>
-    </nav>
+      <div class="flex items-center gap-3.5 text-[#06265C]">
+        <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" aria-label="LinkedIn" class="hover:text-[#009FE3] transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" aria-label="Facebook" class="hover:text-[#009FE3] transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/jsnrenewable" target="_blank" aria-label="Instagram" class="hover:text-[#FF6900] transition-colors"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+  </div>
 
-    <div class="flex items-center gap-3 flex-shrink-0">
-      <a href="/contact" class="btn-orange-primary px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 group shadow-lg whitespace-nowrap">
-        <span>Get a Quote</span>
-        <i class="fa-solid fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1"></i>
+  <!-- Main Navigation -->
+  <div class="py-2 px-4 sm:px-8 xl:px-12">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center group focus:outline-none flex-shrink-0">
+        <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
       </a>
-      <button id="mobileMenuBtn" class="lg:hidden w-10 h-10 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-center text-[#10213F] hover:text-[#009FE3]" aria-label="Menu">
-        <i class="fa-solid fa-bars text-lg"></i>
-      </button>
+
+      <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[13px]">
+        <a href="/" class="nav-pill-link <%= activePage === 'home' ? 'active' : '' %>">Home</a>
+
+        <div class="relative group">
+          <a href="/services" class="nav-pill-link <%= activePage === 'services' ? 'active' : '' %>">
+            <span>Solutions</span>
+            <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
+          </a>
+          <div class="nav-dropdown-pane w-[520px] p-3.5 rounded-2xl grid grid-cols-2 gap-2">
+            <div>
+              <div class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">By Sector</div>
+              <a href="/services#commercial" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900]">Commercial Solar</div><div class="text-[10px] text-[#64748B]">Commercial rooftop</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8] group-hover/item:text-[#FF6900]"></i>
+              </a>
+              <a href="/services#industrial" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3]">Industrial Solar</div><div class="text-[10px] text-[#64748B]">Large scale industrial</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8] group-hover/item:text-[#009FE3]"></i>
+              </a>
+              <a href="/services#government" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#06265C]">Government &amp; PSU</div><div class="text-[10px] text-[#64748B]">Public sector projects</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/services#hospitals" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#008C45]">Hospitals &amp; Healthcare</div><div class="text-[10px] text-[#64748B]">Healthcare facilities</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/services#rwa" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3]">Housing Societies &amp; RWAs</div><div class="text-[10px] text-[#64748B]">RWA &amp; group housing</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/services#education" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900]">Schools &amp; Institutions</div><div class="text-[10px] text-[#64748B]">Educational campuses</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+            </div>
+            <div>
+              <div class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">Systems &amp; EPC</div>
+              <a href="/services#rooftop" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900]">On-Grid Rooftop Solar</div><div class="text-[10px] text-[#64748B]">Net-metered systems</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/services#engineering" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#008C45]">DISCOM, CEIG &amp; O&amp;M</div><div class="text-[10px] text-[#64748B]">Approvals &amp; maintenance</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/services#epc" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3]">Ground-Mounted &amp; KUSUM</div><div class="text-[10px] text-[#64748B]">Large land arrays</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/#investment-models" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900]">CAPEX &amp; OPEX Models</div><div class="text-[10px] text-[#64748B]">Turnkey B2B financing</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+              </a>
+              <a href="/#pm-surya-ghar" class="nav-dropdown-item group/item">
+                <div><div class="text-xs font-bold text-[#FF6900]">Residential (PM Surya Ghar)</div><div class="text-[10px] text-[#64748B]">Home rooftop subsidy</div></div>
+                <i class="fa-solid fa-arrow-right text-[10px] text-[#FF6900]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="/projects" class="nav-pill-link <%= activePage === 'projects' ? 'active' : '' %>">Projects</a>
+
+        <div class="relative group">
+          <a href="/#pm-surya-ghar" class="nav-pill-link">
+            <span>Govt Subsidy</span>
+            <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
+          </a>
+          <div class="nav-dropdown-pane w-72 p-2.5 rounded-2xl">
+            <a href="/#pm-surya-ghar" class="nav-dropdown-item group/item">
+              <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#FF6900]">PM Surya Ghar</div><div class="text-[10px] text-[#64748B]">Up to ₹78,000 / ₹85,800 CFA</div></div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+            </a>
+            <a href="/services#epc" class="nav-dropdown-item group/item mt-1">
+              <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#008C45]">PM-KUSUM</div><div class="text-[10px] text-[#64748B]">Agricultural &amp; utility solar</div></div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+            </a>
+            <a href="/#calculator" class="nav-dropdown-item group/item mt-1">
+              <div><div class="text-xs font-bold text-[#06265C] group-hover/item:text-[#009FE3]">Subsidy Calculator</div><div class="text-[10px] text-[#64748B]">Check kW &amp; state eligibility</div></div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="relative group">
+          <a href="/projects" class="nav-pill-link">
+            <span>Locations</span>
+            <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
+          </a>
+          <div class="nav-dropdown-pane w-56 p-2.5 rounded-2xl">
+            <a href="/projects?state=Haryana" class="nav-dropdown-item"><span class="text-xs font-bold text-[#06265C]">Haryana</span><i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i></a>
+            <a href="/projects?state=Uttar%20Pradesh" class="nav-dropdown-item"><span class="text-xs font-bold text-[#06265C]">Delhi NCR &amp; UP</span><i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i></a>
+            <a href="/projects?state=Rajasthan" class="nav-dropdown-item"><span class="text-xs font-bold text-[#06265C]">Rajasthan</span><i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i></a>
+            <a href="/projects?state=Maharashtra" class="nav-dropdown-item"><span class="text-xs font-bold text-[#06265C]">Maharashtra</span><i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i></a>
+          </div>
+        </div>
+
+        <div class="relative group">
+          <a href="/#calculator" class="nav-pill-link">
+            <span>Solar Insights</span>
+            <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
+          </a>
+          <div class="nav-dropdown-pane w-64 p-2.5 rounded-2xl">
+            <a href="/#calculator" class="nav-dropdown-item">
+              <div><div class="text-xs font-bold text-[#06265C]">Solar Calculator</div><div class="text-[10px] text-[#64748B]">ROI &amp; PM Surya Ghar CFA</div></div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+            </a>
+            <a href="/#faq" class="nav-dropdown-item mt-1">
+              <div><div class="text-xs font-bold text-[#06265C]">Commercial Solar FAQ</div><div class="text-[10px] text-[#64748B]">Costs, roof area &amp; approvals</div></div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
+            </a>
+          </div>
+        </div>
+
+        <a href="/about" class="nav-pill-link <%= activePage === 'about' ? 'active' : '' %>">About</a>
+        <a href="/contact" class="nav-pill-link <%= activePage === 'contact' ? 'active' : '' %>">Contact Us</a>
+      </nav>
+
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <a href="/contact" class="btn-orange-primary px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 group shadow-lg whitespace-nowrap">
+          <span>Get a Quote</span>
+          <i class="fa-solid fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1"></i>
+        </a>
+        <button id="mobileMenuBtn" class="lg:hidden w-10 h-10 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-center text-[#10213F] hover:text-[#009FE3]" aria-label="Menu">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
     </div>
   </div>
 </header>
@@ -62,10 +163,12 @@
     </div>
     <nav class="flex flex-col space-y-4 py-8 text-base font-semibold">
       <a href="/" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Home</a>
-      <a href="/about" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">About Us</a>
-      <a href="/services" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Services</a>
+      <a href="/services" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Solutions &amp; Services</a>
       <a href="/projects" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Projects</a>
-      <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact</a>
+      <a href="/#pm-surya-ghar" class="mobile-nav-link text-[#FF6900]">PM Surya Ghar Subsidy</a>
+      <a href="/#calculator" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Solar Calculator</a>
+      <a href="/about" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">About Us</a>
+      <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact Us</a>
     </nav>
   </div>
   <div class="pt-6 border-t border-[#E2E8F0]">

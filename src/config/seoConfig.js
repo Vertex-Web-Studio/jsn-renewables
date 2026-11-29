@@ -1,0 +1,167 @@
+const DEFAULT_SEO_SXO = {
+  siteName: 'JSN Renewable Energy',
+  metaTitle: 'JSN Renewable Energy',
+  metaDescription:
+    'JSN Renewable Energy Private Limited — DISCOM-approved commercial, industrial, RWA, PM-KUSUM, and PM Surya Ghar rooftop solar EPC contractor serving Haryana, Delhi NCR, UP, Rajasthan & Maharashtra.',
+  metaKeywords:
+    'JSN Renewable Energy, Solar EPC India, Commercial Solar, Industrial Solar, PM Surya Ghar Subsidy, PM-KUSUM Solar, Rooftop Solar Ghaziabad, Haryana Solar EPC',
+  canonicalBaseUrl: 'https://jsnrenewable.com',
+  robotsIndex: true,
+  ogImage: '/assets/hero-daylight-bg.jpg',
+  // AEO (Answer Engine Optimization)
+  aeoSummary:
+    'JSN Renewable Energy Private Limited is a Ghaziabad-based solar EPC company delivering turnkey rooftop, industrial shed, RWA housing society, and MW-scale PM-KUSUM solar power plants across North and West India.',
+  enableFaqSchema: true,
+  enableBreadcrumbSchema: true,
+  // GEO (Geographic & Local Entity Optimization)
+  hqCity: 'Ghaziabad',
+  hqState: 'Uttar Pradesh',
+  geoRegionCode: 'IN-UP',
+  postalCode: '201001',
+  geoLat: '28.7031627',
+  geoLon: '77.4403017',
+  areaServed: ['Haryana', 'Delhi NCR', 'Uttar Pradesh', 'Rajasthan', 'Maharashtra'],
+  // SXO (Search Experience Optimization)
+  sxoIntentBadge: 'DISCOM-Approved Solar EPC',
+  sxoPrimaryCtaLabel: 'Get Free Site Survey & ROI Quote',
+  sxoTrustSignal: '25-Year Performance-Engineered Solar Assets'
+};
+
+function buildSeoSxoConfig(dbCalcConfig = {}) {
+  const raw = dbCalcConfig && typeof dbCalcConfig === 'object' && dbCalcConfig.seoSxo ? dbCalcConfig.seoSxo : {};
+  const areaServed = Array.isArray(raw.areaServed)
+    ? raw.areaServed.map((s) => String(s).trim()).filter(Boolean)
+    : typeof raw.areaServed === 'string'
+      ? raw.areaServed.split(',').map((s) => s.trim()).filter(Boolean)
+      : DEFAULT_SEO_SXO.areaServed;
+
+  return {
+    ...DEFAULT_SEO_SXO,
+    ...raw,
+    robotsIndex: raw.robotsIndex !== undefined ? Boolean(raw.robotsIndex) : DEFAULT_SEO_SXO.robotsIndex,
+    enableFaqSchema: raw.enableFaqSchema !== undefined ? Boolean(raw.enableFaqSchema) : DEFAULT_SEO_SXO.enableFaqSchema,
+    enableBreadcrumbSchema:
+      raw.enableBreadcrumbSchema !== undefined ? Boolean(raw.enableBreadcrumbSchema) : DEFAULT_SEO_SXO.enableBreadcrumbSchema,
+    areaServed: areaServed.length ? areaServed : DEFAULT_SEO_SXO.areaServed
+  };
+}
+
+function getBaseUrl(req, seo) {
+  const configured = String(seo?.canonicalBaseUrl || '').trim().replace(/\/+$/, '');
+  if (configured && /^https?:\/\//i.test(configured) && req?.hostname && !req.hostname.includes('localhost') && !req.hostname.includes('127.0.0.1')) {
+    return configured;
+  }
+  if (req && req.protocol && req.get) {
+    return `${req.protocol}://${req.get('host')}`;
+  }
+  return configured || 'https://jsnrenewable.com';
+}
+
+function buildStructuredData({ req, seo, content, projectStats, faqs = [], project = null, pageTitle = '' }) {
+  const baseUrl = getBaseUrl(req, seo);
+  const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
+  const currentUrl = `${baseUrl}${currentPath}`;
+  const ogImageUrl = seo.ogImage && seo.ogImage.startsWith('http') ? seo.ogImage : `${baseUrl}${seo.ogImage || '/assets/hero-daylight-bg.jpg'}`;
+
+  const graph = [
+    {
+      '@type': ['Organization', 'LocalBusiness'],
+      '@id': `${baseUrl}/#organization`,
+      name: 'JSN Renewable Energy Private Limited',
+      alternateName: seo.siteName || 'JSN Renewable Energy',
+      url: baseUrl,
+      logo: `${baseUrl}/assets/jsn-logo.png`,
+      image: ogImageUrl,
+      description: seo.aeoSummary,
+      telephone: content?.phone || '+91-9289044454',
+      email: content?.email || 'info@jsnrenewable.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: content?.address || 'Plot No - C, Khasra No. 1371, Noor Nagar Near by RKGIT College Guldhar Metro Station Meerut Road Ghaziabad. 201001',
+        addressLocality: seo.hqCity,
+        addressRegion: seo.hqState,
+        postalCode: seo.postalCode,
+        addressCountry: 'IN'
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: Number(seo.geoLat) || 28.7031627,
+        longitude: Number(seo.geoLon) || 77.4403017
+      },
+      areaServed: (seo.areaServed || []).map((name) => ({ '@type': 'AdministrativeArea', name })),
+      founder: [
+        { '@type': 'Person', name: 'Vipin Kashyap', jobTitle: 'Managing Director — Strategy & Finance' },
+        { '@type': 'Person', name: 'Nishar Alam', jobTitle: 'Managing Director — Engineering & Execution' }
+      ],
+      sameAs: [
+        'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/',
+        'https://www.facebook.com/profile.php?id=61594714012816',
+        'https://www.instagram.com/jsnrenewable'
+      ]
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${baseUrl}/#website`,
+      url: baseUrl,
+      name: seo.siteName || 'JSN Renewable Energy',
+      publisher: { '@id': `${baseUrl}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${baseUrl}/projects?state={search_term_string}`,
+        'query-input': 'required name=search_term_string'
+      }
+    }
+  ];
+
+  if (seo.enableBreadcrumbSchema) {
+    const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` }];
+    if (currentPath !== '/') {
+      items.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: pageTitle || currentPath.replace(/^\//, ''),
+        item: currentUrl
+      });
+    }
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: items
+    });
+  }
+
+  if (seo.enableFaqSchema && Array.isArray(faqs) && faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.a
+        }
+      }))
+    });
+  }
+
+  if (project) {
+    graph.push({
+      '@type': 'Service',
+      name: project.title,
+      description: project.description,
+      provider: { '@id': `${baseUrl}/#organization` },
+      areaServed: `${project.location}, ${project.state}`
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph
+  };
+}
+
+module.exports = {
+  DEFAULT_SEO_SXO,
+  buildSeoSxoConfig,
+  getBaseUrl,
+  buildStructuredData
+};

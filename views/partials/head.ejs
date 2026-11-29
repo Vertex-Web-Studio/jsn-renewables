@@ -4,10 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
-  <meta name="description" content="JSN Renewable Energy Private Limited — DISCOM-approved commercial, industrial, and PM-KUSUM ground-mounted solar EPC contractor.">
-  <link rel="icon" type="image/png" href="/assets/jsn-logo.png">
-  <link rel="shortcut icon" href="/assets/jsn-logo.png">
-  <link rel="apple-touch-icon" href="/assets/jsn-logo.png">
+  <% const _seo = typeof seoSxo !== 'undefined' && seoSxo ? seoSxo : {}; %>
+  <% const _desc = typeof metaDescription !== 'undefined' && metaDescription ? metaDescription : (_seo.metaDescription || 'JSN Renewable Energy Private Limited — DISCOM-approved commercial, industrial, and PM-KUSUM ground-mounted solar EPC contractor.'); %>
+  <% const _canon = typeof canonicalUrl !== 'undefined' && canonicalUrl ? canonicalUrl : (_seo.canonicalBaseUrl || 'https://jsnrenewable.com'); %>
+  <meta name="description" content="<%= _desc %>">
+  <% if (_seo.metaKeywords) { %><meta name="keywords" content="<%= _seo.metaKeywords %>"><% } %>
+  <meta name="robots" content="<%= _seo.robotsIndex === false ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' %>">
+  <link rel="canonical" href="<%= _canon %>">
+  <!-- GEO Meta Tags -->
+  <meta name="geo.region" content="<%= _seo.geoRegionCode || 'IN-UP' %>">
+  <meta name="geo.placename" content="<%= _seo.hqCity || 'Ghaziabad' %>, <%= _seo.hqState || 'Uttar Pradesh' %>">
+  <meta name="geo.position" content="<%= _seo.geoLat || '28.6692' %>;<%= _seo.geoLon || '77.4538' %>">
+  <meta name="ICBM" content="<%= _seo.geoLat || '28.6692' %>, <%= _seo.geoLon || '77.4538' %>">
+  <!-- Open Graph & Twitter SXO -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= _seo.siteName || 'JSN Renewable Energy' %>">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= _desc %>">
+  <meta property="og:url" content="<%= _canon %>">
+  <meta property="og:image" content="<%= _seo.ogImage || '/assets/hero-daylight-bg.jpg' %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= title %>">
+  <meta name="twitter:description" content="<%= _desc %>">
+  <% if (typeof structuredData !== 'undefined' && structuredData) { %>
+  <script type="application/ld+json"><%- JSON.stringify(structuredData).replace(/</g, '\\u003c') %></script>
+  <% } %>
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261128">
+  <link rel="shortcut icon" href="/assets/favicon.png?v=20261128">
+  <link rel="apple-touch-icon" href="/assets/favicon.png?v=20261128">
   <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -36,4 +60,4 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/styles.css?v=20261126">
 </head>
-<body class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white">
+<body class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white overflow-x-hidden">

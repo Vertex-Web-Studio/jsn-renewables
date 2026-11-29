@@ -76,6 +76,8 @@ async function createProject(req, res, next) {
       }
     });
 
+    projectService.clearProjectsCache();
+
     return res.status(201).json({ project: created });
   } catch (err) {
     return next(err);
@@ -133,6 +135,8 @@ async function updateProject(req, res, next) {
       }
     });
 
+    projectService.clearProjectsCache();
+
     return res.json({ project: updated });
   } catch (err) {
     return next(err);
@@ -154,6 +158,7 @@ async function deleteProject(req, res, next) {
     }
 
     await prisma.project.delete({ where: { id } });
+    projectService.clearProjectsCache();
 
     await prisma.adminActivity.create({
       data: {

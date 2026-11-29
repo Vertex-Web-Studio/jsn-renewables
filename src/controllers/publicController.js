@@ -1,94 +1,250 @@
 const projectService = require('../services/projectService');
 const { getSiteContentSafe } = require('./contentController');
 const { buildClientSolarConfig } = require('../config/solarConfig');
+const { calculateSolarEstimate, fetchPvWattsMonthly } = require('../services/solarCalculatorService');
+const { buildSeoSxoConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
+
+const HOME_FAQS = [
+  { q: '1. What is solar energy?', a: 'Solar energy is clean, renewable electricity generated from sunlight using photovoltaic (PV) solar panels. It lowers monthly electricity bills and reduces dependence on conventional grid or diesel power.' },
+  { q: '2. How does a solar power system work?', a: 'Solar panels convert sunlight into DC (direct current) electricity. A solar inverter then converts that DC power into usable AC (alternating current) electricity for your home, office, or industrial load.' },
+  { q: '3. How much can I save by installing solar panels?', a: 'Your savings depend on installed capacity, daytime self-consumption, local solar irradiance, electricity tariff, and applicable net-metering or net-billing rules. Use our Solar Calculator above for a location-specific estimate.' },
+  { q: '4. How many solar panels do I need for my home?', a: 'Panel count depends on your monthly electricity consumption, desired bill offset, panel wattage (e.g., 550 Wp), and shade-free rooftop area. A 3 kW system typically uses ~6 panels of 550 Wp.' },
+  { q: '5. Does a solar system work on cloudy days?', a: 'Yes. Solar panels continue generating electricity from diffused sunlight during cloudy weather, though output is lower than on clear sunny days.' },
+  { q: '6. Will solar panels work at night?', a: 'Solar panels do not generate electricity at night. On-grid homes draw power from the utility grid at night, while hybrid or off-grid systems use stored battery power.' },
+  { q: '7. What is the difference between On-Grid, Off-Grid and Hybrid Solar Systems?', a: 'On-Grid connects to the utility grid for net-metering without batteries; Off-Grid operates independently using battery storage; Hybrid combines grid connectivity with battery backup for outage protection.' },
+  { q: '8. How long do solar panels last?', a: 'Quality Tier-1 solar panels are engineered to operate for 25 years or more with gradual output degradation (~0.5%/year). Actual longevity depends on component quality, installation standards, and maintenance.' },
+  { q: '9. Do solar panels require regular maintenance?', a: 'Solar systems require minimal maintenance. Periodic module cleaning (to remove dust/soiling) and annual electrical inspection help sustain optimal generation.' },
+  { q: '10. Is government subsidy available for solar installation?', a: 'Eligible residential consumers and RWAs may receive Central Financial Assistance (CFA) under PM Surya Ghar: Muft Bijli Yojana, subject to MNRE guidelines, DCR module compliance, National Portal registration, and DISCOM approval.' },
+  { q: '11. How much rooftop space is required for solar installation?', a: 'Space depends on system capacity, panel dimensions, tilt/row spacing, and roof obstructions—typically ~95–100 sq.ft per kW. Our engineers verify exact layout during a free site inspection.' },
+  { q: '12. Can I install solar panels for commercial or industrial use?', a: 'Yes. JSN Renewable Energy designs and executes turnkey rooftop and ground-mounted solar plants for commercial buildings, factories, hospitals, schools, and industrial facilities under CAPEX or OPEX/RESCO models.' },
+  { q: '13. What happens during a power cut?', a: 'Standard on-grid systems automatically shut down during a grid outage for anti-islanding safety. Hybrid or off-grid systems with battery backup continue supplying power to connected backup loads.' },
+  { q: '14. How long does solar installation take?', a: 'Timeline depends on plant capacity, roof structure, equipment availability, and DISCOM/CEIG approvals—typically a few days for residential rooftops and a few weeks for larger commercial/industrial plants.' },
+  { q: '15. Why should I choose JSN Renewable Energy?', a: 'JSN Renewable Energy delivers end-to-end solar EPC backed by 3D PVSyst engineering, ALMM Tier-1 components, complete DISCOM net-metering & CEIG approvals, and 25-year performance-focused execution.' }
+];
+
+async function getPublicStats(req, res, next) {
+  try {
+    const [stats, content] = await Promise.all([
+      projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([])),
+      getSiteContentSafe()
+    ]);
+    const solarConfig = buildClientSolarConfig(content?.calcConfig);
+    return res.json({ stats, solarConfig });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function estimateSolarApi(req, res, next) {
+  try {
+    const content = await getSiteContentSafe();
+    const dbCalc = content?.calcConfig || {};
+    const config = buildClientSolarConfig(dbCalc);
+    const input = req.body || {};
+    const stateName = config.stateSolarResource[input.state] ? input.state : 'Uttar Pradesh';
+    const resource = config.stateSolarResource[stateName];
+
+    let pvWattsMonthly = null;
+    if (process.env.NREL_API_KEY && Number(input.capacityKw) > 0) {
+      const lossesPct = (1 - config.performanceRatio) * 100;
+      const pv = await fetchPvWattsMonthly(resource.lat, resource.lon, Number(input.capacityKw), lossesPct);
+      if (pv) pvWattsMonthly = pv.acMonthly;
+    }
+
+    const estimate = calculateSolarEstimate({ ...input, pvWattsMonthly }, dbCalc);
+    return res.json({ estimate });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+function buildPageSeo(req, content, projectStats, opts = {}) {
+  const seoSxo = buildSeoSxoConfig(content?.calcConfig);
+  const baseUrl = getBaseUrl(req, seoSxo);
+  const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
+  const canonicalUrl = `${baseUrl}${currentPath}`;
+  const structuredData = buildStructuredData({
+    req,
+    seo: seoSxo,
+    content,
+    projectStats,
+    faqs: opts.faqs || [],
+    project: opts.project || null,
+    pageTitle: opts.pageTitle || ''
+  });
+  return { seoSxo, canonicalUrl, structuredData };
+}
 
 async function renderHome(req, res) {
-  const [content, allProjects] = await Promise.all([
+  const [content, allProjects, projectStats] = await Promise.all([
     getSiteContentSafe(),
-    projectService.getPublishedProjects().catch(() => [])
+    projectService.getPublishedProjects().catch(() => []),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
   const featuredProjects = allProjects.slice(0, 6);
+  const seo = buildPageSeo(req, content, projectStats, { faqs: HOME_FAQS, pageTitle: 'Home' });
   res.render('pages/index', {
-    title: 'JSN Renewable Energy – Commercial & Industrial Solar EPC | A new way to power',
+    title: seo.seoSxo.metaTitle || 'JSN Renewable Energy',
     activePage: 'home',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
-    projects: featuredProjects
+    projects: featuredProjects,
+    projectStats,
+    faqs: HOME_FAQS,
+    ...seo
   });
 }
 
 async function renderAbout(req, res) {
-  const content = await getSiteContentSafe();
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'About Us' });
   res.render('pages/about', {
     title: 'About Us | JSN Renewable Energy',
+    metaDescription: content.aboutContent,
     activePage: 'about',
-    content
+    content,
+    projectStats,
+    ...seo
   });
 }
 
 async function renderServices(req, res) {
-  const content = await getSiteContentSafe();
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Solar EPC Services' });
   res.render('pages/services', {
     title: 'Solar EPC & Engineering Services | JSN Renewable Energy',
     activePage: 'services',
     content,
-    solarConfig: buildClientSolarConfig(content.calcConfig)
+    solarConfig: buildClientSolarConfig(content.calcConfig),
+    projectStats,
+    ...seo
   });
 }
 
 async function renderProjects(req, res) {
-  const content = await getSiteContentSafe();
   const category = String(req.query.category || '').trim();
-  let projects = [];
-  try {
-    projects = await projectService.getPublishedProjects(category);
-  } catch (_) {}
+  const state = String(req.query.state || '').trim();
+  const [content, projectStats, projects] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([])),
+    projectService.getPublishedProjects(category, state).catch(() => [])
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Commissioned Projects' });
   res.render('pages/projects', {
     title: 'Commissioned Solar Projects | JSN Renewable Energy',
     activePage: 'projects',
     content,
     projects,
-    selectedCategory: category
+    projectStats,
+    selectedCategory: category,
+    selectedState: state,
+    ...seo
   });
 }
 
 async function renderProjectDetail(req, res) {
-  const content = await getSiteContentSafe();
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
   let project = null;
   try {
     project = await projectService.getPublishedProjectBySlug(req.params.slug);
   } catch (_) {}
   if (!project) {
+    const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Project Not Found' });
     return res.status(404).render('pages/project-detail', {
       title: 'Project Not Found | JSN Renewable Energy',
       activePage: 'projects',
       content,
-      project: null
+      projectStats,
+      project: null,
+      ...seo
     });
   }
+  const seo = buildPageSeo(req, content, projectStats, { project, pageTitle: project.title });
   return res.render('pages/project-detail', {
     title: `${project.title} | JSN Renewable Energy`,
+    metaDescription: project.description,
     activePage: 'projects',
     content,
-    project
+    projectStats,
+    project,
+    ...seo
   });
 }
 
 async function renderContact(req, res) {
-  const content = await getSiteContentSafe();
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Contact Us' });
   res.render('pages/contact', {
     title: 'Contact Us | JSN Renewable Energy',
     activePage: 'contact',
     content,
-    solarConfig: buildClientSolarConfig(content.calcConfig)
+    solarConfig: buildClientSolarConfig(content.calcConfig),
+    projectStats,
+    ...seo
   });
 }
 
+async function renderRobotsTxt(req, res) {
+  const content = await getSiteContentSafe();
+  const seo = buildSeoSxoConfig(content?.calcConfig);
+  const baseUrl = getBaseUrl(req, seo);
+  res.type('text/plain');
+  if (!seo.robotsIndex) {
+    return res.send(`User-agent: *\nDisallow: /\n`);
+  }
+  return res.send(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/admin/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+}
+
+async function renderSitemapXml(req, res) {
+  const [content, projects] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getPublishedProjects().catch(() => [])
+  ]);
+  const seo = buildSeoSxoConfig(content?.calcConfig);
+  const baseUrl = getBaseUrl(req, seo);
+  const staticPaths = ['/', '/about', '/services', '/projects', '/contact'];
+  const urls = [
+    ...staticPaths.map((p) => ({ loc: `${baseUrl}${p}`, priority: p === '/' ? '1.0' : '0.8' })),
+    ...projects.map((p) => ({
+      loc: `${baseUrl}/projects/${p.slug}`,
+      lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().slice(0, 10) : undefined,
+      priority: '0.7'
+    }))
+  ];
+  const escXml = (s) =>
+    String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map(
+      (u) =>
+        `  <url><loc>${escXml(u.loc)}</loc>${u.lastmod ? `<lastmod>${escXml(u.lastmod)}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
+    )
+    .join('\n')}\n</urlset>`;
+  res.type('application/xml');
+  return res.send(xml);
+}
+
 module.exports = {
+  HOME_FAQS,
+  getPublicStats,
+  estimateSolarApi,
   renderHome,
   renderAbout,
   renderServices,
   renderProjects,
   renderProjectDetail,
-  renderContact
+  renderContact,
+  renderRobotsTxt,
+  renderSitemapXml
 };

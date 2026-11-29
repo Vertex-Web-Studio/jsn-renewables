@@ -128,6 +128,15 @@ test('PM Surya Ghar subsidy, RWA limits, category exclusions, and +91 phone norm
   assert.equal(calcResCfa(3, true), 85800);
   assert.equal(calcResCfa(4, true), 85800);
 
+  // UP State additional subsidy: 15k/kW up to 30k max (total 108k at 3kW+)
+  const upCfg = cfg.subsidy.stateSubsidies['Uttar Pradesh'];
+  const calcUpBonus = (cap) => Math.min(upCfg.maxAmount, Math.round(upCfg.perKwRate * cap));
+  assert.equal(calcUpBonus(1), 15000);
+  assert.equal(calcUpBonus(2), 30000);
+  assert.equal(calcResCfa(3, false) + calcUpBonus(3), 108000);
+  assert.equal(cfg.subsidy.general.rwaRatePerKw, 18000);
+  assert.equal(cfg.subsidy.rwaMaxCapacityKw, 500);
+
   // Commercial / Industrial / Hospital / Education / Gov / KUSUM excluded from residential CFA
   for (const key of ['commercial', 'industrial', 'hospital', 'education', 'government', 'kusum']) {
     const cat = cfg.categories.find((c) => c.key === key);
@@ -141,4 +150,154 @@ test('PM Surya Ghar subsidy, RWA limits, category exclusions, and +91 phone norm
   assert.equal(normalizeIndianPhone('12345').valid, false);
   assert.equal(normalizeIndianPhone('5123456789').valid, false);
   assert.ok(buildWhatsAppUrl('+91 98765-43210', 'Hi').startsWith('https://wa.me/919876543210?text='));
+});
+
+test('Genuine solar calculator engine: location yield, tariffs, export isolation, RWA & net investment', () => {
+  const { calculateSolarEstimate } = require('../src/services/solarCalculatorService');
+
+  // 1. Residential 1kW, 2kW, 3kW, 5kW in general state (Haryana - no state bonus)
+  assert.equal(calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 1 }).financials.subsidy.amount, 30000);
+  assert.equal(calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 2 }).financials.subsidy.amount, 60000);
+  assert.equal(calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 3 }).financials.subsidy.amount, 78000);
+  assert.equal(calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 5 }).financials.subsidy.amount, 78000);
+
+  // 2. Special-category state (Uttarakhand)
+  assert.equal(calculateSolarEstimate({ categoryKey: 'residential', state: 'Uttarakhand', capacityKw: 3 }).financials.subsidy.amount, 85800);
+
+  // 3. Commercial & Industrial remain zero under PM Surya Ghar
+  assert.equal(calculateSolarEstimate({ categoryKey: 'commercial', state: 'Haryana', capacityKw: 10 }).financials.subsidy.amount, 0);
+  assert.equal(calculateSolarEstimate({ categoryKey: 'industrial', state: 'Uttar Pradesh', capacityKw: 100 }).financials.subsidy.amount, 0);
+
+  // 4. RWA separate eligibility + 500 kW cap minus existing residential rooftop kW
+  const rwaEst = calculateSolarEstimate({
+    categoryKey: 'rwa',
+    state: 'Maharashtra',
+    rwaHouses: 200,
+    capacityKw: 480,
+    existingResidentialKw: 50
+  });
+  assert.equal(rwaEst.financials.subsidy.eligibleKw, 450);
+  assert.equal(rwaEst.financials.subsidy.amount, 450 * 18000);
+
+  // 5. Different locations return different solar generation
+  const raj = calculateSolarEstimate({ categoryKey: 'residential', state: 'Rajasthan', capacityKw: 5 });
+  const asm = calculateSolarEstimate({ categoryKey: 'residential', state: 'Assam', capacityKw: 5 });
+  assert.ok(raj.generation.annualKwh > asm.generation.annualKwh);
+
+  // 6. Changing consumption updates recommended capacity
+  const lowUse = calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', monthlyConsumptionKwh: 300 });
+  const highUse = calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', monthlyConsumptionKwh: 900 });
+  assert.ok(highUse.sizing.recommendedCapacityKw > lowUse.sizing.recommendedCapacityKw);
+
+  // 7 & 8. Export tariff affects exported-energy savings only; self-consumption savings stay unchanged
+  const expLow = calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 5, monthlyConsumptionKwh: 600, importTariff: 8, exportTariff: 2, selfConsumptionRatio: 0.4 });
+  const expHigh = calculateSolarEstimate({ categoryKey: 'residential', state: 'Haryana', capacityKw: 5, monthlyConsumptionKwh: 600, importTariff: 8, exportTariff: 5, selfConsumptionRatio: 0.4 });
+  assert.equal(expLow.savings.selfConsumptionSavingsMonthly, expHigh.savings.selfConsumptionSavingsMonthly);
+  assert.ok(expHigh.savings.exportCreditMonthly > expLow.savings.exportCreditMonthly);
+
+  // 9. Net investment = grossCost - subsidy
+  assert.equal(raj.financials.netInvestment, raj.financials.grossCost - raj.financials.subsidy.amount);
+});
+
+test('Project capacity aggregation: kW/MW conversion, status separation, duplicate prevention & /api/stats', async () => {
+  const { aggregateProjectStats, toCapacityKw } = require('../src/services/projectService');
+
+  assert.equal(toCapacityKw(1, 'MW'), 1000);
+  assert.equal(toCapacityKw(250, 'kW'), 250);
+
+  const sample = [
+    { id: 1, capacity: 100, capacityUnit: 'kW', status: 'PUBLISHED', category: 'Commercial Solar', state: 'Haryana' },
+    { id: 2, capacity: 250, capacityUnit: 'kW', status: 'PUBLISHED', category: 'Industrial Solar', state: 'Uttar Pradesh' },
+    { id: 3, capacity: 1, capacityUnit: 'MW', status: 'PUBLISHED', category: 'PM-KUSUM Ground Solar', state: 'Rajasthan' },
+    { id: 3, capacity: 1, capacityUnit: 'MW', status: 'PUBLISHED', category: 'PM-KUSUM Ground Solar', state: 'Rajasthan' }, // duplicate id ignored
+    { id: 4, capacity: 500, capacityUnit: 'kW', status: 'UNDER_CONSTRUCTION', category: 'Industrial Solar', state: 'Maharashtra' },
+    { id: 5, capacity: 300, capacityUnit: 'kW', status: 'DRAFT', category: 'Commercial Solar', state: 'Delhi' }
+  ];
+
+  const stats = aggregateProjectStats(sample);
+  assert.equal(stats.installedCapacityKw, 1350);
+  assert.equal(stats.installedCapacityMw, 1.35);
+  assert.equal(stats.installedCount, 3);
+  assert.equal(stats.underConstructionKw, 500);
+  assert.equal(stats.underConstructionCount, 1);
+
+  const statsRes = await request('/api/stats');
+  assert.equal(statsRes.status, 200);
+  const statsJson = typeof statsRes.body === 'string' ? JSON.parse(statsRes.body) : statsRes.body;
+  assert.ok('installedCapacityKw' in statsJson.stats);
+  assert.ok('installedCount' in statsJson.stats);
+
+  const estRes = await request('/api/calculator/estimate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ categoryKey: 'residential', state: 'Haryana', capacityKw: 3 })
+  });
+  assert.equal(estRes.status, 200);
+  const estJson = typeof estRes.body === 'string' ? JSON.parse(estRes.body) : estRes.body;
+  assert.equal(estJson.estimate.financials.subsidy.amount, 78000);
+});
+
+test('SEO / AEO / GEO / SXO endpoints, JSON-LD schemas & admin route protection', async () => {
+  const robots = await request('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.ok(robots.body.includes('Sitemap:'));
+
+  const sitemap = await request('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.ok(sitemap.body.includes('<urlset'));
+
+  const home = await request('/');
+  assert.equal(home.status, 200);
+  assert.ok(home.body.includes('application/ld+json'));
+  assert.ok(home.body.includes('FAQPage'));
+  assert.ok(home.body.includes('LocalBusiness'));
+  assert.ok(home.body.includes('geo.region'));
+
+  const adminSeo = await request('/admin/seo-sxo');
+  assert.equal(adminSeo.status, 302);
+
+  const apiSeo = await request('/api/admin/seo-sxo', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ metaTitle: 'Test' })
+  });
+  assert.equal(apiSeo.status, 401);
+});
+
+test('FAQ Ask Box: solar/subsidy matching, off-topic rejection, grouping & admin protection', async () => {
+  const { answerSolarQuestion } = require('../src/services/faqAssistantService');
+  const { buildQuestionAnalytics } = require('../src/controllers/faqController');
+
+  const subRes = answerSolarQuestion('How much PM Surya Ghar subsidy on 3 kW solar?');
+  assert.equal(subRes.isSupported, true);
+  assert.equal(subRes.normalizedTopic, 'PM Surya Ghar & Subsidy');
+  assert.ok(subRes.matchedKeywords.length > 0);
+
+  const offRes = answerSolarQuestion('Who won the cricket world cup yesterday?');
+  assert.equal(offRes.isSupported, false);
+  assert.ok(offRes.answer.includes('Not Supported Question'));
+
+  const analytics = buildQuestionAnalytics([
+    { question: 'Q1', normalizedTopic: 'PM Surya Ghar & Subsidy', matchedKeywords: 'subsidy, surya ghar', isSupported: true, createdAt: new Date() },
+    { question: 'Q2', normalizedTopic: 'PM Surya Ghar & Subsidy', matchedKeywords: 'subsidy', isSupported: true, createdAt: new Date() },
+    { question: 'Q3', normalizedTopic: 'Not Supported (Off-Topic)', matchedKeywords: '', isSupported: false, createdAt: new Date() }
+  ]);
+  assert.equal(analytics.topicClusters[0].topic, 'PM Surya Ghar & Subsidy');
+  assert.equal(analytics.topicClusters[0].count, 2);
+  assert.equal(analytics.topKeywords[0].keyword, 'subsidy');
+  assert.equal(analytics.topKeywords[0].count, 2);
+
+  const askApi = await request('/api/faq/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: 'How much roof area for 5 kW solar?' })
+  });
+  assert.equal(askApi.status, 200);
+  const askJson = typeof askApi.body === 'string' ? JSON.parse(askApi.body) : askApi.body;
+  assert.equal(askJson.isSupported, true);
+
+  const adminQPage = await request('/admin/questions');
+  assert.equal(adminQPage.status, 302);
+  const adminQApi = await request('/api/admin/questions');
+  assert.equal(adminQApi.status, 401);
 });
