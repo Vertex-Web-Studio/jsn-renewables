@@ -4,6 +4,16 @@ const { buildClientSolarConfig } = require('../config/solarConfig');
 const { calculateSolarEstimate, fetchPvWattsMonthly } = require('../services/solarCalculatorService');
 const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
 const { normalizeIndianPhone } = require('../utils/phoneUtils');
+const { SEO_LANDING_PAGES } = require('../data/seoLandingPages');
+const { slugify } = require('../utils/slugify');
+
+const STATE_SLUG_MAP = {
+  'haryana': 'Haryana',
+  'uttar-pradesh': 'Uttar Pradesh',
+  'delhi-ncr': 'Uttar Pradesh',
+  'rajasthan': 'Rajasthan',
+  'maharashtra': 'Maharashtra'
+};
 
 const HOME_FAQS = [
   { q: '1. What is solar energy?', a: 'Solar energy is clean, renewable electricity generated from sunlight using photovoltaic (PV) solar panels. It lowers monthly electricity bills and reduces dependence on conventional grid or diesel power.' },
@@ -93,8 +103,11 @@ function buildPageSeo(req, content, projectStats, opts = {}) {
   const brochureConfig = buildBrochureConfig(content?.calcConfig);
   const primaryContact = extractPrimaryContact(content);
   const baseUrl = getBaseUrl(req, seoSxo);
-  const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
+  const currentPath = opts.canonicalPath || ((req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/');
   const canonicalUrl = `${baseUrl}${currentPath}`;
+  const ogImageUrl = seoSxo.ogImage && seoSxo.ogImage.startsWith('http')
+    ? seoSxo.ogImage
+    : `${baseUrl}${seoSxo.ogImage || '/assets/hero-daylight-bg.jpg'}`;
   const structuredData = buildStructuredData({
     req,
     seo: seoSxo,
@@ -102,9 +115,12 @@ function buildPageSeo(req, content, projectStats, opts = {}) {
     projectStats,
     faqs: opts.faqs || [],
     project: opts.project || null,
-    pageTitle: opts.pageTitle || ''
+    pageTitle: opts.pageTitle || '',
+    breadcrumbs: opts.breadcrumbs || null,
+    serviceSchema: opts.serviceSchema || null,
+    canonicalUrl
   });
-  return { seoSxo, trackingConfig, brochureConfig, primaryContact, canonicalUrl, structuredData };
+  return { seoSxo, trackingConfig, brochureConfig, primaryContact, canonicalUrl, ogImageUrl, structuredData };
 }
 
 async function renderHome(req, res) {
@@ -115,12 +131,21 @@ async function renderHome(req, res) {
   ]);
   const featuredProjects = allProjects.slice(0, 6);
   const solutionProjects = mapProjectsBySolution(allProjects);
-  const seo = buildPageSeo(req, content, projectStats, { faqs: HOME_FAQS, pageTitle: 'Home' });
+  const defaultEstimate = calculateSolarEstimate(
+    { categoryKey: 'residential', state: 'Uttar Pradesh', capacityKw: 3, monthlyBill: 3250 },
+    content.calcConfig
+  );
+  const seo = buildPageSeo(req, content, projectStats, { faqs: HOME_FAQS, pageTitle: 'Home', canonicalPath: '/' });
+  const homeTitle =
+    seo.seoSxo.metaTitle && seo.seoSxo.metaTitle !== 'JSN Renewable Energy'
+      ? seo.seoSxo.metaTitle
+      : 'Commercial & Industrial Solar EPC in Delhi NCR, Haryana | JSN Renewable';
   res.render('pages/index', {
-    title: seo.seoSxo.metaTitle || 'JSN Renewable Energy',
+    title: homeTitle,
     activePage: 'home',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
+    defaultEstimate,
     projects: featuredProjects,
     solutionProjects,
     projectStats,
@@ -134,10 +159,16 @@ async function renderAbout(req, res) {
     getSiteContentSafe(),
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
-  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'About Us' });
+  const seo = buildPageSeo(req, content, projectStats, {
+    pageTitle: 'About Us',
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'About Us', url: '/about' }
+    ]
+  });
   res.render('pages/about', {
-    title: 'About Us | JSN Renewable Energy',
-    metaDescription: content.aboutContent,
+    title: 'About JSN Renewable Energy | Solar EPC Ghaziabad',
+    metaDescription: 'Meet the leadership and engineering team behind JSN Renewable Energy Private Limited — turnkey rooftop & utility solar EPC across North & West India.',
     activePage: 'about',
     content,
     projectStats,
@@ -152,10 +183,21 @@ async function renderServices(req, res) {
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
   const solutionProjects = mapProjectsBySolution(allProjects);
-  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Solar EPC Services' });
+  const seo = buildPageSeo(req, content, projectStats, {
+    pageTitle: 'Solar EPC Services',
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Solar EPC Services', url: '/services' }
+    ],
+    serviceSchema: {
+      name: 'Turnkey Solar EPC & Engineering Services',
+      description: 'Commercial, industrial, residential PM Surya Ghar, RWA, and PM-KUSUM ground-mounted solar EPC services with DISCOM net-metering and CEIG approvals.',
+      serviceType: 'Solar EPC Contractor'
+    }
+  });
   res.render('pages/services', {
-    title: 'Solar EPC & Engineering Services | JSN Renewable Energy',
-    metaDescription: 'Turnkey solar EPC solutions for residential PM Surya Ghar, RWA housing societies, commercial, industrial sheds, PM-KUSUM ground solar, and DISCOM/CEIG O&M.',
+    title: 'Solar EPC & Engineering Services | JSN Renewable',
+    metaDescription: '10 turnkey solar EPC solutions: residential PM Surya Ghar, RWA, commercial rooftop, industrial sheds, PM-KUSUM ground-mounted, DISCOM & O&M.',
     activePage: 'services',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
@@ -167,18 +209,35 @@ async function renderServices(req, res) {
 
 async function renderProjects(req, res) {
   const category = String(req.query.category || '').trim();
-  const state = String(req.query.state || '').trim();
+  const stateParam = req.params.state ? STATE_SLUG_MAP[String(req.params.state).toLowerCase()] || String(req.params.state) : '';
+  const state = stateParam || String(req.query.state || '').trim();
   const [content, projectStats, projects] = await Promise.all([
     getSiteContentSafe(),
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([])),
     projectService.getPublishedProjects(category, state).catch(() => [])
   ]);
-  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Commissioned Projects' });
+  const stateSlug = state ? slugify(state) : '';
+  const canonicalPath = state && STATE_SLUG_MAP[stateSlug] ? `/projects/state/${stateSlug}` : '/projects';
+  const pageTitle = state ? `Solar Projects in ${state}` : 'Commissioned Projects';
+  const seo = buildPageSeo(req, content, projectStats, {
+    pageTitle,
+    canonicalPath,
+    breadcrumbs: state
+      ? [
+          { name: 'Home', url: '/' },
+          { name: 'Projects', url: '/projects' },
+          { name: state, url: canonicalPath }
+        ]
+      : [
+          { name: 'Home', url: '/' },
+          { name: 'Projects', url: '/projects' }
+        ]
+  });
   res.render('pages/projects', {
-    title: state ? `Solar Projects in ${state} | JSN Renewable Energy` : 'Commissioned Solar Projects | JSN Renewable Energy',
+    title: state ? `Solar Projects in ${state} | JSN Renewable` : 'Commissioned Solar Projects | JSN Renewable',
     metaDescription: state
-      ? `Commissioned rooftop, industrial, and PM-KUSUM solar installations by JSN Renewable Energy in ${state}.`
-      : 'Explore commissioned commercial, industrial, residential, and PM-KUSUM solar plants delivered across Haryana, Delhi NCR, UP, Rajasthan & Maharashtra.',
+      ? `Executed rooftop, industrial, and PM-KUSUM solar installations by JSN Renewable Energy in ${state}.`
+      : 'Explore commissioned commercial, industrial, residential, and PM-KUSUM solar power plants delivered by JSN Renewable Energy.',
     activePage: 'projects',
     content,
     projects,
@@ -256,12 +315,31 @@ async function renderSitemapXml(req, res) {
   ]);
   const seo = buildSeoSxoConfig(content?.calcConfig);
   const baseUrl = getBaseUrl(req, seo);
-  const staticPaths = ['/', '/about', '/services', '/projects', '/contact', '/brochure'];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const staticPaths = [
+    '/',
+    '/about',
+    '/services',
+    '/projects',
+    '/contact',
+    '/brochure',
+    '/privacy-policy',
+    '/terms',
+    '/projects/state/haryana',
+    '/projects/state/uttar-pradesh',
+    '/projects/state/rajasthan',
+    '/projects/state/maharashtra',
+    ...Object.keys(SEO_LANDING_PAGES).map((s) => `/${s}`)
+  ];
   const urls = [
-    ...staticPaths.map((p) => ({ loc: `${baseUrl}${p}`, priority: p === '/' ? '1.0' : '0.8' })),
+    ...staticPaths.map((p) => ({
+      loc: `${baseUrl}${p}`,
+      lastmod: todayIso,
+      priority: p === '/' ? '1.0' : Object.prototype.hasOwnProperty.call(SEO_LANDING_PAGES, p.slice(1)) ? '0.85' : '0.8'
+    })),
     ...projects.map((p) => ({
       loc: `${baseUrl}/projects/${p.slug}`,
-      lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().slice(0, 10) : undefined,
+      lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().slice(0, 10) : todayIso,
       priority: '0.7'
     }))
   ];
@@ -275,6 +353,74 @@ async function renderSitemapXml(req, res) {
     .join('\n')}\n</urlset>`;
   res.type('application/xml');
   return res.send(xml);
+}
+
+function renderLandingPage(slug) {
+  return async function handleLandingPage(req, res) {
+    const page = SEO_LANDING_PAGES[slug];
+    if (!page) return renderNotFound(req, res);
+
+    const [content, allProjects, projectStats] = await Promise.all([
+      getSiteContentSafe(),
+      projectService.getPublishedProjects().catch(() => []),
+      projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+    ]);
+
+    let matchedProjects = allProjects;
+    if (page.projectFilter?.state) {
+      matchedProjects = allProjects.filter((p) => String(p.state || '').toLowerCase() === page.projectFilter.state.toLowerCase());
+    } else if (page.projectFilter?.category) {
+      matchedProjects = allProjects.filter((p) => String(p.category || '').toLowerCase().includes(page.projectFilter.category.toLowerCase()));
+    } else if (page.projectFilter?.keyword) {
+      const re = new RegExp(page.projectFilter.keyword, 'i');
+      matchedProjects = allProjects.filter((p) => re.test(`${p.category || ''} ${p.title || ''}`));
+    }
+    matchedProjects = matchedProjects.slice(0, 3);
+
+    const seo = buildPageSeo(req, content, projectStats, {
+      pageTitle: page.h1,
+      canonicalPath: `/${page.slug}`,
+      faqs: page.faqs || [],
+      breadcrumbs: [
+        { name: 'Home', url: '/' },
+        { name: 'Solutions', url: '/services' },
+        { name: page.h1, url: `/${page.slug}` }
+      ],
+      serviceSchema: {
+        name: page.h1,
+        description: page.metaDescription,
+        serviceType: page.serviceType
+      }
+    });
+
+    return res.render('pages/landing', {
+      title: page.title,
+      metaDescription: page.metaDescription,
+      activePage: page.activeNav || 'services',
+      page,
+      matchedProjects,
+      content,
+      projectStats,
+      ...seo
+    });
+  };
+}
+
+async function renderNotFound(req, res) {
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Page Not Found' });
+  seo.seoSxo = { ...seo.seoSxo, robotsIndex: false };
+  return res.status(404).render('pages/404', {
+    title: 'Page Not Found | JSN Renewable Energy',
+    metaDescription: 'The requested page could not be found on JSN Renewable Energy.',
+    activePage: '',
+    content,
+    projectStats,
+    ...seo
+  });
 }
 
 async function renderThankYou(req, res) {
@@ -361,6 +507,8 @@ module.exports = {
   renderBrochure,
   renderPrivacyPolicy,
   renderTerms,
+  renderLandingPage,
+  renderNotFound,
   renderRobotsTxt,
   renderSitemapXml
 };

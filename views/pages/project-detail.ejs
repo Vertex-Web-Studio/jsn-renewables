@@ -21,7 +21,7 @@
   <section class="py-16 px-4 sm:px-8 bg-white">
     <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div class="lg:col-span-8 space-y-8">
-        <img src="<%= project.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= project.title %>" class="w-full h-80 sm:h-[420px] object-cover rounded-2xl shadow-lg border border-[#E2E8F0]">
+        <img src="<%= project.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="1200" height="720" alt="<%= project.title %> — <%= project.capacity %> <%= project.capacityUnit %> solar installation in <%= project.location %>, <%= project.state %>" class="w-full h-80 sm:h-[420px] object-cover rounded-2xl shadow-lg border border-[#E2E8F0]">
 
         <div class="space-y-3">
           <h2 class="text-2xl font-extrabold text-[#06265C]">Project Overview</h2>
@@ -34,7 +34,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <% project.images.forEach(img => { %>
                 <a href="<%= img.imagePath %>" target="_blank" class="block overflow-hidden rounded-xl border border-[#E2E8F0] shadow-sm group">
-                  <img src="<%= img.imagePath %>" alt="<%= project.title %>" class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                  <img src="<%= img.imagePath %>" width="600" height="400" alt="<%= project.title %> site photograph" class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
                 </a>
               <% }) %>
             </div>

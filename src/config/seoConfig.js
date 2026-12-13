@@ -1,10 +1,8 @@
 const DEFAULT_SEO_SXO = {
   siteName: 'JSN Renewable Energy',
-  metaTitle: 'JSN Renewable Energy',
+  metaTitle: 'Commercial & Industrial Solar EPC in Delhi NCR, Haryana | JSN Renewable',
   metaDescription:
-    'JSN Renewable Energy Private Limited — DISCOM-approved commercial, industrial, RWA, PM-KUSUM, and PM Surya Ghar rooftop solar EPC contractor serving Haryana, Delhi NCR, UP, Rajasthan & Maharashtra.',
-  metaKeywords:
-    'JSN Renewable Energy, Solar EPC India, Commercial Solar, Industrial Solar, PM Surya Ghar Subsidy, PM-KUSUM Solar, Rooftop Solar Ghaziabad, Haryana Solar EPC',
+    'DISCOM-approved rooftop, commercial, industrial, RWA & PM-KUSUM solar EPC in Delhi NCR, Ghaziabad, Haryana, UP, Rajasthan & Maharashtra.',
   canonicalBaseUrl: 'https://jsnrenewable.com',
   robotsIndex: true,
   ogImage: '/assets/hero-daylight-bg.jpg',
@@ -57,10 +55,10 @@ function getBaseUrl(req, seo) {
   return configured || 'https://jsnrenewable.com';
 }
 
-function buildStructuredData({ req, seo, content, projectStats, faqs = [], project = null, pageTitle = '' }) {
+function buildStructuredData({ req, seo, content, projectStats, faqs = [], project = null, pageTitle = '', breadcrumbs = null, serviceSchema = null, canonicalUrl = '' }) {
   const baseUrl = getBaseUrl(req, seo);
   const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
-  const currentUrl = `${baseUrl}${currentPath}`;
+  const currentUrl = canonicalUrl || `${baseUrl}${currentPath}`;
   const ogImageUrl = seo.ogImage && seo.ogImage.startsWith('http') ? seo.ogImage : `${baseUrl}${seo.ogImage || '/assets/hero-daylight-bg.jpg'}`;
 
   const graph = [
@@ -114,18 +112,33 @@ function buildStructuredData({ req, seo, content, projectStats, faqs = [], proje
   ];
 
   if (seo.enableBreadcrumbSchema) {
-    const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` }];
-    if (currentPath !== '/') {
-      items.push({
-        '@type': 'ListItem',
-        position: 2,
-        name: pageTitle || currentPath.replace(/^\//, ''),
-        item: currentUrl
-      });
-    }
+    const items = Array.isArray(breadcrumbs) && breadcrumbs.length
+      ? breadcrumbs.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name,
+          item: b.url.startsWith('http') ? b.url : `${baseUrl}${b.url}`
+        }))
+      : [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+          ...(currentPath !== '/'
+            ? [{ '@type': 'ListItem', position: 2, name: pageTitle || currentPath.replace(/^\//, ''), item: currentUrl }]
+            : [])
+        ];
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: items
+    });
+  }
+
+  if (serviceSchema && typeof serviceSchema === 'object') {
+    graph.push({
+      '@type': 'Service',
+      name: serviceSchema.name,
+      description: serviceSchema.description,
+      serviceType: serviceSchema.serviceType || 'Solar EPC Installation',
+      provider: { '@id': `${baseUrl}/#organization` },
+      areaServed: serviceSchema.areaServed || (seo.areaServed || []).map((name) => ({ '@type': 'AdministrativeArea', name }))
     });
   }
 

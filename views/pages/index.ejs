@@ -6,7 +6,7 @@
 <section id="hero" class="relative bg-[#EAF6FC] min-h-[calc(100vh-3.5rem)] flex items-center pt-16 sm:pt-20 pb-6 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
   <!-- Vibrant Daylight Solar Rooftop & Skyline Background -->
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-    <img src="/assets/hero-daylight-bg.jpg" alt="JSN Renewable Energy Solar Rooftop & Skyline" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
+    <img src="/assets/hero-daylight-bg.jpg" width="1600" height="900" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
     <div class="absolute inset-0 bg-gradient-to-b from-[#EAF6FC]/80 via-[#EAF6FC]/35 to-transparent md:bg-gradient-to-r md:from-[#EAF6FC]/75 md:via-[#EAF6FC]/25 md:to-[#EAF6FC]/15"></div>
   </div>
 
@@ -144,10 +144,10 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 reveal-stagger">
       <% const _sp = typeof solutionProjects !== 'undefined' && solutionProjects ? solutionProjects : {}; %>
       <% const homeSolutions = [
-        { icon: 'fa-house', bg: 'bg-orange-50 text-[#FF6900]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/services#rooftop', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
-        { icon: 'fa-briefcase', bg: 'bg-[#EAF6FC] text-[#06265C]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/services#commercial', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
-        { icon: 'fa-industry', bg: 'bg-[#EAF6FC] text-[#009FE3]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/services#industrial', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
-        { icon: 'fa-solar-panel', bg: 'bg-emerald-50 text-[#008C45]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/services#epc', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
+        { icon: 'fa-house', bg: 'bg-orange-50 text-[#FF6900]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/rwa-housing-society-solar', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
+        { icon: 'fa-briefcase', bg: 'bg-[#EAF6FC] text-[#06265C]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/commercial-solar', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
+        { icon: 'fa-industry', bg: 'bg-[#EAF6FC] text-[#009FE3]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/industrial-solar', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
+        { icon: 'fa-solar-panel', bg: 'bg-emerald-50 text-[#008C45]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
       ]; %>
       <% homeSolutions.forEach(sol => { %>
         <div class="reveal-up solar-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
@@ -174,8 +174,8 @@
               </div>
             <% } %>
             <div class="flex items-center justify-between pt-1 text-[11px] font-bold">
-              <a href="<%= sol.link %>" class="text-[#009FE3] hover:text-[#06265C]">Solution Info →</a>
-              <a href="<%= sol.catLink %>" class="text-[#FF6900] hover:underline">View Projects</a>
+              <a href="<%= sol.link %>" aria-label="Learn more about <%= sol.title %>" class="text-[#009FE3] hover:text-[#06265C]"><%= sol.title %> Guide →</a>
+              <a href="<%= sol.catLink %>" aria-label="View commissioned <%= sol.title %> projects" class="text-[#FF6900] hover:underline">View Projects</a>
             </div>
           </div>
         </div>
@@ -187,7 +187,7 @@
 <!-- PM SURYA GHAR PROMOTIONAL SECTION -->
 <section id="pm-surya-ghar" class="min-h-[calc(100vh-3.5rem)] flex items-center py-12 px-4 sm:px-8 bg-white border-t border-[#E2E8F0] scroll-mt-14">
   <div class="max-w-7xl mx-auto w-full relative rounded-3xl overflow-hidden shadow-2xl border border-[#E2E8F0]">
-    <img src="/assets/residential-rooftop.jpg" alt="Residential Rooftop Solar under PM Surya Ghar Yojana" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+    <img src="/assets/residential-rooftop.jpg" width="1200" height="800" alt="Residential rooftop solar installation under PM Surya Ghar Muft Bijli Yojana" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
     <div class="absolute inset-0 bg-gradient-to-r from-[#041B40]/95 via-[#06265C]/85 to-[#041B40]/55"></div>
 
     <div class="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-white">
@@ -355,27 +355,28 @@
             <div><span class="text-[#64748B]">System Size:</span> <strong id="calcSystemSize" class="text-[#FF6900]">3 kW</strong></div>
           </div>
 
+          <% const _est = typeof defaultEstimate !== 'undefined' && defaultEstimate ? defaultEstimate : null; %>
           <!-- 4 Key Summary Metrics -->
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Est. Generation</div>
-              <div id="calcAnnualGen" class="text-base sm:text-lg font-extrabold text-[#008C45] mt-0.5">4,557 kWh/yr</div>
-              <div id="calcMonthlyGen" class="text-[10px] text-[#64748B]">~380 kWh/mo avg</div>
+              <div id="calcAnnualGen" class="text-base sm:text-lg font-extrabold text-[#008C45] mt-0.5"><%= _est ? _est.generation.annualKwh.toLocaleString('en-IN') + ' kWh/yr' : '4,557 kWh/yr' %></div>
+              <div id="calcMonthlyGen" class="text-[10px] text-[#64748B]"><%= _est ? '~' + _est.generation.monthlyKwh.toLocaleString('en-IN') + ' kWh/mo avg' : '~380 kWh/mo avg' %></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Panels &amp; Roof Space</div>
-              <div id="calcPanelCount" class="text-base sm:text-lg font-extrabold text-[#06265C] mt-0.5">6 Units</div>
-              <div id="calcRoofUsed" class="text-[10px] text-[#64748B]">~300 sq.ft (550 Wp)</div>
+              <div id="calcPanelCount" class="text-base sm:text-lg font-extrabold text-[#06265C] mt-0.5"><%= _est ? _est.sizing.panelCount + ' Units' : '6 Units' %></div>
+              <div id="calcRoofUsed" class="text-[10px] text-[#64748B]"><%= _est ? '~' + _est.sizing.requiredAreaSqFt.toLocaleString('en-IN') + ' sq.ft (550 Wp)' : '~300 sq.ft (550 Wp)' %></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Est. Bill Savings</div>
-              <div id="calcMonthlySavings" class="text-base sm:text-lg font-extrabold text-[#008C45] mt-0.5">₹2,015/mo</div>
-              <div id="calcAnnualSavings" class="text-[10px] font-bold text-[#FF6900]">₹24,180/yr</div>
+              <div id="calcMonthlySavings" class="text-base sm:text-lg font-extrabold text-[#008C45] mt-0.5"><%= _est ? '₹' + _est.savings.monthlySavings.toLocaleString('en-IN') + '/mo' : '₹2,015/mo' %></div>
+              <div id="calcAnnualSavings" class="text-[10px] font-bold text-[#FF6900]"><%= _est ? '₹' + _est.savings.annualSavings.toLocaleString('en-IN') + '/yr' : '₹24,180/yr' %></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[11px] text-[#64748B] font-semibold">Est. Payback &amp; ROI</div>
-              <div id="calcPaybackPeriod" class="text-base sm:text-lg font-extrabold text-[#009FE3] mt-0.5">2.4 Years</div>
-              <div id="calcAnnualRoi" class="text-[10px] text-[#64748B]">~41% Yr-1 ROI</div>
+              <div id="calcPaybackPeriod" class="text-base sm:text-lg font-extrabold text-[#009FE3] mt-0.5"><%= _est ? _est.financials.simplePaybackYears + ' Years' : '3.2 Years' %></div>
+              <div id="calcAnnualRoi" class="text-[10px] text-[#64748B]"><%= _est ? '~' + _est.financials.annualRoiPct + '% Yr-1 ROI (indicative)' : '~31% Yr-1 ROI' %></div>
             </div>
           </div>
 
@@ -383,17 +384,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div class="text-[#64748B] text-[11px]">Est. System Cost</div>
-              <div id="calcGrossCost" class="text-base font-extrabold text-[#10213F] mt-0.5">—</div>
+              <div id="calcGrossCost" class="text-base font-extrabold text-[#10213F] mt-0.5"><%= _est ? '₹' + _est.financials.grossCost.toLocaleString('en-IN') : '₹1,62,000' %></div>
             </div>
             <div class="p-3.5 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
               <div id="calcIncentiveLabel" class="text-[#64748B] text-[11px]">Est. Govt. Subsidy</div>
-              <div id="calcSubsidyValue" class="text-base font-extrabold text-[#FF6900] mt-0.5">—</div>
+              <div id="calcSubsidyValue" class="text-base font-extrabold text-[#FF6900] mt-0.5"><%= _est ? '₹' + _est.financials.subsidy.amount.toLocaleString('en-IN') : '₹1,08,000' %></div>
               <div id="calcSubsidyNote" class="text-[10px] text-[#64748B] truncate">Subject to approval</div>
             </div>
             <div class="p-3.5 rounded-xl bg-[#06265C] text-white">
               <div class="text-slate-300 text-[11px]">Est. Net Investment</div>
-              <div id="calcNetCost" class="text-base font-extrabold text-white mt-0.5">—</div>
-              <div class="text-[10px] text-slate-300">25-Yr Net: <span id="calcLifetimeSavings">—</span></div>
+              <div id="calcNetCost" class="text-base font-extrabold text-white mt-0.5"><%= _est ? '₹' + _est.financials.netInvestment.toLocaleString('en-IN') : '₹54,000' %></div>
+              <div class="text-[10px] text-slate-300">25-Yr Net: <span id="calcLifetimeSavings"><%= _est ? '₹' + _est.financials.projection25Yr.netBenefit.toLocaleString('en-IN') : '₹7,40,000' %></span></div>
             </div>
           </div>
 
@@ -435,28 +436,28 @@
   <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
     <div>
       <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">
-        <span data-count-target="<%= projectStats?.installedDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.installedDisplay?.unit === 'MW' ? 2 : 0 %>">0</span>
+        <span data-count-target="<%= projectStats?.installedDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.installedDisplay?.unit === 'MW' ? 2 : 0 %>"><%= Number(projectStats?.installedDisplay?.value || 0).toLocaleString('en-IN', { minimumFractionDigits: projectStats?.installedDisplay?.unit === 'MW' ? 2 : 0, maximumFractionDigits: projectStats?.installedDisplay?.unit === 'MW' ? 2 : 0 }) %></span>
         <span class="text-[#FF6900]"><%= projectStats?.installedDisplay?.unit || 'kW' %></span>
       </div>
       <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">Total Installed Capacity</div>
     </div>
     <div>
       <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">
-        <span data-count-target="<%= projectStats?.installedCount || 0 %>" data-count-decimals="0">0</span>
+        <span data-count-target="<%= projectStats?.installedCount || 0 %>" data-count-decimals="0"><%= Number(projectStats?.installedCount || 0).toLocaleString('en-IN') %></span>
         <span class="text-[#009FE3] text-2xl sm:text-3xl">Projects</span>
       </div>
       <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">Delivered Across <%= projectStats?.statesCount || 0 %> States</div>
     </div>
     <div>
       <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">
-        <span data-count-target="<%= projectStats?.kusumDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.kusumDisplay?.unit === 'MW' ? 2 : 0 %>">0</span>
+        <span data-count-target="<%= projectStats?.kusumDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.kusumDisplay?.unit === 'MW' ? 2 : 0 %>"><%= Number(projectStats?.kusumDisplay?.value || 0).toLocaleString('en-IN', { minimumFractionDigits: projectStats?.kusumDisplay?.unit === 'MW' ? 2 : 0, maximumFractionDigits: projectStats?.kusumDisplay?.unit === 'MW' ? 2 : 0 }) %></span>
         <span class="text-[#FFBF00]"><%= projectStats?.kusumDisplay?.unit || 'kW' %></span>
       </div>
       <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">PM-KUSUM Ground Solar</div>
     </div>
     <div>
       <div class="text-3xl sm:text-5xl font-extrabold font-heading text-white">
-        <span data-count-target="<%= projectStats?.rooftopDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.rooftopDisplay?.unit === 'MW' ? 2 : 0 %>">0</span>
+        <span data-count-target="<%= projectStats?.rooftopDisplay?.value || 0 %>" data-count-decimals="<%= projectStats?.rooftopDisplay?.unit === 'MW' ? 2 : 0 %>"><%= Number(projectStats?.rooftopDisplay?.value || 0).toLocaleString('en-IN', { minimumFractionDigits: projectStats?.rooftopDisplay?.unit === 'MW' ? 2 : 0, maximumFractionDigits: projectStats?.rooftopDisplay?.unit === 'MW' ? 2 : 0 }) %></span>
         <span class="text-[#008C45]"><%= projectStats?.rooftopDisplay?.unit || 'kW' %></span>
       </div>
       <div class="text-xs uppercase tracking-wider text-slate-300 mt-1">Rooftop &amp; Commercial</div>
@@ -485,7 +486,7 @@
         <% projects.forEach(p => { %>
           <a href="/projects/<%= p.slug %>" class="solar-card rounded-2xl overflow-hidden group block">
             <div class="relative h-56 overflow-hidden">
-              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= p.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="800" height="500" alt="<%= p.title %> — <%= p.capacity %> <%= p.capacityUnit %> solar project in <%= p.location %>, <%= p.state %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
               <div class="absolute top-3 left-3 bg-[#06265C]/90 px-3 py-1 rounded-full text-[10px] font-bold text-white"><%= p.category %></div>
               <div class="absolute bottom-3 right-3 bg-[#FF6900] px-3 py-1 rounded-full text-[11px] font-bold text-white"><%= p.capacity %> <%= p.capacityUnit %></div>
             </div>

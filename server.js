@@ -12,6 +12,7 @@ const { trackPageView } = require('./src/middleware/visitorTracker');
 const { errorHandler } = require('./src/middleware/errorHandler');
 
 const publicRoutes = require('./src/routes/publicRoutes');
+const publicController = require('./src/controllers/publicController');
 const apiRoutes = require('./src/routes/apiRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 
@@ -95,6 +96,10 @@ app.use(
 
 app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  if (host.includes('.vercel.app')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
   next();
 });
 
@@ -115,8 +120,11 @@ app.use('/api', ensureCsrfToken, apiRoutes);
 app.use('/admin', ensureCsrfToken, adminRoutes);
 app.use('/', publicRoutes);
 
-app.use((req, res) => {
-  res.status(404).send('Page not found');
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  return publicController.renderNotFound(req, res);
 });
 
 app.use(errorHandler);

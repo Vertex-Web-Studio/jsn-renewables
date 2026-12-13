@@ -30,7 +30,7 @@
         <% projects.forEach(p => { %>
           <a href="/projects/<%= p.slug %>" class="solar-card rounded-2xl overflow-hidden group block">
             <div class="relative h-60 overflow-hidden">
-              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= p.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="800" height="500" alt="<%= p.title %> — <%= p.capacity %> <%= p.capacityUnit %> solar project in <%= p.location %>, <%= p.state %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
               <div class="absolute top-3 left-3 bg-[#06265C]/90 px-3 py-1 rounded-full text-[10px] font-bold text-white"><%= p.category %></div>
               <div class="absolute bottom-3 right-3 bg-[#FF6900] px-3 py-1 rounded-full text-[11px] font-bold text-white"><%= p.capacity %> <%= p.capacityUnit %></div>
             </div>
