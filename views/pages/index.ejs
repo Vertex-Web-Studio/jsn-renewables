@@ -90,25 +90,41 @@
               <label for="heroWebsiteField">Website</label>
               <input id="heroWebsiteField" type="text" name="website" tabindex="-1" autocomplete="off" value="">
             </div>
-            <input type="text" name="name" required placeholder="Full Name *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+            <div>
+              <label for="heroLeadName" class="sr-only">Full Name</label>
+              <input id="heroLeadName" type="text" name="name" required autocomplete="name" placeholder="Full Name *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+            </div>
 
             <div class="flex items-center bg-[#F4F6F9] border border-[#E2E8F0] focus-within:border-[#009FE3] rounded-xl overflow-hidden">
               <span class="px-3 py-2.5 bg-[#E2E8F0]/70 text-xs font-bold text-[#06265C] select-none">+91</span>
-              <input type="tel" name="phone" required inputmode="numeric" maxlength="14" placeholder="10-digit Mobile Number *" data-in-phone="true" class="w-full bg-transparent px-3 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <label for="heroLeadPhone" class="sr-only">10-digit Mobile Number</label>
+              <input id="heroLeadPhone" type="tel" name="phone" required inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="10-digit Mobile Number *" data-in-phone="true" class="w-full bg-transparent px-3 py-2.5 text-xs text-[#10213F] focus:outline-none">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="email" name="email" required placeholder="Email Address *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
-              <input type="text" name="cityState" placeholder="City / State (e.g. Ghaziabad)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <div>
+                <label for="heroLeadEmail" class="sr-only">Email Address</label>
+                <input id="heroLeadEmail" type="email" name="email" required autocomplete="email" placeholder="Email Address *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              </div>
+              <div>
+                <label for="heroLeadCity" class="sr-only">City or State</label>
+                <input id="heroLeadCity" type="text" name="cityState" autocomplete="address-level2" placeholder="City / State (e.g. Ghaziabad)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <select name="requirement" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none">
-                <% (solarConfig?.categories || []).forEach(cat => { %>
-                  <option value="<%= cat.label %>"><%= cat.label.split('—')[0].trim() %></option>
-                <% }) %>
-              </select>
-              <input type="text" name="monthlyBill" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <div>
+                <label for="heroLeadReq" class="sr-only">Solar Requirement</label>
+                <select id="heroLeadReq" name="requirement" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none">
+                  <% (solarConfig?.categories || []).forEach(cat => { %>
+                    <option value="<%= cat.label %>"><%= cat.label.split('—')[0].trim() %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div>
+                <label for="heroLeadBill" class="sr-only">Monthly Bill</label>
+                <input id="heroLeadBill" type="text" name="monthlyBill" inputmode="numeric" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              </div>
             </div>
 
             <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
@@ -395,6 +411,15 @@
               <div class="text-slate-300 text-[11px]">Est. Net Investment</div>
               <div id="calcNetCost" class="text-base font-extrabold text-white mt-0.5"><%= _est ? '₹' + _est.financials.netInvestment.toLocaleString('en-IN') : '₹54,000' %></div>
               <div class="text-[10px] text-slate-300">25-Yr Net: <span id="calcLifetimeSavings"><%= _est ? '₹' + _est.financials.projection25Yr.netBenefit.toLocaleString('en-IN') : '₹7,40,000' %></span></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0] text-[11px] text-[#475569] space-y-1">
+            <div class="font-bold text-[#06265C]">Indicative Estimate Formula &amp; Assumptions</div>
+            <div>Gross Cost (&#8377;54k/kW res. / &#8377;44k–48k/kW C&amp;I) &minus; Applicable CFA Subsidy = Net Investment. Payback = Net Investment &divide; (Annual Savings &minus; O&amp;M &#8377;600/kW/yr); 25-yr projection assumes 0.55%/yr degradation.</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <span class="font-semibold text-[#06265C]">Subsidy figures last updated: December 2026</span>
+              <a href="https://pmsuryaghar.gov.in" target="_blank" rel="noopener noreferrer" class="font-bold text-[#009FE3] hover:underline">Official Portal: pmsuryaghar.gov.in &rarr;</a>
             </div>
           </div>
 
@@ -709,13 +734,29 @@
       </div>
     </div>
 
-    <div class="mt-6 bg-[#06265C] text-white rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
-      <div class="space-y-1 text-xs sm:text-sm">
-        <div class="font-extrabold text-[#FFBF00] uppercase tracking-wider text-[11px]">Registered Corporate Entity</div>
-        <div class="font-bold text-white text-base">JSN Renewable Energy Private Limited</div>
-        <div class="text-slate-300 text-xs"><%= content.address %> &bull; Direct: <span class="text-white font-semibold"><%= content.phone %></span></div>
+    <div class="mt-6 bg-[#06265C] text-white rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1 text-xs sm:text-sm">
+          <div class="font-extrabold text-[#FFBF00] uppercase tracking-wider text-[11px]">Registered Corporate Entity &amp; Empanelment</div>
+          <div class="font-bold text-white text-base">JSN Renewable Energy Private Limited</div>
+          <div class="text-slate-300 text-xs"><%= content.address %> &bull; Direct: <span class="text-white font-semibold"><%= content.phone %></span></div>
+        </div>
+        <a href="/contact" class="btn-orange-primary px-6 py-3 rounded-full text-xs font-bold whitespace-nowrap text-center">Connect With Directors →</a>
       </div>
-      <a href="/contact" class="btn-orange-primary px-6 py-3 rounded-full text-xs font-bold whitespace-nowrap text-center">Connect With Directors →</a>
+      <div class="pt-3 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="text-slate-300 text-[11px]">Corporate Identification (CIN)</div>
+          <div class="font-bold text-white mt-0.5">TODO: Add MCA CIN</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="text-slate-300 text-[11px]">GST Registration (GSTIN)</div>
+          <div class="font-bold text-white mt-0.5">TODO: Add GSTIN</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="text-slate-300 text-[11px]">DISCOM / ALMM Empanelment</div>
+          <div class="font-bold text-white mt-0.5">TODO: Add Vendor Registration No.</div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

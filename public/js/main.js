@@ -43,23 +43,67 @@ function initNavbar() {
     }
   });
 
+  const getDrawerFocusables = () => {
+    if (!mobileDrawer) return [];
+    return Array.from(
+      mobileDrawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+  };
+
+  const openDrawer = () => {
+    if (!mobileDrawer || !mobileToggle) return;
+    mobileDrawer.classList.remove('translate-x-full');
+    mobileDrawer.setAttribute('aria-hidden', 'false');
+    mobileToggle.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    closeDrawerBtn?.focus();
+  };
+
+  const closeDrawer = (restoreFocus = true) => {
+    if (!mobileDrawer || !mobileToggle) return;
+    mobileDrawer.classList.add('translate-x-full');
+    mobileDrawer.setAttribute('aria-hidden', 'true');
+    mobileToggle.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (restoreFocus) mobileToggle.focus();
+  };
+
   if (mobileToggle && mobileDrawer) {
     mobileToggle.addEventListener('click', () => {
-      mobileDrawer.classList.remove('translate-x-full');
+      const isOpen = mobileToggle.getAttribute('aria-expanded') === 'true';
+      if (isOpen) closeDrawer(true);
+      else openDrawer();
     });
   }
 
   if (closeDrawerBtn && mobileDrawer) {
-    closeDrawerBtn.addEventListener('click', () => {
-      mobileDrawer.classList.add('translate-x-full');
-    });
+    closeDrawerBtn.addEventListener('click', () => closeDrawer(true));
   }
 
+  document.addEventListener('keydown', (e) => {
+    if (!mobileDrawer || mobileDrawer.classList.contains('translate-x-full')) return;
+    if (e.key === 'Escape') {
+      closeDrawer(true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const items = getDrawerFocusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
   // Close drawer on clicking links
-  document.querySelectorAll('.mobile-nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      if (mobileDrawer) mobileDrawer.classList.add('translate-x-full');
-    });
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', () => closeDrawer(false));
   });
 }
 
