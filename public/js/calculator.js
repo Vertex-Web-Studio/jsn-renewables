@@ -199,10 +199,20 @@ class SolarCalculator {
     const cat = this.categories.get(this.propertySelect.value) || this.categories.values().next().value;
     if (!cat || cat.eligibleForRwaCfa) return;
     const loc = this.getLocationYield(cat, this.stateSelect.value);
-    const usage = Math.max(50, parseFloat(this.monthlyUsageInput?.value || '400'));
+    const usage = this.getEffectiveMonthlyKwh(cat);
     const offset = Math.max(10, Math.min(100, parseFloat(this.offsetPctInput?.value || '100'))) / 100;
     const rec = Math.max(1, Math.round((usage * offset) / loc.avgMonthlySpecificYield));
     this.capacityInput.value = rec;
+  }
+
+  getEffectiveMonthlyKwh(cat) {
+    if (this.monthlyUsageInput && this.monthlyUsageInput.value) {
+      return Math.max(50, Math.round(parseFloat(this.monthlyUsageInput.value || '400')));
+    }
+    const bill = Math.max(0, parseFloat(this.monthlyBillInput?.value || '3250'));
+    const rate = Math.max(1, parseFloat(this.tariffRateInput?.value || cat?.tariffPerKWh || '7.5'));
+    const fixed = Number(cat?.fixedChargeMonthly) || 250;
+    return Math.max(50, Math.round((bill - fixed) / rate));
   }
 
   formatINR(num) {
@@ -293,10 +303,10 @@ class SolarCalculator {
 
     const loc = this.getLocationYield(cat, stateName);
     if (this.cityResourceBadge) {
-      this.cityResourceBadge.textContent = `${loc.city} • ${loc.psh} Peak Sun Hrs • PR ${(loc.pr * 100).toFixed(1)}% (${this.config.pvwattsConfigured ? 'NREL PVWatts Ready' : 'Preliminary Seasonal Dataset'})`;
+      this.cityResourceBadge.textContent = `${loc.city} • ${loc.psh} Peak Sun Hrs`;
     }
 
-    const monthlyConsumptionKWh = Math.max(50, Math.round(parseFloat(this.monthlyUsageInput?.value || '400')));
+    const monthlyConsumptionKWh = this.getEffectiveMonthlyKwh(cat);
     const offsetPct = Math.max(10, Math.min(100, parseFloat(this.offsetPctInput?.value || '100')));
     const recommendedKw = Math.max(1, Number(((monthlyConsumptionKWh * (offsetPct / 100)) / loc.avgMonthlySpecificYield).toFixed(1)));
     if (this.recommendedBadge) this.recommendedBadge.textContent = `(Rec: ${recommendedKw} kW)`;
@@ -340,7 +350,8 @@ class SolarCalculator {
     const importTariff = Math.max(1, parseFloat(this.tariffRateInput?.value || cat.tariffPerKWh || 7.5));
     const exportTariff = systemType === 'offgrid' ? 0 : Math.max(0, parseFloat(this.exportTariffInput?.value ?? cat.exportTariffPerKWh ?? 3.5));
     const fixedCharge = Number(cat.fixedChargeMonthly) || 250;
-    const selfRatio = Math.max(0.1, Math.min(1, (parseFloat(this.selfRatioInput?.value || '45') || 45) / 100));
+    const defaultSelfPct = Math.round((cat.defaultSelfConsumptionRatio || 0.45) * 100);
+    const selfRatio = Math.max(0.1, Math.min(1, (parseFloat(this.selfRatioInput?.value || String(defaultSelfPct)) || defaultSelfPct) / 100));
 
     const selfConsumedUnits = Math.min(monthlyConsumptionKWh, Math.round(monthlyGenKWh * selfRatio));
     const exportedUnits = systemType === 'offgrid' ? 0 : Math.max(0, monthlyGenKWh - selfConsumedUnits);
@@ -391,8 +402,8 @@ class SolarCalculator {
     if (this.monthlyConsumptionOut) this.monthlyConsumptionOut.textContent = `${monthlyConsumptionKWh.toLocaleString('en-IN')} kWh/mo`;
     if (this.fixedChargeNoteOut) this.fixedChargeNoteOut.textContent = `Fixed charge ₹${fixedCharge.toLocaleString('en-IN')}/mo remains`;
     if (this.dailyGenOut) this.dailyGenOut.textContent = `${dailyGenKWh} kWh`;
-    if (this.monthlyGenOut) this.monthlyGenOut.textContent = `${monthlyGenKWh.toLocaleString('en-IN')} kWh/mo avg`;
-    if (this.annualGenOut) this.annualGenOut.textContent = `${annualGenKWh.toLocaleString('en-IN')} kWh`;
+    if (this.monthlyGenOut) this.monthlyGenOut.textContent = `~${monthlyGenKWh.toLocaleString('en-IN')} kWh/mo avg`;
+    if (this.annualGenOut) this.annualGenOut.textContent = `${annualGenKWh.toLocaleString('en-IN')} kWh/yr`;
     if (this.genSourceLabelOut) this.genSourceLabelOut.textContent = '12-month seasonal estimate';
     if (this.panelCountOut) this.panelCountOut.textContent = `${panelCount.toLocaleString('en-IN')} Units`;
     if (this.roofUsedOut) this.roofUsedOut.textContent = `~${requiredSqFt.toLocaleString('en-IN')} sq.ft (${panelWattage} Wp)`;
@@ -480,6 +491,7 @@ class SolarCalculator {
   updateWhatsAppLink() {
     if (!this.waBtn || !this.lastResult) return;
     const r = this.lastResult;
+    const waDigits = window.__JSN_CONTACT__?.waDigits || '917351788686';
     const name = this.leadForm?.elements?.['name']?.value?.trim() || 'Customer';
     const msg = [
       'Hello JSN Renewable Energy, I would like a Solar Proposal:',
@@ -491,7 +503,7 @@ class SolarCalculator {
       `Est. Subsidy: ${r.subsidy}`,
       `Est. Net Investment: ${r.netCost}`
     ].join('\n');
-    this.waBtn.href = `https://wa.me/919289044454?text=${encodeURIComponent(msg)}`;
+    this.waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
   }
 
   async handleLeadSubmit(e) {
@@ -515,6 +527,11 @@ class SolarCalculator {
     }
 
     const r = this.lastResult;
+    const utm = typeof window.jsnGetUtmPayload === 'function' ? window.jsnGetUtmPayload() : {};
+    if (typeof window.jsnTrackEvent === 'function') {
+      window.jsnTrackEvent('form_submit', { form_name: 'solar_calculator', category: r.category, capacity_kw: r.capacityKw });
+    }
+
     try {
       const res = await fetch('/api/leads', {
         method: 'POST',
@@ -526,16 +543,15 @@ class SolarCalculator {
           cityState: r.state,
           requirement: `${r.category} | ${r.capacityKw} kW | Cost: ${r.grossCost} | Subsidy: ${r.subsidy}`,
           monthlyBill: `${r.capacityKw} kW`,
-          source: 'calculator'
+          source: 'calculator',
+          ...utm
         })
       });
       const data = await res.json();
       if (res.ok) {
-        if (this.leadSuccess) {
-          this.leadSuccess.textContent = data.message || 'Quote request submitted!';
-          this.leadSuccess.classList.remove('hidden');
-        }
-        this.leadForm.reset();
+        const lid = data.lead?.id || '';
+        window.location.href = `/thank-you?source=calculator&leadId=${encodeURIComponent(lid)}&category=${encodeURIComponent(r.category)}`;
+        return;
       } else if (this.leadError) {
         this.leadError.textContent = data.error || 'Could not submit quote request.';
         this.leadError.classList.remove('hidden');

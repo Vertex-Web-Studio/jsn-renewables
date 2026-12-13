@@ -147,6 +147,14 @@ model Lead {
   requirement String
   monthlyBill String?
   source      String     @default("contact")
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmTerm     String?
+  utmContent  String?
+  gclid       String?
+  fbclid      String?
+  landingPage String?
   status      LeadStatus @default(NEW)
   ipAddress   String?
   geoCity     String     @default("Unknown")

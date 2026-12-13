@@ -26,6 +26,7 @@
             <th class="p-4">Contact</th>
             <th class="p-4">Requirement</th>
             <th class="p-4">Location</th>
+            <th class="p-4">UTM / Campaign</th>
             <th class="p-4">Status</th>
             <th class="p-4">Submitted</th>
             <th class="p-4">Actions</th>
@@ -34,7 +35,7 @@
         <tbody class="divide-y divide-[#E2E8F0]">
           <% if (!leads || leads.length === 0) { %>
             <tr>
-              <td colspan="7" class="p-8 text-center text-[#64748B]">No customer quote requests yet. New submissions from `/contact` will appear here automatically.</td>
+              <td colspan="8" class="p-8 text-center text-[#64748B]">No customer quote requests yet. New submissions from `/contact`, Hero Instant Form, and Solar Calculator will appear here automatically.</td>
             </tr>
           <% } %>
           <% (leads || []).forEach(l => { %>
@@ -54,6 +55,16 @@
               <td class="p-4">
                 <div class="text-[#10213F]"><%= l.cityState || '—' %></div>
                 <div class="text-[10px] text-[#64748B]"><%= l.geoCity %>, <%= l.geoRegion %></div>
+              </td>
+              <td class="p-4">
+                <% if (l.utmSource || l.utmCampaign || l.gclid || l.fbclid) { %>
+                  <div class="font-semibold text-[#06265C]"><%= [l.utmSource, l.utmMedium].filter(Boolean).join(' / ') || 'Paid/Tagged' %></div>
+                  <% if (l.utmCampaign) { %><div class="text-[10px] text-[#008C45]">Campaign: <%= l.utmCampaign %></div><% } %>
+                  <% if (l.gclid) { %><div class="text-[10px] text-[#009FE3]">Google Ads Click</div><% } %>
+                  <% if (l.fbclid) { %><div class="text-[10px] text-[#FF6900]">Meta Ads Click</div><% } %>
+                <% } else { %>
+                  <span class="text-[#94A3B8]">Organic / Direct</span>
+                <% } %>
               </td>
               <td class="p-4">
                 <select onchange="updateLeadStatus(<%= l.id %>, this.value)" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-[#06265C]">

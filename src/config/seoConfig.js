@@ -73,11 +73,11 @@ function buildStructuredData({ req, seo, content, projectStats, faqs = [], proje
       logo: `${baseUrl}/assets/jsn-logo.png`,
       image: ogImageUrl,
       description: seo.aeoSummary,
-      telephone: content?.phone || '+91-9289044454',
+      telephone: content?.phone || '+91-7351788686',
       email: content?.email || 'info@jsnrenewable.com',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: content?.address || 'Plot No - C, Khasra No. 1371, Noor Nagar Near by RKGIT College Guldhar Metro Station Meerut Road Ghaziabad. 201001',
+        streetAddress: content?.address || 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
         addressLocality: seo.hqCity,
         addressRegion: seo.hqState,
         postalCode: seo.postalCode,
@@ -159,9 +159,44 @@ function buildStructuredData({ req, seo, content, projectStats, faqs = [], proje
   };
 }
 
+function buildTrackingConfig(dbCalcConfig = {}) {
+  const raw = dbCalcConfig && typeof dbCalcConfig === 'object' && dbCalcConfig.tracking ? dbCalcConfig.tracking : {};
+  const cleanId = (val, max = 64) => String(val || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, max);
+  return {
+    gtmId: cleanId(raw.gtmId || process.env.GTM_ID, 32),
+    ga4Id: cleanId(raw.ga4Id || process.env.GA4_MEASUREMENT_ID, 32),
+    googleSearchConsoleMeta: String(raw.googleSearchConsoleMeta || process.env.GOOGLE_SEARCH_CONSOLE_META || '')
+      .trim()
+      .replace(/["<>]/g, '')
+      .slice(0, 160),
+    googleAdsId: cleanId(raw.googleAdsId || process.env.GOOGLE_ADS_ID, 32),
+    googleAdsConversionLabel: String(raw.googleAdsConversionLabel || process.env.GOOGLE_ADS_CONVERSION_LABEL || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 80),
+    metaPixelId: String(raw.metaPixelId || process.env.META_PIXEL_ID || '')
+      .trim()
+      .replace(/[^0-9]/g, '')
+      .slice(0, 32)
+  };
+}
+
+function buildBrochureConfig(dbCalcConfig = {}) {
+  const cfg = dbCalcConfig && typeof dbCalcConfig === 'object' ? dbCalcConfig : {};
+  const url = String(cfg.brochureUrl || process.env.BROCHURE_URL || '').trim().slice(0, 400);
+  const label = String(cfg.brochureLabel || 'Company Brochure').trim().slice(0, 80) || 'Company Brochure';
+  return {
+    url,
+    label,
+    isConfigured: Boolean(url)
+  };
+}
+
 module.exports = {
   DEFAULT_SEO_SXO,
   buildSeoSxoConfig,
+  buildTrackingConfig,
+  buildBrochureConfig,
   getBaseUrl,
   buildStructuredData
 };

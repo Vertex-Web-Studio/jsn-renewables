@@ -2,7 +2,8 @@ const projectService = require('../services/projectService');
 const { getSiteContentSafe } = require('./contentController');
 const { buildClientSolarConfig } = require('../config/solarConfig');
 const { calculateSolarEstimate, fetchPvWattsMonthly } = require('../services/solarCalculatorService');
-const { buildSeoSxoConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
+const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
+const { normalizeIndianPhone } = require('../utils/phoneUtils');
 
 const HOME_FAQS = [
   { q: '1. What is solar energy?', a: 'Solar energy is clean, renewable electricity generated from sunlight using photovoltaic (PV) solar panels. It lowers monthly electricity bills and reduces dependence on conventional grid or diesel power.' },
@@ -58,8 +59,39 @@ async function estimateSolarApi(req, res, next) {
   }
 }
 
+function extractPrimaryContact(content = {}) {
+  const firstSegment = String(content?.phone || '+91 73517 88686').split('/')[0].trim();
+  const norm = normalizeIndianPhone(firstSegment);
+  const e164 = norm.valid ? norm.e164 : '+917351788686';
+  const waDigits = norm.valid ? norm.waDigits : '917351788686';
+  const display = norm.valid ? `+91 ${norm.digits10.slice(0, 5)} ${norm.digits10.slice(5)}` : '+91 73517 88686';
+  return { e164, waDigits, display, rawPhone: content?.phone || '+91 73517 88686 / +91 88820 44448' };
+}
+
+function mapProjectsBySolution(projects = []) {
+  const match = (fn) => projects.filter(fn).slice(0, 2);
+  const byCat = (substr) => match((p) => String(p.category || '').toLowerCase().includes(substr));
+  const byText = (re) => match((p) => re.test(`${p.title || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase()));
+
+  return {
+    rooftop: match((p) => /residential|housing|rooftop/i.test(`${p.category} ${p.title}`)),
+    pmSuryaGhar: match((p) => /residential|housing/i.test(`${p.category} ${p.title}`)),
+    rwa: byCat('housing'),
+    commercial: byCat('commercial'),
+    industrial: byCat('industrial'),
+    hospital: byText(/hospital|clinic|health/).length ? byText(/hospital|clinic|health/) : byCat('commercial'),
+    education: byText(/school|college|institutional|university/).length ? byText(/school|college|institutional|university/) : byCat('commercial'),
+    government: byText(/government|psu|municipal|institutional/).length ? byText(/government|psu|municipal|institutional/) : byCat('commercial'),
+    kusum: byCat('kusum'),
+    engineering: projects.slice(0, 2)
+  };
+}
+
 function buildPageSeo(req, content, projectStats, opts = {}) {
   const seoSxo = buildSeoSxoConfig(content?.calcConfig);
+  const trackingConfig = buildTrackingConfig(content?.calcConfig);
+  const brochureConfig = buildBrochureConfig(content?.calcConfig);
+  const primaryContact = extractPrimaryContact(content);
   const baseUrl = getBaseUrl(req, seoSxo);
   const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
   const canonicalUrl = `${baseUrl}${currentPath}`;
@@ -72,7 +104,7 @@ function buildPageSeo(req, content, projectStats, opts = {}) {
     project: opts.project || null,
     pageTitle: opts.pageTitle || ''
   });
-  return { seoSxo, canonicalUrl, structuredData };
+  return { seoSxo, trackingConfig, brochureConfig, primaryContact, canonicalUrl, structuredData };
 }
 
 async function renderHome(req, res) {
@@ -82,6 +114,7 @@ async function renderHome(req, res) {
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
   const featuredProjects = allProjects.slice(0, 6);
+  const solutionProjects = mapProjectsBySolution(allProjects);
   const seo = buildPageSeo(req, content, projectStats, { faqs: HOME_FAQS, pageTitle: 'Home' });
   res.render('pages/index', {
     title: seo.seoSxo.metaTitle || 'JSN Renewable Energy',
@@ -89,6 +122,7 @@ async function renderHome(req, res) {
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
     projects: featuredProjects,
+    solutionProjects,
     projectStats,
     faqs: HOME_FAQS,
     ...seo
@@ -112,16 +146,19 @@ async function renderAbout(req, res) {
 }
 
 async function renderServices(req, res) {
-  const [content, projectStats] = await Promise.all([
+  const [content, allProjects, projectStats] = await Promise.all([
     getSiteContentSafe(),
+    projectService.getPublishedProjects().catch(() => []),
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
+  const solutionProjects = mapProjectsBySolution(allProjects);
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Solar EPC Services' });
   res.render('pages/services', {
     title: 'Solar EPC & Engineering Services | JSN Renewable Energy',
     activePage: 'services',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
+    solutionProjects,
     projectStats,
     ...seo
   });
@@ -235,6 +272,44 @@ async function renderSitemapXml(req, res) {
   return res.send(xml);
 }
 
+async function renderThankYou(req, res) {
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Thank You' });
+  seo.seoSxo = { ...seo.seoSxo, robotsIndex: false };
+  return res.render('pages/thank-you', {
+    title: 'Thank You | JSN Renewable Energy',
+    activePage: 'contact',
+    content,
+    projectStats,
+    leadSource: String(req.query.source || 'website').slice(0, 40),
+    leadId: String(req.query.leadId || '').slice(0, 20),
+    leadCategory: String(req.query.category || '').slice(0, 120),
+    ...seo
+  });
+}
+
+async function renderBrochure(req, res) {
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const brochureConfig = buildBrochureConfig(content?.calcConfig);
+  if (brochureConfig.isConfigured && brochureConfig.url) {
+    return res.redirect(brochureConfig.url);
+  }
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Company Brochure' });
+  return res.render('pages/brochure', {
+    title: 'Solar EPC Brochure | JSN Renewable Energy',
+    activePage: 'services',
+    content,
+    projectStats,
+    ...seo
+  });
+}
+
 module.exports = {
   HOME_FAQS,
   getPublicStats,
@@ -245,6 +320,8 @@ module.exports = {
   renderProjects,
   renderProjectDetail,
   renderContact,
+  renderThankYou,
+  renderBrochure,
   renderRobotsTxt,
   renderSitemapXml
 };

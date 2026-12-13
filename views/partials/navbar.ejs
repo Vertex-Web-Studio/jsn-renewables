@@ -1,31 +1,18 @@
+<% const _brochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Brochure', isConfigured: false }; %>
+<% const _contact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 <header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 md:backdrop-blur-sm border-b border-[#E2E8F0]/80">
-  <!-- Top Utility Bar (Harmonized Daylight Sky Tint) -->
-  <div class="hidden lg:block bg-[#EAF6FC]/95 text-[#06265C] text-[11px] font-semibold py-1.5 px-4 sm:px-8 xl:px-12 border-b border-[#E2E8F0]/70">
-    <div class="max-w-[1440px] mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <a href="tel:+919289044454" class="hover:text-[#FF6900] transition-colors"><i class="fa-solid fa-phone text-[#FF6900] mr-1.5"></i>+91-9289044454</a>
-        <a href="mailto:info@jsnrenewable.com" class="hover:text-[#009FE3] transition-colors"><i class="fa-solid fa-envelope text-[#009FE3] mr-1.5"></i>info@jsnrenewable.com</a>
-      </div>
-      <div class="flex items-center gap-3.5 text-[#06265C]">
-        <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" aria-label="LinkedIn" class="hover:text-[#009FE3] transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
-        <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" aria-label="Facebook" class="hover:text-[#009FE3] transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/jsnrenewable" target="_blank" aria-label="Instagram" class="hover:text-[#FF6900] transition-colors"><i class="fa-brands fa-instagram"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Navigation -->
-  <div class="py-2 px-4 sm:px-8 xl:px-12">
-    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+  <!-- Compact Single-Row Navigation with Social Media -->
+  <div class="py-1.5 px-3 sm:px-6 xl:px-10">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-2 xl:gap-4">
       <a href="/" class="flex items-center group focus:outline-none flex-shrink-0">
-        <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+        <img src="/assets/jsn-logo.png" alt="JSN Renewable Energy" class="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[13px]">
-        <a href="/" class="nav-pill-link <%= activePage === 'home' ? 'active' : '' %>">Home</a>
+      <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[12px] xl:text-[13px] min-w-0">
+        <a href="/" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap <%= activePage === 'home' ? 'active' : '' %>">Home</a>
 
         <div class="relative group">
-          <a href="/services" class="nav-pill-link <%= activePage === 'services' ? 'active' : '' %>">
+          <a href="/services" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap <%= activePage === 'services' ? 'active' : '' %>">
             <span>Solutions</span>
             <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
           </a>
@@ -83,10 +70,10 @@
           </div>
         </div>
 
-        <a href="/projects" class="nav-pill-link <%= activePage === 'projects' ? 'active' : '' %>">Projects</a>
+        <a href="/projects" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap <%= activePage === 'projects' ? 'active' : '' %>">Projects</a>
 
         <div class="relative group">
-          <a href="/#pm-surya-ghar" class="nav-pill-link">
+          <a href="/#pm-surya-ghar" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap">
             <span>Govt Subsidy</span>
             <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
           </a>
@@ -107,7 +94,7 @@
         </div>
 
         <div class="relative group">
-          <a href="/projects" class="nav-pill-link">
+          <a href="/projects" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap">
             <span>Locations</span>
             <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
           </a>
@@ -120,7 +107,7 @@
         </div>
 
         <div class="relative group">
-          <a href="/#calculator" class="nav-pill-link">
+          <a href="/#calculator" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap">
             <span>Solar Insights</span>
             <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 group-hover:rotate-180"></i>
           </a>
@@ -133,20 +120,31 @@
               <div><div class="text-xs font-bold text-[#06265C]">Commercial Solar FAQ</div><div class="text-[10px] text-[#64748B]">Costs, roof area &amp; approvals</div></div>
               <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
             </a>
+            <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="nav-dropdown-item mt-1">
+              <div><div class="text-xs font-bold text-[#FF6900]"><%= _brochure.label %></div><div class="text-[10px] text-[#64748B]">Ready-to-view solar profile</div></div>
+              <i class="fa-solid fa-file-pdf text-[11px] text-[#FF6900]"></i>
+            </a>
           </div>
         </div>
 
-        <a href="/about" class="nav-pill-link <%= activePage === 'about' ? 'active' : '' %>">About</a>
-        <a href="/contact" class="nav-pill-link <%= activePage === 'contact' ? 'active' : '' %>">Contact Us</a>
+        <a href="/about" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap <%= activePage === 'about' ? 'active' : '' %>">About</a>
+        <a href="/contact" class="nav-pill-link !px-2 xl:!px-2.5 !py-1.5 whitespace-nowrap <%= activePage === 'contact' ? 'active' : '' %>">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-3 flex-shrink-0">
-        <a href="/contact" class="btn-orange-primary px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 group shadow-lg whitespace-nowrap">
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <!-- Social Media Icons inside Compact Header -->
+        <div class="hidden md:flex items-center gap-1 pr-1 border-r border-[#E2E8F0]">
+          <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#009FE3] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#009FE3] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/jsnrenewable" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#FF6900] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+
+        <a href="/contact" class="btn-orange-primary px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 group shadow-md whitespace-nowrap">
           <span>Get a Quote</span>
-          <i class="fa-solid fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1"></i>
+          <i class="fa-solid fa-arrow-right text-[10px] transition-transform duration-200 group-hover:translate-x-0.5"></i>
         </a>
-        <button id="mobileMenuBtn" class="lg:hidden w-10 h-10 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-center text-[#10213F] hover:text-[#009FE3]" aria-label="Menu">
-          <i class="fa-solid fa-bars text-lg"></i>
+        <button id="mobileMenuBtn" class="lg:hidden w-9 h-9 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-center text-[#10213F] hover:text-[#009FE3]" aria-label="Menu">
+          <i class="fa-solid fa-bars text-base"></i>
         </button>
       </div>
     </div>
@@ -169,9 +167,19 @@
       <a href="/#calculator" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Solar Calculator</a>
       <a href="/about" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">About Us</a>
       <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact Us</a>
+      <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="mobile-nav-link text-[#FF6900]"><i class="fa-solid fa-file-pdf mr-1.5"></i><%= _brochure.label %></a>
     </nav>
+    <div class="flex items-center gap-3 pt-2">
+      <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#06265C] flex items-center justify-center"><i class="fa-brands fa-linkedin-in"></i></a>
+      <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#06265C] flex items-center justify-center"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com/jsnrenewable" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#FF6900] flex items-center justify-center"><i class="fa-brands fa-instagram"></i></a>
+    </div>
   </div>
-  <div class="pt-6 border-t border-[#E2E8F0]">
+  <div class="pt-6 border-t border-[#E2E8F0] space-y-2.5">
+    <div class="grid grid-cols-2 gap-2">
+      <a href="tel:<%= _contact.e164 %>" class="py-3 rounded-xl bg-[#06265C] text-white text-xs font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-phone"></i> Call Now</a>
+      <a href="https://wa.me/<%= _contact.waDigits %>" target="_blank" rel="noopener noreferrer" class="py-3 rounded-xl bg-[#008C45] text-white text-xs font-bold flex items-center justify-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+    </div>
     <a href="/contact" class="w-full btn-orange-primary py-3.5 rounded-xl font-bold flex items-center justify-center gap-2">
       <span>Get a Quote</span>
       <i class="fa-solid fa-arrow-right"></i>

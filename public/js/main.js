@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPortfolioTabs();
   initFaqAccordion();
   initContactForm();
+  initInstantLeadForm();
 });
 
 /* ---------------- 1. NAVBAR & MOBILE DRAWER ---------------- */
@@ -211,16 +212,14 @@ function initCommandPalette() {
   });
 
   const searchableIndex = [
-    { title: 'Solar ROI & Savings Calculator', cat: 'Interactive Tool', desc: 'Estimate 25-yr savings, payback period & CO2 offset', link: 'index.html#calculator' },
-    { title: 'Live Sun Position & Irradiance Simulator', cat: 'Interactive Tool', desc: '24-hour sun elevation, weather irradiance & rooftop solar generation', link: 'index.html#simulator' },
-    { title: 'Rooftop Solar Solutions', cat: 'Services', desc: 'High-efficiency residential, RWA & commercial rooftop solar', link: 'services.html#rooftop' },
-    { title: 'Industrial Solar EPC', cat: 'Services', desc: 'Turnkey MW-scale solar engineering, procurement & build', link: 'services.html#industrial' },
-    { title: 'Engineering & DISCOM Liaison', cat: 'Services', desc: 'PVSyst 3D simulation, CEIG clearance & HT net-metering', link: 'services.html#engineering' },
-    { title: 'Live SCADA IoT Telemetry', cat: 'Feature', desc: 'Real-time power generation & fleet monitoring dashboard', link: 'index.html#telemetry' },
-    { title: 'Commissioned Projects & Case Studies', cat: 'Portfolio', desc: 'Explore 5.85+ MW commissioned across Bhiwani, Bikaner, Jhajjar & Maharashtra', link: 'projects.html' },
-    { title: 'About JSN Renewable Energy', cat: 'Company', desc: 'Leadership (Nishar Alam & Vipin Kashyap), Wave City Ghaziabad HQ & 25-year warranty', link: 'about.html' },
-    { title: 'Get a Quote / Solar Proposal', cat: 'Action', desc: 'Instant solar quote wizard & free site survey', link: '#', action: 'openQuote' },
-    { title: 'Contact Us & Head Office', cat: 'Contact', desc: 'Wave City Ghaziabad HQ • +91 92890 44454 • info@jsnrenewable.com', link: 'contact.html' }
+    { title: 'Solar ROI & Savings Calculator', cat: 'Interactive Tool', desc: 'Estimate savings, PM Surya Ghar CFA & payback period', link: '/#calculator' },
+    { title: 'Rooftop Solar Solutions', cat: 'Services', desc: 'High-efficiency residential, RWA & commercial rooftop solar', link: '/services#rooftop' },
+    { title: 'Industrial Solar EPC', cat: 'Services', desc: 'Turnkey MW-scale solar engineering, procurement & build', link: '/services#industrial' },
+    { title: 'Engineering & DISCOM Liaison', cat: 'Services', desc: 'PVSyst 3D simulation, CEIG clearance & HT net-metering', link: '/services#engineering' },
+    { title: 'Commissioned Projects & Case Studies', cat: 'Portfolio', desc: 'Explore commissioned solar plants across Haryana, UP, Rajasthan & Maharashtra', link: '/projects' },
+    { title: 'About JSN Renewable Energy', cat: 'Company', desc: 'Leadership (Nishar Alam & Vipin Kashyap), Ghaziabad HQ & 25-year warranty', link: '/about' },
+    { title: 'Download Solar Brochure', cat: 'Action', desc: 'Ready-to-view solar EPC profile & brochure', link: '/brochure' },
+    { title: 'Contact Us & Head Office', cat: 'Contact', desc: 'Meerut Road Ghaziabad HQ • +91 73517 88686 • info@jsnrenewable.com', link: '/contact' }
   ];
 
   function renderFilteredItems(query) {
@@ -381,12 +380,13 @@ function initContactForm() {
 
   const syncWhatsAppLink = () => {
     if (!waBtn) return;
+    const waDigits = window.__JSN_CONTACT__?.waDigits || '917351788686';
     const name = form.elements['name']?.value?.trim() || 'Customer';
     const clean10 = window.normalizeInPhoneDigits(form.elements['phone']?.value || '');
     const cityState = form.elements['cityState']?.value?.trim() || 'India';
     const reqText = form.elements['requirement']?.value || 'Solar Consultation';
     const msg = `Hello JSN Renewable Energy,\nName: ${name}\nMobile: ${clean10 ? '+91' + clean10 : 'Not provided'}\nLocation: ${cityState}\nCategory: ${reqText}`;
-    waBtn.href = `https://wa.me/919289044454?text=${encodeURIComponent(msg)}`;
+    waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
   };
   form.addEventListener('input', syncWhatsAppLink);
   form.addEventListener('change', syncWhatsAppLink);
@@ -412,6 +412,7 @@ function initContactForm() {
     submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting Request...';
     submitBtn.disabled = true;
 
+    const utm = typeof window.jsnGetUtmPayload === 'function' ? window.jsnGetUtmPayload() : {};
     const payload = {
       name: form.elements['name']?.value || '',
       phone: `+91${clean10}`,
@@ -419,8 +420,13 @@ function initContactForm() {
       cityState: form.elements['cityState']?.value || '',
       requirement: form.elements['requirement']?.value || 'Solar Consultation',
       monthlyBill: form.elements['monthlyBill']?.value || '',
-      source: billParam ? 'calculator' : 'contact'
+      source: billParam ? 'calculator' : 'contact',
+      ...utm
     };
+
+    if (typeof window.jsnTrackEvent === 'function') {
+      window.jsnTrackEvent('form_submit', { form_name: 'contact_form', category: payload.requirement });
+    }
 
     try {
       const res = await fetch('/api/leads', {
@@ -430,13 +436,9 @@ function initContactForm() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        form.reset();
-        syncWhatsAppLink();
-        if (toast) {
-          toast.textContent = data.message || 'Thank you! Your request has been recorded.';
-          toast.classList.remove('hidden');
-          setTimeout(() => toast.classList.add('hidden'), 8000);
-        }
+        const lid = data.lead?.id || '';
+        window.location.href = `/thank-you?source=${encodeURIComponent(payload.source)}&leadId=${encodeURIComponent(lid)}&category=${encodeURIComponent(payload.requirement)}`;
+        return;
       } else if (errToast) {
         errToast.textContent = data.error || 'Could not submit your request. Please check your details.';
         errToast.classList.remove('hidden');
@@ -448,6 +450,75 @@ function initContactForm() {
       }
     } finally {
       submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+    }
+  });
+}
+
+/* ---------------- 7. HERO INSTANT QUOTE / CALLBACK FORM ---------------- */
+function initInstantLeadForm() {
+  const form = document.getElementById('instantLeadForm');
+  const errBox = document.getElementById('instantLeadError');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (errBox) errBox.classList.add('hidden');
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalHtml = submitBtn.innerHTML;
+    const clean10 = window.normalizeInPhoneDigits(form.elements['phone']?.value || '');
+
+    if (!/^[6-9]\d{9}$/.test(clean10)) {
+      if (errBox) {
+        errBox.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).';
+        errBox.classList.remove('hidden');
+      }
+      return;
+    }
+
+    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
+    submitBtn.disabled = true;
+
+    const utm = typeof window.jsnGetUtmPayload === 'function' ? window.jsnGetUtmPayload() : {};
+    const payload = {
+      name: form.elements['name']?.value || '',
+      phone: `+91${clean10}`,
+      email: form.elements['email']?.value || '',
+      cityState: form.elements['cityState']?.value || '',
+      requirement: form.elements['requirement']?.value || 'Solar Consultation',
+      monthlyBill: form.elements['monthlyBill']?.value || '',
+      source: 'hero_instant',
+      ...utm
+    };
+
+    if (typeof window.jsnTrackEvent === 'function') {
+      window.jsnTrackEvent('form_submit', { form_name: 'hero_instant_form', category: payload.requirement });
+    }
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const lid = data.lead?.id || '';
+        window.location.href = `/thank-you?source=hero_instant&leadId=${encodeURIComponent(lid)}&category=${encodeURIComponent(payload.requirement)}`;
+        return;
+      }
+      if (errBox) {
+        errBox.textContent = data.error || 'Could not submit request. Please check your details.';
+        errBox.classList.remove('hidden');
+      }
+    } catch (_) {
+      if (errBox) {
+        errBox.textContent = 'Network error. Please try again.';
+        errBox.classList.remove('hidden');
+      }
+    } finally {
+      submitBtn.innerHTML = originalHtml;
       submitBtn.disabled = false;
     }
   });

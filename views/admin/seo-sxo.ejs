@@ -127,8 +127,45 @@
         </div>
       </div>
 
+      <!-- 5. Marketing, Ads, Analytics & UTM Tracking Section -->
+      <% const _t = typeof trackingConfig !== 'undefined' && trackingConfig ? trackingConfig : {}; %>
+      <div class="bg-white p-6 rounded-2xl border border-[#E2E8F0] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+          <h2 class="text-base font-extrabold text-[#06265C]">
+            <i class="fa-solid fa-chart-pie text-[#009FE3] mr-2"></i>5. GTM, GA4, Search Console, Google Ads &amp; Meta Pixel
+          </h2>
+          <span class="text-[11px] font-semibold text-[#008C45]">Events active: page_view, form_submit, generate_lead, phone_click, whatsapp_click, brochure_download + UTM</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold mb-1">Google Tag Manager ID (GTM)</label>
+            <input type="text" name="gtmId" value="<%= _t.gtmId || '' %>" placeholder="GTM-XXXXXXX" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">GA4 Measurement ID</label>
+            <input type="text" name="ga4Id" value="<%= _t.ga4Id || '' %>" placeholder="G-XXXXXXXXXX" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Search Console Verification Token</label>
+            <input type="text" name="googleSearchConsoleMeta" value="<%= _t.googleSearchConsoleMeta || '' %>" placeholder="google-site-verification content value" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Google Ads Conversion ID</label>
+            <input type="text" name="googleAdsId" value="<%= _t.googleAdsId || '' %>" placeholder="AW-XXXXXXXXXX" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Google Ads Conversion Label</label>
+            <input type="text" name="googleAdsConversionLabel" value="<%= _t.googleAdsConversionLabel || '' %>" placeholder="Conversion Label" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Meta (Facebook) Pixel ID</label>
+            <input type="text" name="metaPixelId" value="<%= _t.metaPixelId || '' %>" placeholder="123456789012345" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          </div>
+        </div>
+      </div>
+
       <button type="submit" class="btn-orange-primary px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">
-        Save SEO / AEO / GEO / SXO Settings
+        Save SEO / AEO / GEO / SXO &amp; Tracking Settings
       </button>
     </form>
   </main>
@@ -158,7 +195,13 @@
       areaServed: fd.get('areaServed'),
       sxoIntentBadge: fd.get('sxoIntentBadge'),
       sxoPrimaryCtaLabel: fd.get('sxoPrimaryCtaLabel'),
-      sxoTrustSignal: fd.get('sxoTrustSignal')
+      sxoTrustSignal: fd.get('sxoTrustSignal'),
+      gtmId: fd.get('gtmId'),
+      ga4Id: fd.get('ga4Id'),
+      googleSearchConsoleMeta: fd.get('googleSearchConsoleMeta'),
+      googleAdsId: fd.get('googleAdsId'),
+      googleAdsConversionLabel: fd.get('googleAdsConversionLabel'),
+      metaPixelId: fd.get('metaPixelId')
     };
 
     const res = await fetch('/api/admin/seo-sxo', {

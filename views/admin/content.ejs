@@ -50,7 +50,40 @@
         </div>
       </div>
 
-      <button type="submit" class="btn-orange-primary px-8 py-3 rounded-xl text-sm font-bold">Save Website Content</button>
+      <button type="submit" class="btn-orange-primary px-8 py-3 rounded-xl text-sm font-bold cursor-pointer">Save Website Content</button>
+    </form>
+
+    <!-- Brochure PDF / Link Management -->
+    <form id="brochureForm" class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] space-y-4 max-w-4xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-[#06265C]"><i class="fa-solid fa-file-pdf text-[#FF6900] mr-2"></i>Company Brochure (Ready-to-View Link)</h2>
+          <p class="text-xs text-[#64748B]">Upload a PDF brochure or paste a PDF/Drive link. Clicking Brochure on the live site tracks <code>brochure_download</code>.</p>
+        </div>
+        <% const _bc = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
+        <a href="<%= _bc.isConfigured ? _bc.url : '/brochure' %>" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#EAF6FC] text-[#06265C] text-xs font-bold hover:bg-[#009FE3] hover:text-white transition-colors">
+          Preview Live Link ↗
+        </a>
+      </div>
+
+      <div id="brochureStatus" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Brochure Button Label</label>
+          <input type="text" name="brochureLabel" value="<%= _bc.label %>" placeholder="Company Brochure" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Brochure External URL (or uploaded path)</label>
+          <input type="text" id="brochureUrlInput" name="brochureUrl" value="<%= _bc.url %>" placeholder="https://... or /uploads/brochures/..." class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Or Upload PDF Brochure (Max 15 MB)</label>
+          <input type="file" name="brochureFile" accept="application/pdf,.pdf" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2 text-xs">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-navy-secondary px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save / Upload Brochure</button>
     </form>
   </main>
 </div>
@@ -73,6 +106,29 @@
     } else {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
       box.textContent = data.error || 'Update failed.';
+    }
+  });
+
+  document.getElementById('brochureForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const res = await fetch('/api/admin/content/brochure', {
+      method: 'POST',
+      headers: { 'x-csrf-token': '<%= csrfToken %>' },
+      body: fd
+    });
+    const data = await res.json();
+    const box = document.getElementById('brochureStatus');
+    box.classList.remove('hidden');
+    if (res.ok) {
+      if (data.brochureUrl !== undefined) {
+        document.getElementById('brochureUrlInput').value = data.brochureUrl;
+      }
+      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+      box.textContent = 'Brochure settings saved! Live website link is updated.';
+    } else {
+      box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+      box.textContent = data.error || 'Brochure update failed.';
     }
   });
 </script>

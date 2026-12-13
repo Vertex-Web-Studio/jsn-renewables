@@ -1,7 +1,8 @@
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
+<% const _cc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 
-<section class="pt-36 pb-16 px-4 sm:px-8 bg-[#06265C] text-white text-center">
+<section class="pt-28 pb-14 px-4 sm:px-8 bg-[#06265C] text-white text-center">
   <div class="max-w-4xl mx-auto space-y-3">
     <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFBF00]">Direct Engineering Consultation</span>
     <h1 class="text-4xl sm:text-5xl font-extrabold text-white">Contact JSN Renewable Energy</h1>
@@ -20,16 +21,21 @@
         </div>
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF6900] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-phone"></i></div>
-          <div><div class="font-bold text-[#10213F]">Hotline</div><div class="text-[#64748B]"><%= content.phone %></div></div>
+          <div><div class="font-bold text-[#10213F]">Hotline</div><a href="tel:<%= _cc.e164 %>" class="text-[#64748B] hover:text-[#FF6900]"><%= content.phone %></a></div>
         </div>
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#008C45] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
-          <div><div class="font-bold text-[#10213F]">Email</div><div class="text-[#64748B]"><%= content.email %></div></div>
+          <div><div class="font-bold text-[#10213F]">Email</div><a href="mailto:<%= content.email %>" class="text-[#64748B] hover:text-[#009FE3]"><%= content.email %></a></div>
         </div>
       </div>
-      <a href="https://wa.me/919289044454" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#008C45] text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
-        <i class="fa-brands fa-whatsapp text-sm"></i> Chat on WhatsApp
-      </a>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="tel:<%= _cc.e164 %>" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#06265C] text-white text-xs font-bold hover:bg-[#041B40] transition-colors">
+          <i class="fa-solid fa-phone text-[#FFBF00]"></i> Call <%= _cc.display %>
+        </a>
+        <a href="https://wa.me/<%= _cc.waDigits %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#008C45] text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Chat on WhatsApp
+        </a>
+      </div>
     </div>
 
     <div class="lg:col-span-7">
@@ -70,11 +76,12 @@
           <button type="submit" class="w-full btn-orange-primary py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
             <span>Submit Site Survey Request</span> <i class="fa-solid fa-arrow-right"></i>
           </button>
-          <a id="contactWhatsAppBtn" href="https://wa.me/919289044454" target="_blank" class="w-full py-4 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+          <a id="contactWhatsAppBtn" href="https://wa.me/<%= _cc.waDigits %>" target="_blank" rel="noopener noreferrer" class="w-full py-4 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors">
             <i class="fa-brands fa-whatsapp text-base"></i> <span>Send via WhatsApp</span>
           </a>
         </div>
       </form>
+      <script>window.__JSN_CONTACT__ = <%- JSON.stringify(_cc).replace(/</g, '\\u003c') %>;</script>
       <div id="contactSuccessToast" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-[#008C45] text-[#008C45] text-xs font-semibold">
         Thank you! Your request has been recorded. Our engineering team will connect shortly.
       </div>

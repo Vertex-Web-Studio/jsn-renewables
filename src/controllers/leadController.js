@@ -17,7 +17,8 @@ async function dispatchSystemAlert(lead) {
       `Requirement: ${lead.requirement}`,
       lead.cityState ? `Location: ${lead.cityState}` : null,
       lead.monthlyBill ? `Monthly Bill: ₹${lead.monthlyBill}` : null,
-      `Source: ${lead.source}`
+      `Source: ${lead.source}`,
+      lead.utmSource || lead.utmCampaign ? `UTM: ${[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(' / ')}` : null
     ].filter(Boolean).join('\n');
 
     const tasks = [];
@@ -63,6 +64,18 @@ async function createLead(req, res, next) {
     const requirement = String(req.body?.requirement || 'Solar Consultation').trim().slice(0, 160);
     const monthlyBill = String(req.body?.monthlyBill || '').trim().slice(0, 40) || null;
     const source = String(req.body?.source || 'contact').trim().slice(0, 40);
+    const cleanUtm = (v, max = 120) => {
+      const s = String(v || '').trim().slice(0, max);
+      return s || null;
+    };
+    const utmSource = cleanUtm(req.body?.utmSource);
+    const utmMedium = cleanUtm(req.body?.utmMedium);
+    const utmCampaign = cleanUtm(req.body?.utmCampaign);
+    const utmTerm = cleanUtm(req.body?.utmTerm);
+    const utmContent = cleanUtm(req.body?.utmContent);
+    const gclid = cleanUtm(req.body?.gclid, 160);
+    const fbclid = cleanUtm(req.body?.fbclid, 160);
+    const landingPage = cleanUtm(req.body?.landingPage, 255);
 
     if (name.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });
@@ -92,6 +105,14 @@ async function createLead(req, res, next) {
         requirement,
         monthlyBill,
         source,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmTerm,
+        utmContent,
+        gclid,
+        fbclid,
+        landingPage,
         ipAddress,
         geoCity: geo.city,
         geoRegion: geo.region

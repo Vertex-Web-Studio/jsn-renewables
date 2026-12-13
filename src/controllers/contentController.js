@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const { validateContentInput } = require('../validators/contentValidator');
+const { toPublicUploadPath, deleteLocalUpload } = require('../middleware/upload');
 
 const DEFAULT_CONTENT = {
   key: 'main',
@@ -9,9 +10,9 @@ const DEFAULT_CONTENT = {
   heroCtaLink: '/contact',
   companyIntro: 'JSN Renewable Energy Private Limited (Ghaziabad, UP) is a DISCOM-approved commercial, industrial, and MW-scale solar EPC contractor serving Haryana, Delhi NCR, Uttar Pradesh, Rajasthan, and Maharashtra.',
   aboutContent: 'We engineer 25-year solar assets backed by PVSyst 3D simulation, ALMM Tier-1 modules, CEIG safety clearances, and full DISCOM net-metering execution.',
-  phone: '+91 92890 44454 / +91 88820 44448',
+  phone: '+91 73517 88686 / +91 88820 44448',
   email: 'info@jsnrenewable.com',
-  address: 'Plot No - C, Khasra No. 1371, Noor Nagar Near by RKGIT College Guldhar Metro Station Meerut Road Ghaziabad. 201001',
+  address: 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
   calcConfig: { yieldPerKwYear: 1400, sqFtPerKw: 100 }
 };
 
@@ -60,9 +61,26 @@ async function updateContent(req, res, next) {
 
     const existing = await getSiteContentSafe();
     const prevCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
+    const extraCalc = {};
+    if (req.body.brochureUrl !== undefined) {
+      const rawUrl = String(req.body.brochureUrl || '').trim().slice(0, 400);
+      if (rawUrl && !/^(\/uploads\/|https?:\/\/)/i.test(rawUrl)) {
+        return res.status(400).json({ error: 'Brochure URL must start with https://, http://, or /uploads/.' });
+      }
+      extraCalc.brochureUrl = rawUrl;
+    }
+    if (req.body.brochureLabel !== undefined) {
+      extraCalc.brochureLabel = String(req.body.brochureLabel || 'Company Brochure').trim().slice(0, 80) || 'Company Brochure';
+    }
+
+    const mergedCalc = {
+      ...prevCalc,
+      ...(check.data.calcConfig || {}),
+      ...extraCalc
+    };
     const mergedData = {
       ...check.data,
-      ...(check.data.calcConfig ? { calcConfig: { ...prevCalc, ...check.data.calcConfig } } : {})
+      calcConfig: mergedCalc
     };
 
     const updated = await prisma.websiteContent.upsert({
@@ -127,10 +145,19 @@ async function updateSeoSxo(req, res, next) {
       sxoTrustSignal: String(b.sxoTrustSignal || '25-Year Performance-Engineered Solar Assets').trim().slice(0, 120)
     };
 
+    const tracking = {
+      gtmId: String(b.gtmId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32),
+      ga4Id: String(b.ga4Id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32),
+      googleSearchConsoleMeta: String(b.googleSearchConsoleMeta || '').trim().replace(/["<>]/g, '').slice(0, 160),
+      googleAdsId: String(b.googleAdsId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32),
+      googleAdsConversionLabel: String(b.googleAdsConversionLabel || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80),
+      metaPixelId: String(b.metaPixelId || '').trim().replace(/[^0-9]/g, '').slice(0, 32)
+    };
+
     const updated = await prisma.websiteContent.upsert({
       where: { key: 'main' },
-      update: { calcConfig: { ...prevCalc, seoSxo } },
-      create: { key: 'main', ...DEFAULT_CONTENT, calcConfig: { ...prevCalc, seoSxo } }
+      update: { calcConfig: { ...prevCalc, seoSxo, tracking } },
+      create: { key: 'main', ...DEFAULT_CONTENT, calcConfig: { ...prevCalc, seoSxo, tracking } }
     });
 
     clearContentCache();
@@ -140,14 +167,62 @@ async function updateSeoSxo(req, res, next) {
         adminId: req.session.adminId,
         action: 'UPDATE_SEO_SXO',
         entity: 'WebsiteContent',
-        details: 'Updated SEO, AEO, GEO & SXO configuration'
+        details: 'Updated SEO, AEO, GEO, SXO & Tracking configuration'
       }
     });
 
-    return res.json({ success: true, seoSxo: updated.calcConfig?.seoSxo || seoSxo });
+    return res.json({
+      success: true,
+      seoSxo: updated.calcConfig?.seoSxo || seoSxo,
+      tracking: updated.calcConfig?.tracking || tracking
+    });
   } catch (err) {
     return next(err);
   }
 }
 
-module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, updateSeoSxo, clearContentCache };
+async function uploadBrochure(req, res, next) {
+  try {
+    const existing = await getSiteContentSafe();
+    const prevCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
+
+    let brochureUrl = prevCalc.brochureUrl || '';
+    if (req.file) {
+      if (prevCalc.brochureUrl && prevCalc.brochureUrl.startsWith('/uploads/brochures/')) {
+        deleteLocalUpload(prevCalc.brochureUrl);
+      }
+      brochureUrl = toPublicUploadPath(req.file);
+    } else if (req.body?.brochureUrl !== undefined) {
+      const rawUrl = String(req.body.brochureUrl || '').trim().slice(0, 400);
+      if (rawUrl && !/^(\/uploads\/|https?:\/\/)/i.test(rawUrl)) {
+        return res.status(400).json({ error: 'Brochure URL must start with https://, http://, or /uploads/.' });
+      }
+      brochureUrl = rawUrl;
+    }
+
+    const brochureLabel = String(req.body?.brochureLabel || prevCalc.brochureLabel || 'Company Brochure').trim().slice(0, 80) || 'Company Brochure';
+
+    await prisma.websiteContent.upsert({
+      where: { key: 'main' },
+      update: { calcConfig: { ...prevCalc, brochureUrl, brochureLabel } },
+      create: { key: 'main', ...DEFAULT_CONTENT, calcConfig: { ...prevCalc, brochureUrl, brochureLabel } }
+    });
+
+    clearContentCache();
+
+    await prisma.adminActivity.create({
+      data: {
+        adminId: req.session.adminId,
+        action: 'UPDATE_BROCHURE',
+        entity: 'WebsiteContent',
+        details: brochureUrl ? `Updated brochure: ${brochureUrl}` : 'Cleared brochure URL'
+      }
+    });
+
+    return res.json({ success: true, brochureUrl, brochureLabel });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, updateSeoSxo, uploadBrochure, clearContentCache };

@@ -5,7 +5,7 @@ const authController = require('../controllers/authController');
 const analyticsService = require('../services/analyticsService');
 const { buildQuestionAnalytics } = require('../controllers/faqController');
 const { getSiteContentSafe } = require('../controllers/contentController');
-const { buildSeoSxoConfig } = require('../config/seoConfig');
+const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig } = require('../config/seoConfig');
 
 const router = express.Router();
 
@@ -110,18 +110,20 @@ router.get('/content', requireAdminPage, async (req, res) => {
     title: 'Website Content | JSN Admin Panel',
     adminSection: 'content',
     adminName: req.session.adminName || req.session.adminEmail,
-    content
+    content,
+    brochureConfig: buildBrochureConfig(content?.calcConfig)
   });
 });
 
 router.get('/seo-sxo', requireAdminPage, async (req, res) => {
   const content = await getSiteContentSafe();
   res.render('admin/seo-sxo', {
-    title: 'SEO / AEO / GEO / SXO | JSN Admin Panel',
+    title: 'SEO / AEO / GEO / SXO & Tracking | JSN Admin Panel',
     adminSection: 'seo-sxo',
     adminName: req.session.adminName || req.session.adminEmail,
     content,
-    seoSxo: buildSeoSxoConfig(content?.calcConfig)
+    seoSxo: buildSeoSxoConfig(content?.calcConfig),
+    trackingConfig: buildTrackingConfig(content?.calcConfig)
   });
 });
 

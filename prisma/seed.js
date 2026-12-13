@@ -32,9 +32,9 @@ async function main() {
       heroCtaLink: '/contact',
       companyIntro: 'JSN Renewable Energy Private Limited (Ghaziabad, UP) is a DISCOM-approved commercial, industrial, and MW-scale solar EPC contractor serving Haryana, Delhi NCR, Uttar Pradesh, Rajasthan, and Maharashtra with 25-year performance-engineered assets.',
       aboutContent: 'We do not merely install solar panels — we engineer 25-year clean energy assets backed by PVSyst 3D simulation, ALMM Tier-1 modules, CEIG safety clearances, and full DISCOM net-metering execution.',
-      phone: '+91 92890 44454 / +91 88820 44448',
+      phone: '+91 73517 88686 / +91 88820 44448',
       email: 'info@jsnrenewable.com',
-      address: 'Plot No - C, Khasra No. 1371, Noor Nagar Near by RKGIT College Guldhar Metro Station Meerut Road Ghaziabad. 201001',
+      address: 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
       calcConfig: {
         yieldPerKwYear: 1400,
         sqFtPerKw: 100,

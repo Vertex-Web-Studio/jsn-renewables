@@ -1,4 +1,6 @@
-<footer class="bg-[#041B40] border-t-4 border-[#FF6900] pt-16 pb-10 px-4 sm:px-8 text-sm text-slate-300">
+<% const _fContact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
+<% const _fBrochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
+<footer class="bg-[#041B40] border-t-4 border-[#FF6900] pt-14 pb-10 px-4 sm:px-8 text-sm text-slate-300">
   <div class="max-w-7xl mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
       <div class="lg:col-span-4 space-y-4">
@@ -33,6 +35,11 @@
           <li><a href="/services#epc" class="hover:text-[#009FE3] transition-colors">PM-KUSUM Ground Solar</a></li>
           <li><a href="/services#engineering" class="hover:text-[#009FE3] transition-colors">DISCOM &amp; Net Metering</a></li>
           <li><a href="/#calculator" class="hover:text-[#009FE3] transition-colors">Solar ROI Calculator</a></li>
+          <li>
+            <a href="<%= _fBrochure.isConfigured ? _fBrochure.url : '/brochure' %>" target="<%= _fBrochure.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="hover:text-[#FFBF00] text-[#FFBF00] font-semibold inline-flex items-center gap-1.5 transition-colors">
+              <i class="fa-solid fa-file-pdf text-xs"></i> <span><%= _fBrochure.label %></span>
+            </a>
+          </li>
         </ul>
       </div>
 
@@ -47,7 +54,7 @@
           </div>
           <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-phone text-[#009FE3]"></i>
-            <span><%= content.phone %></span>
+            <a href="tel:<%= _fContact.e164 %>" class="hover:text-white transition-colors"><%= content.phone %></a>
           </div>
           <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-envelope text-[#009FE3]"></i>
@@ -58,15 +65,19 @@
           <iframe
             title="JSN Renewable Energy Location Map"
             src="https://maps.google.com/maps?q=28.7031627,77.4403017&z=17&output=embed"
-            class="w-full h-44 border-0 block"
+            class="w-full h-40 border-0 block"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
         </div>
-        <div class="pt-1">
-          <a href="https://wa.me/919289044454" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#008C45] hover:bg-emerald-700 text-white font-semibold text-sm transition-colors">
-            <i class="fa-brands fa-whatsapp text-base"></i>
-            <span>WhatsApp Engineering Desk</span>
+        <div class="pt-1 flex flex-wrap gap-2">
+          <a href="tel:<%= _fContact.e164 %>" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#009FE3] hover:bg-sky-600 text-white font-semibold text-xs transition-colors">
+            <i class="fa-solid fa-phone text-xs"></i>
+            <span>Call Now</span>
+          </a>
+          <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#008C45] hover:bg-emerald-700 text-white font-semibold text-xs transition-colors">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>WhatsApp Desk</span>
           </a>
         </div>
       </div>
@@ -153,7 +164,19 @@
     });
   })();
 </script>
-<script src="/js/main.js?v=20261126b"></script>
+<!-- Floating Call & WhatsApp Quick CTAs -->
+<div class="fixed bottom-4 left-4 z-40 flex items-center gap-2">
+  <a href="tel:<%= _fContact.e164 %>" aria-label="Call JSN Renewable Energy" class="h-11 px-3.5 rounded-full bg-[#06265C] hover:bg-[#041B40] text-white shadow-xl border border-white/20 flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105">
+    <i class="fa-solid fa-phone text-[#FFBF00]"></i>
+    <span class="hidden sm:inline">Call</span>
+  </a>
+  <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JSN Renewable Energy" class="h-11 px-3.5 rounded-full bg-[#008C45] hover:bg-emerald-700 text-white shadow-xl border border-white/20 flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105">
+    <i class="fa-brands fa-whatsapp text-base"></i>
+    <span class="hidden sm:inline">WhatsApp</span>
+  </a>
+</div>
+
+<script src="/js/main.js?v=20261212"></script>
 <script src="/js/scrollMotion.js?v=20261127"></script>
 </body>
 </html>

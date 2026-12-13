@@ -9,7 +9,7 @@ const faqController = require('../controllers/faqController');
 const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
 const { loginLimiter, leadLimiter, questionLimiter } = require('../middleware/rateLimit');
-const { upload } = require('../middleware/upload');
+const { upload, brochureUpload } = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -65,8 +65,9 @@ router.post(
 router.put('/admin/projects/:id/images/reorder', requireAdminApi, verifyCsrf, projectController.reorderGalleryImages);
 router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf, projectController.deleteGalleryImage);
 
-// Admin Content, SEO/SXO & Notification Settings API
+// Admin Content, Brochure, SEO/SXO & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
+router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, brochureUpload.single('brochureFile'), contentController.uploadBrochure);
 router.put('/admin/seo-sxo', requireAdminApi, verifyCsrf, contentController.updateSeoSxo);
 router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);
 router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, leadController.sendTestNotification);

@@ -45,10 +45,23 @@ test.after(async () => {
 });
 
 test('Public pages and static assets return 200 OK', async () => {
-  for (const p of ['/', '/about', '/services', '/projects', '/contact', '/admin/login', '/css/styles.css', '/assets/jsn-logo.png']) {
+  for (const p of ['/', '/about', '/services', '/projects', '/contact', '/thank-you', '/brochure', '/admin/login', '/css/styles.css', '/js/tracking.js', '/assets/jsn-logo.png']) {
     const res = await request(p);
     assert.equal(res.status, 200, `Expected 200 for ${p}, got ${res.status}`);
   }
+});
+
+test('Updated header, instant form, review removal, brochure & tracking hooks are active', async () => {
+  const home = await request('/');
+  assert.equal(home.status, 200);
+  assert.ok(home.body.includes('id="instantLeadForm"'));
+  assert.ok(!home.body.includes('cycleHeroReview'));
+  assert.ok(!home.body.includes('James Carter'));
+  assert.ok(home.body.includes('7351788686'));
+  assert.ok(home.body.includes('/js/tracking.js'));
+
+  const brochureApi = await request('/api/admin/content/brochure', { method: 'POST' });
+  assert.equal(brochureApi.status, 401);
 });
 
 test('Health and public content APIs respond cleanly', async () => {
