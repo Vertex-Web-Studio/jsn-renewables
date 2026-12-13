@@ -42,7 +42,7 @@
   </div>
 </section>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.jsnTrackEvent === 'function') {
       window.jsnTrackEvent('generate_lead', {

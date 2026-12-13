@@ -315,6 +315,38 @@ async function renderBrochure(req, res) {
   });
 }
 
+async function renderPrivacyPolicy(req, res) {
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Privacy Policy' });
+  return res.render('pages/privacy-policy', {
+    title: 'Privacy Policy | JSN Renewable Energy',
+    metaDescription: 'Privacy Policy and DPDP Act 2023 disclosures for JSN Renewable Energy Private Limited — data collection, 90-day retention, consent, and grievance officer.',
+    activePage: 'privacy',
+    content,
+    projectStats,
+    ...seo
+  });
+}
+
+async function renderTerms(req, res) {
+  const [content, projectStats] = await Promise.all([
+    getSiteContentSafe(),
+    projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
+  ]);
+  const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Terms of Use' });
+  return res.render('pages/terms', {
+    title: 'Terms of Use | JSN Renewable Energy',
+    metaDescription: 'Terms of Use, solar calculator disclosures, and PM Surya Ghar / DISCOM terms for JSN Renewable Energy Private Limited.',
+    activePage: 'terms',
+    content,
+    projectStats,
+    ...seo
+  });
+}
+
 module.exports = {
   HOME_FAQS,
   getPublicStats,
@@ -327,6 +359,8 @@ module.exports = {
   renderContact,
   renderThankYou,
   renderBrochure,
+  renderPrivacyPolicy,
+  renderTerms,
   renderRobotsTxt,
   renderSitemapXml
 };

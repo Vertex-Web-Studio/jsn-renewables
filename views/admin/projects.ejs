@@ -43,7 +43,7 @@
               <td class="p-4 whitespace-nowrap space-x-2">
                 <a href="/projects/<%= p.slug %>" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] text-[#06265C] font-semibold hover:bg-[#EAF6FC]">View</a>
                 <a href="/admin/projects/<%= p.id %>/edit" class="px-2.5 py-1.5 rounded-lg bg-[#EAF6FC] text-[#009FE3] font-semibold">Edit</a>
-                <button onclick="deleteProject(<%= p.id %>)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold">Delete</button>
+                <button type="button" data-delete-project-id="<%= p.id %>" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold">Delete</button>
               </td>
             </tr>
           <% }) %>
@@ -53,7 +53,10 @@
   </main>
 </div>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
+  document.querySelectorAll('[data-delete-project-id]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteProject(btn.dataset.deleteProjectId));
+  });
   async function deleteProject(id) {
     if (!confirm('Delete this project and all its uploaded images?')) return;
     const res = await fetch('/api/admin/projects/' + id, {

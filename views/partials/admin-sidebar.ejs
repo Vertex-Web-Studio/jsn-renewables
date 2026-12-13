@@ -67,7 +67,7 @@
   </div>
 </aside>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
   (function () {
     const sidebar = document.getElementById('adminSidebar');
     const overlay = document.getElementById('adminSidebarOverlay');

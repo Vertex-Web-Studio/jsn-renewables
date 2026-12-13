@@ -4,12 +4,20 @@ const { getClientIp, maskIp, lookupGeoLocation } = require('../utils/ipPrivacy')
 
 async function askQuestion(req, res, next) {
   try {
-    const question = String(req.body?.question || '').trim().slice(0, 500);
+    if (typeof req.body?.question !== 'string') {
+      return res.status(400).json({ error: 'Please enter a valid solar or subsidy question.' });
+    }
+    const question = req.body.question
+      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/[<>]/g, '')
+      .trim()
+      .slice(0, 400);
     if (question.length < 3) {
       return res.status(400).json({ error: 'Please enter a solar or subsidy question (at least 3 characters).' });
     }
 
     const result = answerSolarQuestion(question);
+    const boundedAnswer = String(result.answer || '').slice(0, 500);
 
     if (process.env.DATABASE_URL) {
       const rawIp = getClientIp(req);
@@ -36,7 +44,7 @@ async function askQuestion(req, res, next) {
       isSupported: result.isSupported,
       normalizedTopic: result.normalizedTopic,
       matchedKeywords: result.matchedKeywords,
-      answer: result.answer
+      answer: boundedAnswer
     });
   } catch (err) {
     return next(err);

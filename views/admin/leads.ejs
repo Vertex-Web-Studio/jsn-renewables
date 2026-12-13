@@ -67,7 +67,7 @@
                 <% } %>
               </td>
               <td class="p-4">
-                <select onchange="updateLeadStatus(<%= l.id %>, this.value)" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-[#06265C]">
+                <select data-lead-status-id="<%= l.id %>" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-[#06265C]">
                   <option value="NEW" <%= l.status === 'NEW' ? 'selected' : '' %>>NEW</option>
                   <option value="CONTACTED" <%= l.status === 'CONTACTED' ? 'selected' : '' %>>CONTACTED</option>
                   <option value="CLOSED" <%= l.status === 'CLOSED' ? 'selected' : '' %>>CLOSED</option>
@@ -76,7 +76,7 @@
               <td class="p-4 text-[#64748B] whitespace-nowrap"><%= new Date(l.createdAt).toLocaleString() %></td>
               <td class="p-4 whitespace-nowrap space-x-1.5">
                 <a href="https://wa.me/<%= l.phone.replace(/\D/g, '') %>" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#008C45] font-semibold inline-flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-                <button onclick="deleteLead(<%= l.id %>)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold cursor-pointer">Delete</button>
+                <button type="button" data-delete-lead-id="<%= l.id %>" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold cursor-pointer">Delete</button>
               </td>
             </tr>
           <% }) %>
@@ -86,8 +86,15 @@
   </main>
 </div>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
   const csrfToken = '<%= csrfToken %>';
+
+  document.querySelectorAll('[data-lead-status-id]').forEach((sel) => {
+    sel.addEventListener('change', () => updateLeadStatus(sel.dataset.leadStatusId, sel.value));
+  });
+  document.querySelectorAll('[data-delete-lead-id]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteLead(btn.dataset.deleteLeadId));
+  });
 
   async function updateLeadStatus(id, status) {
     const res = await fetch('/api/admin/leads/' + id, {

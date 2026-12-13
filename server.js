@@ -1,4 +1,5 @@
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
 const compression = require('compression');
@@ -22,18 +23,88 @@ app.use(compression());
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Block sensitive dotfiles, source/database directories, and backup/env extensions
+app.use((req, res, next) => {
+  const reqPath = req.path || '';
+  if (
+    /^\/(\.env|\.git|\.pgdata|\.vercel|prisma|src|scripts|tests|node_modules)(\/|$)/i.test(reqPath) ||
+    /^\/(package\.json|package-lock\.json|server\.js|vercel\.json|tailwind\.config\.js)$/i.test(reqPath) ||
+    /\.(sql|bak|log|env)$/i.test(reqPath)
+  ) {
+    return res.status(404).send('Not found');
+  }
+  return next();
+});
+
+// Per-request CSP nonce & template security locals
+app.use((req, res, next) => {
+  res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
+  res.locals.turnstileSiteKey = env.turnstileSiteKey;
+  res.locals.grievanceOfficer = {
+    name: env.grievanceOfficerName,
+    email: env.grievanceOfficerEmail
+  };
+  next();
+});
+
 app.use(
   helmet({
-    contentSecurityPolicy: false
+    hsts: { maxAge: 63072000, includeSubDomains: true, preload: true },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    frameguard: { action: 'sameorigin' },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          (req, res) => `'nonce-${res.locals.cspNonce}'`,
+          'https://www.googletagmanager.com',
+          'https://www.google-analytics.com',
+          'https://connect.facebook.net',
+          'https://challenges.cloudflare.com',
+          'https://cdn.jsdelivr.net'
+        ],
+        scriptSrcAttr: ["'none'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        frameSrc: [
+          "'self'",
+          'https://maps.google.com',
+          'https://www.google.com',
+          'https://challenges.cloudflare.com',
+          'https://www.googletagmanager.com'
+        ],
+        connectSrc: [
+          "'self'",
+          'https://www.google-analytics.com',
+          'https://region1.google-analytics.com',
+          'https://analytics.google.com',
+          'https://www.googletagmanager.com',
+          'https://connect.facebook.net',
+          'https://challenges.cloudflare.com'
+        ],
+        frameAncestors: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"]
+      }
+    }
   })
 );
+
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
 app.use(
   createCookieSession({
     secret: env.sessionSecret,
-    secure: env.isProd
+    secure: env.cookieSecure
   })
 );
 

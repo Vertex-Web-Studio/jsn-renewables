@@ -1,7 +1,30 @@
 const prisma = require('../config/prisma');
+const env = require('../config/env');
 const { getClientIp, maskIp, lookupGeoLocation } = require('../utils/ipPrivacy');
-const { normalizeIndianPhone } = require('../utils/phoneUtils');
+const { validateLeadPayload } = require('../validators/leadValidator');
 const { getSiteContentSafe, clearContentCache } = require('./contentController');
+
+async function verifyTurnstileToken(token, remoteIp) {
+  if (!env.turnstileSecretKey) return true;
+  if (!token) return false;
+  try {
+    const body = new URLSearchParams({
+      secret: env.turnstileSecretKey,
+      response: token,
+      ...(remoteIp ? { remoteip: remoteIp } : {})
+    });
+    const resp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    });
+    if (!resp.ok) return false;
+    const result = await resp.json();
+    return Boolean(result && result.success);
+  } catch (_) {
+    return false;
+  }
+}
 
 async function dispatchSystemAlert(lead) {
   try {
@@ -57,50 +80,55 @@ async function dispatchSystemAlert(lead) {
 
 async function createLead(req, res, next) {
   try {
-    const name = String(req.body?.name || '').trim();
-    const phone = String(req.body?.phone || '').trim();
-    const email = String(req.body?.email || '').trim();
-    const cityState = String(req.body?.cityState || '').trim().slice(0, 120) || null;
-    const requirement = String(req.body?.requirement || 'Solar Consultation').trim().slice(0, 160);
-    const monthlyBill = String(req.body?.monthlyBill || '').trim().slice(0, 40) || null;
-    const source = String(req.body?.source || 'contact').trim().slice(0, 40);
-    const cleanUtm = (v, max = 120) => {
-      const s = String(v || '').trim().slice(0, max);
-      return s || null;
-    };
-    const utmSource = cleanUtm(req.body?.utmSource);
-    const utmMedium = cleanUtm(req.body?.utmMedium);
-    const utmCampaign = cleanUtm(req.body?.utmCampaign);
-    const utmTerm = cleanUtm(req.body?.utmTerm);
-    const utmContent = cleanUtm(req.body?.utmContent);
-    const gclid = cleanUtm(req.body?.gclid, 160);
-    const fbclid = cleanUtm(req.body?.fbclid, 160);
-    const landingPage = cleanUtm(req.body?.landingPage, 255);
-
-    if (name.length < 2) {
-      return res.status(400).json({ error: 'Please enter your full name.' });
+    const check = validateLeadPayload(req.body);
+    if (!check.valid) {
+      return res.status(400).json({ error: check.error });
     }
-    const phoneNorm = normalizeIndianPhone(phone);
-    if (!phoneNorm.valid) {
-      return res.status(400).json({ error: 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).' });
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: 'Please enter a valid email address.' });
-    }
-
-    if (!process.env.DATABASE_URL) {
-      return res.status(503).json({ error: 'Database is not configured yet.' });
+    if (check.isBot) {
+      return res.status(201).json({
+        success: true,
+        message: 'Your site survey request has been submitted! Our engineering team will contact you shortly.',
+        lead: { id: 0, createdAt: new Date().toISOString() }
+      });
     }
 
     const rawIp = getClientIp(req);
+    if (env.turnstileSecretKey) {
+      const captchaOk = await verifyTurnstileToken(check.data.turnstileToken, rawIp);
+      if (!captchaOk) {
+        return res.status(400).json({ error: 'Security verification failed. Please complete the verification and try again.' });
+      }
+    }
+
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Service temporarily unavailable. Please try again later.' });
+    }
+
     const ipAddress = maskIp(rawIp);
     const geo = lookupGeoLocation(rawIp, req);
+    const {
+      name,
+      phone,
+      email,
+      cityState,
+      requirement,
+      monthlyBill,
+      source,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      utmTerm,
+      utmContent,
+      gclid,
+      fbclid,
+      landingPage
+    } = check.data;
 
     const lead = await prisma.lead.create({
       data: {
-        name: name.slice(0, 100),
-        phone: phoneNorm.e164,
-        email: email.slice(0, 120),
+        name,
+        phone,
+        email,
         cityState,
         requirement,
         monthlyBill,

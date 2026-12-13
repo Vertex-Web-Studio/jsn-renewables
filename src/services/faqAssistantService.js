@@ -176,8 +176,43 @@ const SOLAR_DOMAIN_KEYWORDS = Array.from(
   ])
 );
 
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+)?previous/i,
+  /system\s*prompt/i,
+  /developer\s*(mode|message|instructions)/i,
+  /reveal\s+(your\s+)?(prompt|instructions|key|secret|env)/i,
+  /process\.env/i,
+  /<\s*script/i,
+  /union\s+select/i
+];
+
 function answerSolarQuestion(rawQuestion = '') {
-  const question = String(rawQuestion || '').trim();
+  if (typeof rawQuestion !== 'string') {
+    return {
+      isSupported: false,
+      normalizedTopic: 'Not Supported (Invalid Input)',
+      matchedKeywords: [],
+      answer:
+        'Please ask a text question related to Solar Energy, Rooftop/Commercial EPC, PM Surya Ghar or PM-KUSUM Subsidy, Net-Metering, or JSN Renewable Energy.'
+    };
+  }
+
+  const question = rawQuestion
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, 400);
+
+  if (INJECTION_PATTERNS.some((re) => re.test(question))) {
+    return {
+      isSupported: false,
+      normalizedTopic: 'Not Supported (Off-Topic)',
+      matchedKeywords: [],
+      answer:
+        'I can only answer questions about solar power systems, PM Surya Ghar / PM-KUSUM subsidies, DISCOM net-metering, and JSN Renewable Energy services.'
+    };
+  }
+
   const lower = question.toLowerCase();
 
   // Collect all solar/subsidy keywords found in the visitor's question

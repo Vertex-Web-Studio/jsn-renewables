@@ -1,0 +1,83 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const _go = typeof grievanceOfficer !== 'undefined' && grievanceOfficer ? grievanceOfficer : { name: 'TODO: Grievance Officer Name', email: 'info@jsnrenewable.com' }; %>
+
+<section class="pt-28 pb-12 px-4 sm:px-8 bg-[#06265C] text-white">
+  <div class="max-w-4xl mx-auto space-y-2">
+    <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFBF00]">DPDP Act 2023 Compliance</span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-white">Privacy Policy</h1>
+    <p class="text-xs sm:text-sm text-slate-200">Last updated: December 13, 2026 &bull; JSN Renewable Energy Private Limited</p>
+  </div>
+</section>
+
+<section class="py-14 px-4 sm:px-8 bg-[#F4F6F9]">
+  <div class="max-w-4xl mx-auto bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10 space-y-6 text-sm text-[#10213F] leading-relaxed">
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">1. Overview &amp; Scope</h2>
+      <p class="text-[#475569]">
+        JSN Renewable Energy Private Limited (&ldquo;JSN Renewable Energy&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) respects your privacy and processes personal data in accordance with India&rsquo;s <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>. This policy explains how we collect, use, retain, and protect your personal data when you visit <strong>jsnrenewable.com</strong> or submit a solar consultation request.
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">2. Personal Data We Collect</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-[#475569]">
+        <li><strong>Quote &amp; Survey Forms:</strong> Full name, 10-digit Indian mobile number (+91), email address, city/state, solar category, and optional monthly electricity bill amount.</li>
+        <li><strong>Security &amp; Diagnostics:</strong> Masked IP address (last octet/segments anonymized), approximate city/region derived locally, browser user-agent, and session CSRF/cookie state.</li>
+        <li><strong>Marketing Attribution (Consent-Based):</strong> UTM parameters (<code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>gclid</code>, <code>fbclid</code>) and landing page path when you submit an enquiry or accept optional analytics cookies.</li>
+      </ul>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">3. Purpose of Processing</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-[#475569]">
+        <li>Scheduling free engineering site surveys, preparing solar generation/ROI proposals, and guiding DISCOM net-metering or PM Surya Ghar / PM-KUSUM applications.</li>
+        <li>Protecting our website and APIs against spam, bots, and abuse through rate-limiting and security checks.</li>
+        <li>Measuring site performance and campaign effectiveness only after you choose &ldquo;Accept All&rdquo; on our cookie consent banner.</li>
+      </ul>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">4. Data Retention (90-Day Log Retention)</h2>
+      <p class="text-[#475569]">
+        Masked IP addresses, visitor analytics logs, and FAQ assistant logs are retained for <strong>90 days</strong> for security and traffic diagnostics before pruning. Customer consultation leads are retained only as long as necessary to service your solar enquiry or fulfill statutory obligations.
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">5. Third-Party Services &amp; Consent</h2>
+      <p class="text-[#475569]">
+        We do not sell personal data. The following third-party services may process limited technical data as configured:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5 text-[#475569]">
+        <li><strong>Google Maps Embed:</strong> Used in our footer to display our Ghaziabad head office location.</li>
+        <li><strong>Google Tag Manager, Google Analytics 4 &amp; Meta Pixel (Opt-In Only):</strong> Loaded <em>only</em> after you click &ldquo;Accept All&rdquo; in our cookie banner. You can change your choice anytime via &ldquo;Cookie Preferences&rdquo; in the footer.</li>
+        <li><strong>Bot Protection:</strong> When enabled, Cloudflare Turnstile verifies form submissions to prevent automated spam.</li>
+      </ul>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-xl font-extrabold text-[#06265C]">6. Your Rights Under the DPDP Act, 2023</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-[#475569]">
+        <li><strong>Right to Access:</strong> Request a summary of personal data we hold about you.</li>
+        <li><strong>Right to Correction &amp; Erasure:</strong> Request correction of inaccurate details or deletion of your enquiry record.</li>
+        <li><strong>Right to Withdraw Consent:</strong> Withdraw consent for optional cookies via &ldquo;Cookie Preferences&rdquo; or request lead deletion at any time.</li>
+      </ul>
+    </div>
+
+    <div class="space-y-2 bg-[#F6F9FC] border border-[#E2E8F0] rounded-xl p-5">
+      <h2 class="text-lg font-extrabold text-[#06265C]">7. Grievance Officer</h2>
+      <p class="text-[#475569]">
+        For data access, correction, erasure requests, or privacy grievances under the DPDP Act 2023, please contact our Grievance Officer:
+      </p>
+      <ul class="text-xs sm:text-sm text-[#10213F] space-y-1 pt-1">
+        <li><strong>Grievance Officer:</strong> <%= _go.name %></li>
+        <li><strong>Entity:</strong> JSN Renewable Energy Private Limited</li>
+        <li><strong>Address:</strong> <%= content.address %></li>
+        <li><strong>Email:</strong> <span class="select-all"><%= String(_go.email || content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></span> &bull; <a href="/contact" class="text-[#06265C] font-bold underline">Submit via Contact Form</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

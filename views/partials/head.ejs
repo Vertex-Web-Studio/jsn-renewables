@@ -36,47 +36,15 @@
   <link rel="apple-touch-icon" href="/assets/favicon.png?v=20261128">
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-daylight-bg.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="/css/tailwind.css?v=20261212">
+  <link rel="stylesheet" href="/css/tailwind.css?v=20261213">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=20261212">
-  <script>
+  <link rel="stylesheet" href="/css/styles.css?v=20261213">
+  <% const _nonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
+  <script nonce="<%= _nonce %>">
     window.__JSN_TRACKING__ = <%- JSON.stringify(_trk).replace(/</g, '\\u003c') %>;
+    window.__JSN_CSP_NONCE__ = <%- JSON.stringify(_nonce) %>;
     window.dataLayer = window.dataLayer || [];
   </script>
-  <% if (_trk.gtmId) { %>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','<%= _trk.gtmId %>');</script>
-  <% } %>
-  <% if (_trk.ga4Id || _trk.googleAdsId) { const _gtagMain = _trk.ga4Id || _trk.googleAdsId; %>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= _gtagMain %>"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    <% if (_trk.ga4Id) { %>gtag('config', '<%= _trk.ga4Id %>');<% } %>
-    <% if (_trk.googleAdsId) { %>gtag('config', '<%= _trk.googleAdsId %>');<% } %>
-  </script>
-  <% } %>
-  <% if (_trk.metaPixelId) { %>
-  <!-- Meta Pixel Code -->
-  <script>
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-    document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '<%= _trk.metaPixelId %>');
-    fbq('track', 'PageView');
-  </script>
-  <% } %>
-  <script src="/js/tracking.js?v=20261212" defer></script>
+  <script src="/js/tracking.js?v=20261213" defer></script>
 </head>
 <body class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white overflow-x-hidden">
-  <% if (_trk.gtmId) { %>
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<%= _trk.gtmId %>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <% } %>

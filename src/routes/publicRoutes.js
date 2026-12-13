@@ -18,5 +18,7 @@ router.get('/projects/:slug', publicController.renderProjectDetail);
 router.get(['/contact', '/contact.html'], publicController.renderContact);
 router.get(['/thank-you', '/thank-you.html'], publicController.renderThankYou);
 router.get('/brochure', publicController.renderBrochure);
+router.get('/privacy-policy', publicController.renderPrivacyPolicy);
+router.get('/terms', publicController.renderTerms);
 
 module.exports = router;

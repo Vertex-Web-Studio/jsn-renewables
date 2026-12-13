@@ -86,6 +86,10 @@
           </div>
 
           <form id="instantLeadForm" class="space-y-2.5">
+            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+              <label for="heroWebsiteField">Website</label>
+              <input id="heroWebsiteField" type="text" name="website" tabindex="-1" autocomplete="off" value="">
+            </div>
             <input type="text" name="name" required placeholder="Full Name *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
 
             <div class="flex items-center bg-[#F4F6F9] border border-[#E2E8F0] focus-within:border-[#009FE3] rounded-xl overflow-hidden">
@@ -107,6 +111,9 @@
               <input type="text" name="monthlyBill" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
             </div>
 
+            <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
+              <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-theme="light"></div>
+            <% } %>
             <button type="submit" class="w-full btn-orange-primary py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
               <span>Request Instant Quote</span> <i class="fa-solid fa-arrow-right text-xs"></i>
             </button>
@@ -199,7 +206,7 @@
           <span><i class="fa-solid fa-circle-check text-[#FFBF00] mr-1.5"></i>Net-Metering Commissioning</span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 pt-2">
-          <a href="#calculator" onclick="document.getElementById('calcPropertyType').value='residential'; document.getElementById('calcPropertyType').dispatchEvent(new Event('change'));" class="btn-orange-primary px-6 py-3 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+          <a href="#calculator" data-calc-preset="residential" class="btn-orange-primary px-6 py-3 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
             <span>Check Your Solar Subsidy</span> <i class="fa-solid fa-arrow-right"></i>
           </a>
           <a href="tel:<%= _hc.e164 %>" class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold inline-flex items-center gap-1.5">
@@ -420,7 +427,7 @@
     </div>
   </div>
 </section>
-<script>window.__JSN_CONTACT__ = <%- JSON.stringify(_hc).replace(/</g, '\\u003c') %>;</script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">window.__JSN_CONTACT__ = <%- JSON.stringify(_hc).replace(/</g, '\\u003c') %>;</script>
 <script id="solarConfigData" type="application/json"><%- JSON.stringify(solarConfig).replace(/</g, '\\u003c') %></script>
 
 <!-- DYNAMIC DATABASE-AGGREGATED PORTFOLIO STATISTICS (DEEP NAVY #06265C) -->
@@ -639,7 +646,7 @@
     </div>
   </div>
 </section>
-<script src="/js/faqAssistant.js?v=20261129"></script>
+<script src="/js/faqAssistant.js?v=20261213" defer></script>
 
 <!-- OWNERSHIP & BOARD OF DIRECTORS (HIGHLIGHTED EXECUTIVE SECTION) -->
 <section id="leadership" class="py-16 px-4 sm:px-8 bg-[#FAFCFF] border-t border-[#E2E8F0]">
@@ -725,5 +732,5 @@
   </div>
 </section>
 
-<script src="/js/calculator.js?v=20261212"></script>
+<script src="/js/calculator.js?v=20261213" defer></script>
 <%- include('../partials/footer') %>

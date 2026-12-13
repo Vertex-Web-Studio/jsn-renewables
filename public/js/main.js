@@ -12,6 +12,18 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaqAccordion();
   initContactForm();
   initInstantLeadForm();
+  document.querySelectorAll('[data-calc-preset]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const sel = document.getElementById('calcPropertyType');
+      if (sel && el.dataset.calcPreset) {
+        sel.value = el.dataset.calcPreset;
+        sel.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+  document.querySelectorAll('[data-print-brochure="true"]').forEach((btn) => {
+    btn.addEventListener('click', () => window.print());
+  });
 });
 
 /* ---------------- 1. NAVBAR & MOBILE DRAWER ---------------- */
@@ -420,6 +432,8 @@ function initContactForm() {
       cityState: form.elements['cityState']?.value || '',
       requirement: form.elements['requirement']?.value || 'Solar Consultation',
       monthlyBill: form.elements['monthlyBill']?.value || '',
+      website: form.elements['website']?.value || '',
+      turnstileToken: form.querySelector('[name="cf-turnstile-response"]')?.value || '',
       source: billParam ? 'calculator' : 'contact',
       ...utm
     };
@@ -488,6 +502,8 @@ function initInstantLeadForm() {
       cityState: form.elements['cityState']?.value || '',
       requirement: form.elements['requirement']?.value || 'Solar Consultation',
       monthlyBill: form.elements['monthlyBill']?.value || '',
+      website: form.elements['website']?.value || '',
+      turnstileToken: form.querySelector('[name="cf-turnstile-response"]')?.value || '',
       source: 'hero_instant',
       ...utm
     };

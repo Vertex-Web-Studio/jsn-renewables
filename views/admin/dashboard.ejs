@@ -107,7 +107,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
   const series = <%- JSON.stringify(dailySeries) %>;
   const ctx = document.getElementById('dashTrafficChart');
   if (ctx) {

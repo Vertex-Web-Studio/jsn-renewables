@@ -83,7 +83,7 @@
   </main>
 </div>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
   document.getElementById('credentialsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;

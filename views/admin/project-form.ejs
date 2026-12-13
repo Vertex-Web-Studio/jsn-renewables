@@ -73,7 +73,7 @@
           <% project.images.forEach(img => { %>
             <div class="border border-[#E2E8F0] rounded-xl p-2 space-y-2 bg-[#FAFCFF]">
               <img src="<%= img.imagePath %>" class="w-full h-24 object-cover rounded-lg">
-              <button onclick="deleteGalleryImg(<%= project.id %>, <%= img.id %>)" class="w-full py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold">Delete</button>
+              <button type="button" data-delete-gallery-project="<%= project.id %>" data-delete-gallery-img="<%= img.id %>" class="w-full py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold">Delete</button>
             </div>
           <% }) %>
         </div>
@@ -82,7 +82,10 @@
   </main>
 </div>
 
-<script>
+<script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
+  document.querySelectorAll('[data-delete-gallery-img]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteGalleryImg(btn.dataset.deleteGalleryProject, btn.dataset.deleteGalleryImg));
+  });
   const projectId = <%= project ? project.id : 'null' %>;
   document.getElementById('projectForm').addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -9,6 +9,7 @@ const faqController = require('../controllers/faqController');
 const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
 const { loginLimiter, leadLimiter, questionLimiter } = require('../middleware/rateLimit');
+const { verifySameOrigin } = require('../middleware/originCheck');
 const { upload, brochureUpload } = require('../middleware/upload');
 
 const router = express.Router();
@@ -19,11 +20,11 @@ router.get('/health', (req, res) => res.json({ status: 'ok', service: 'jsn-renew
 // Public Content, Stats, Calculator & Lead Submission APIs
 router.get('/content', contentController.getContent);
 router.get('/stats', publicController.getPublicStats);
-router.post('/calculator/estimate', publicController.estimateSolarApi);
-router.post('/faq/ask', questionLimiter, faqController.askQuestion);
+router.post('/calculator/estimate', verifySameOrigin, publicController.estimateSolarApi);
+router.post('/faq/ask', verifySameOrigin, questionLimiter, faqController.askQuestion);
 router.get('/projects', projectController.listPublicProjects);
 router.get('/projects/:slug', projectController.getPublicProjectBySlug);
-router.post('/leads', leadLimiter, leadController.createLead);
+router.post('/leads', verifySameOrigin, leadLimiter, leadController.createLead);
 
 // Admin Auth & Credentials APIs
 router.post('/admin/login', loginLimiter, verifyCsrf, authController.login);
