@@ -155,6 +155,7 @@ async function renderServices(req, res) {
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Solar EPC Services' });
   res.render('pages/services', {
     title: 'Solar EPC & Engineering Services | JSN Renewable Energy',
+    metaDescription: 'Turnkey solar EPC solutions for residential PM Surya Ghar, RWA housing societies, commercial, industrial sheds, PM-KUSUM ground solar, and DISCOM/CEIG O&M.',
     activePage: 'services',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
@@ -174,7 +175,10 @@ async function renderProjects(req, res) {
   ]);
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Commissioned Projects' });
   res.render('pages/projects', {
-    title: 'Commissioned Solar Projects | JSN Renewable Energy',
+    title: state ? `Solar Projects in ${state} | JSN Renewable Energy` : 'Commissioned Solar Projects | JSN Renewable Energy',
+    metaDescription: state
+      ? `Commissioned rooftop, industrial, and PM-KUSUM solar installations by JSN Renewable Energy in ${state}.`
+      : 'Explore commissioned commercial, industrial, residential, and PM-KUSUM solar plants delivered across Haryana, Delhi NCR, UP, Rajasthan & Maharashtra.',
     activePage: 'projects',
     content,
     projects,
@@ -225,6 +229,7 @@ async function renderContact(req, res) {
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Contact Us' });
   res.render('pages/contact', {
     title: 'Contact Us | JSN Renewable Energy',
+    metaDescription: 'Request a free rooftop or industrial solar site survey, PM Surya Ghar subsidy consultation, or CAPEX/OPEX quote from JSN Renewable Energy in Ghaziabad & Delhi NCR.',
     activePage: 'contact',
     content,
     solarConfig: buildClientSolarConfig(content.calcConfig),
@@ -251,7 +256,7 @@ async function renderSitemapXml(req, res) {
   ]);
   const seo = buildSeoSxoConfig(content?.calcConfig);
   const baseUrl = getBaseUrl(req, seo);
-  const staticPaths = ['/', '/about', '/services', '/projects', '/contact'];
+  const staticPaths = ['/', '/about', '/services', '/projects', '/contact', '/brochure'];
   const urls = [
     ...staticPaths.map((p) => ({ loc: `${baseUrl}${p}`, priority: p === '/' ? '1.0' : '0.8' })),
     ...projects.map((p) => ({
