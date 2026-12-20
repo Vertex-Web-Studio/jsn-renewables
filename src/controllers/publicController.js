@@ -208,8 +208,12 @@ async function renderServices(req, res) {
 }
 
 async function renderProjects(req, res) {
+  const rawStateSlug = req.params.state ? String(req.params.state).toLowerCase() : '';
+  if (rawStateSlug && !STATE_SLUG_MAP[rawStateSlug]) {
+    return renderNotFound(req, res);
+  }
   const category = String(req.query.category || '').trim();
-  const stateParam = req.params.state ? STATE_SLUG_MAP[String(req.params.state).toLowerCase()] || String(req.params.state) : '';
+  const stateParam = rawStateSlug ? STATE_SLUG_MAP[rawStateSlug] : '';
   const state = stateParam || String(req.query.state || '').trim();
   const [content, projectStats, projects] = await Promise.all([
     getSiteContentSafe(),
@@ -430,13 +434,15 @@ async function renderThankYou(req, res) {
   ]);
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Thank You' });
   seo.seoSxo = { ...seo.seoSxo, robotsIndex: false };
+  const rawLeadId = String(req.query.leadId || '').trim();
+  const safeLeadId = /^\d{1,12}$/.test(rawLeadId) ? rawLeadId : '';
   return res.render('pages/thank-you', {
     title: 'Thank You | JSN Renewable Energy',
     activePage: 'contact',
     content,
     projectStats,
-    leadSource: String(req.query.source || 'website').slice(0, 40),
-    leadId: String(req.query.leadId || '').slice(0, 20),
+    leadSource: String(req.query.source || 'website').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'website',
+    leadId: safeLeadId,
     leadCategory: String(req.query.category || '').slice(0, 120),
     ...seo
   });

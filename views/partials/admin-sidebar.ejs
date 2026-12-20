@@ -12,7 +12,7 @@
 </header>
 
 <!-- Mobile Backdrop -->
-<div id="adminSidebarOverlay" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden lg:hidden"></div>
+<div id="adminSidebarOverlay" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm hidden lg:hidden"></div>
 
 <!-- Responsive Sidebar Drawer -->
 <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#041B40] text-white min-h-screen flex flex-col justify-between flex-shrink-0 border-r border-[#06265C] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out">
@@ -44,9 +44,6 @@
       </a>
       <a href="/admin/content" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'content' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
         <i class="fa-solid fa-pen-to-square w-4"></i> <span>Website Content</span>
-      </a>
-      <a href="/admin/seo-sxo" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'seo-sxo' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
-        <i class="fa-solid fa-magnifying-glass-chart w-4"></i> <span>SEO / AEO / GEO / SXO</span>
       </a>
       <a href="/admin/analytics" class="flex items-center gap-3 px-4 py-2.5 rounded-xl <%= adminSection === 'analytics' ? 'bg-[#FF6900] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' %>">
         <i class="fa-solid fa-chart-line w-4"></i> <span>Visitor Analytics</span>

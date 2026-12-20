@@ -89,46 +89,61 @@
 </div>
 
 <script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
+  async function safeJson(res) {
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('application/json') ? res.json() : {};
+  }
+
   document.getElementById('contentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.target).entries());
-    const res = await fetch('/api/admin/content', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
     const box = document.getElementById('contentStatus');
     box.classList.remove('hidden');
-    if (res.ok) {
-      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      box.textContent = 'Website content updated successfully!';
-    } else {
+    try {
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
+        body: JSON.stringify(body)
+      });
+      const data = await safeJson(res);
+      if (res.ok) {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        box.textContent = 'Website content updated successfully!';
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = data.error || 'Update failed. Please refresh and try again.';
+      }
+    } catch (_) {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      box.textContent = data.error || 'Update failed.';
+      box.textContent = 'Network error while saving content.';
     }
   });
 
   document.getElementById('brochureForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const fd = new FormData(e.target);
-    const res = await fetch('/api/admin/content/brochure', {
-      method: 'POST',
-      headers: { 'x-csrf-token': '<%= csrfToken %>' },
-      body: fd
-    });
-    const data = await res.json();
     const box = document.getElementById('brochureStatus');
     box.classList.remove('hidden');
-    if (res.ok) {
-      if (data.brochureUrl !== undefined) {
-        document.getElementById('brochureUrlInput').value = data.brochureUrl;
+    try {
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/admin/content/brochure', {
+        method: 'POST',
+        headers: { 'x-csrf-token': '<%= csrfToken %>' },
+        body: fd
+      });
+      const data = await safeJson(res);
+      if (res.ok) {
+        if (data.brochureUrl !== undefined) {
+          document.getElementById('brochureUrlInput').value = data.brochureUrl;
+        }
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        box.textContent = 'Brochure settings saved! Live website link is updated.';
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = data.error || 'Brochure update failed. Please refresh and try again.';
       }
-      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      box.textContent = 'Brochure settings saved! Live website link is updated.';
-    } else {
+    } catch (_) {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      box.textContent = data.error || 'Brochure update failed.';
+      box.textContent = 'Network error while uploading brochure.';
     }
   });
 </script>

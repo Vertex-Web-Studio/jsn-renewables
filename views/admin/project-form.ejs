@@ -89,33 +89,44 @@
   const projectId = <%= project ? project.id : 'null' %>;
   document.getElementById('projectForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const url = projectId ? '/api/admin/projects/' + projectId : '/api/admin/projects';
-    const method = projectId ? 'PUT' : 'POST';
-    const res = await fetch(url, {
-      method,
-      headers: { 'x-csrf-token': '<%= csrfToken %>' },
-      body: formData
-    });
-    const data = await res.json();
     const msg = document.getElementById('formMsg');
     msg.classList.remove('hidden');
-    if (res.ok) {
-      msg.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      msg.textContent = 'Project saved! Redirecting...';
-      setTimeout(() => { window.location.href = '/admin/projects/' + data.project.id + '/edit'; }, 600);
-    } else {
+    try {
+      const formData = new FormData(e.target);
+      const url = projectId ? '/api/admin/projects/' + projectId : '/api/admin/projects';
+      const method = projectId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'x-csrf-token': '<%= csrfToken %>' },
+        body: formData
+      });
+      const ct = res.headers.get('content-type') || '';
+      const data = ct.includes('application/json') ? await res.json() : {};
+      if (res.ok && data.project) {
+        msg.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        msg.textContent = 'Project saved! Redirecting...';
+        setTimeout(() => { window.location.href = '/admin/projects/' + data.project.id + '/edit'; }, 600);
+      } else {
+        msg.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        msg.textContent = data.error || 'Error saving project. Please check inputs and try again.';
+      }
+    } catch (_) {
       msg.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      msg.textContent = data.error || 'Error saving project';
+      msg.textContent = 'Network error while saving project.';
     }
   });
 
   async function deleteGalleryImg(pid, imgId) {
-    const res = await fetch(`/api/admin/projects/${pid}/images/${imgId}`, {
-      method: 'DELETE',
-      headers: { 'x-csrf-token': '<%= csrfToken %>' }
-    });
-    if (res.ok) window.location.reload();
+    try {
+      const res = await fetch(`/api/admin/projects/${encodeURIComponent(pid)}/images/${encodeURIComponent(imgId)}`, {
+        method: 'DELETE',
+        headers: { 'x-csrf-token': '<%= csrfToken %>' }
+      });
+      if (res.ok) window.location.reload();
+      else alert('Failed to delete image.');
+    } catch (_) {
+      alert('Network error while deleting image.');
+    }
   }
 </script>
 </body></html>

@@ -97,21 +97,30 @@
   });
 
   async function updateLeadStatus(id, status) {
-    const res = await fetch('/api/admin/leads/' + id, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
-      body: JSON.stringify({ status })
-    });
-    if (!res.ok) alert('Failed to update status.');
+    try {
+      const res = await fetch('/api/admin/leads/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) alert('Failed to update status. Please refresh and try again.');
+    } catch (_) {
+      alert('Network error while updating lead status.');
+    }
   }
 
   async function deleteLead(id) {
     if (!confirm('Delete this customer lead?')) return;
-    const res = await fetch('/api/admin/leads/' + id, {
-      method: 'DELETE',
-      headers: { 'x-csrf-token': csrfToken }
-    });
-    if (res.ok) location.reload();
+    try {
+      const res = await fetch('/api/admin/leads/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { 'x-csrf-token': csrfToken }
+      });
+      if (res.ok) location.reload();
+      else alert('Failed to delete lead. Please refresh and try again.');
+    } catch (_) {
+      alert('Network error while deleting lead.');
+    }
   }
 
   document.getElementById('enableDesktopNotifBtn')?.addEventListener('click', async () => {

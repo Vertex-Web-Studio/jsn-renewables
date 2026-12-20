@@ -10,6 +10,8 @@
   <% const _desc = _rawDesc.length > 160 ? _rawDesc.slice(0, 157).trim() + '...' : _rawDesc; %>
   <% const _canon = typeof canonicalUrl !== 'undefined' && canonicalUrl ? canonicalUrl : (_seo.canonicalBaseUrl || 'https://jsnrenewable.com'); %>
   <% const _ogImg = typeof ogImageUrl !== 'undefined' && ogImageUrl ? ogImageUrl : ('https://jsnrenewable.com' + (_seo.ogImage || '/assets/hero-daylight-bg.jpg')); %>
+  <% const _isAdmin = typeof isAdminPage !== 'undefined' && isAdminPage === true; %>
+  <% if (!_isAdmin) { %>
   <meta name="description" content="<%= _desc %>">
   <% if (_trk.googleSearchConsoleMeta) { %><meta name="google-site-verification" content="<%= _trk.googleSearchConsoleMeta %>"><% } %>
   <meta name="robots" content="<%= _seo.robotsIndex === false ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' %>">
@@ -36,6 +38,9 @@
   <% if (typeof structuredData !== 'undefined' && structuredData) { %>
   <script type="application/ld+json"><%- JSON.stringify(structuredData).replace(/</g, '\\u003c') %></script>
   <% } %>
+  <% } else { %>
+  <meta name="robots" content="noindex, nofollow">
+  <% } %>
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261128">
   <link rel="shortcut icon" href="/assets/favicon.png?v=20261128">
   <link rel="apple-touch-icon" href="/assets/favicon.png?v=20261128">
@@ -49,6 +54,7 @@
   <link rel="stylesheet" href="/css/tailwind.css?v=20261220e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/styles.css?v=20261220e">
+  <% if (!_isAdmin) { %>
   <% const _nonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
   <script nonce="<%= _nonce %>">
     window.__JSN_TRACKING__ = <%- JSON.stringify(_trk).replace(/</g, '\\u003c') %>;
@@ -56,6 +62,7 @@
     window.dataLayer = window.dataLayer || [];
   </script>
   <script src="/js/tracking.js?v=20261220" defer></script>
+  <% } %>
 </head>
 <body id="top" class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white overflow-x-hidden">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:bg-[#FF6900] focus:text-white focus:px-4 focus:py-2 rounded-lg focus:font-bold focus:text-xs">Skip to main content</a>

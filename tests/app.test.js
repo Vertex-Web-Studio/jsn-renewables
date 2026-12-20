@@ -434,4 +434,23 @@ test('Regression checks: FAQ subsidy weighting, encoded dotfile block, no TODO l
   assert.ok(home.body.includes('fonts.googleapis.com/css2?family=Inter'));
   const css = await request('/css/styles.css');
   assert.ok(!css.body.includes('@import url('));
+
+  // 7. Unknown state route returns 404 (no soft-404), admin login sends noindex, thank-you strips non-numeric leadId
+  const badState = await request('/projects/state/nonexistent-state-xyz');
+  assert.equal(badState.status, 404);
+
+  const adminLogin = await request('/admin/login');
+  assert.equal(adminLogin.status, 200);
+  assert.equal(adminLogin.headers['x-robots-tag'], 'noindex, nofollow');
+  assert.ok(adminLogin.body.includes('noindex, nofollow'));
+
+  const badLead = await request('/thank-you?leadId=abc123&source=test!');
+  assert.equal(badLead.status, 200);
+  assert.ok(!badLead.body.includes('#JSN-abc123'));
+
+  // 8. Admin sidebar hides SEO / AEO / GEO / SXO menu item
+  const fs = require('node:fs');
+  const sidebar = fs.readFileSync(require('node:path').join(__dirname, '../views/partials/admin-sidebar.ejs'), 'utf8');
+  assert.ok(!sidebar.includes('SEO / AEO / GEO / SXO'));
+  assert.ok(!sidebar.includes('/admin/seo-sxo'));
 });

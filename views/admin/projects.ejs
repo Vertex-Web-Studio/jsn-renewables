@@ -29,7 +29,7 @@
         <tbody class="divide-y divide-[#E2E8F0]">
           <% projects.forEach(p => { %>
             <tr>
-              <td class="p-4"><img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="" class="w-16 h-11 object-cover rounded-lg border border-[#E2E8F0]"></td>
+              <td class="p-4"><img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= p.title %>" class="w-16 h-11 object-cover rounded-lg border border-[#E2E8F0]"></td>
               <td class="p-4">
                 <div class="font-bold text-[#06265C]"><%= p.title %></div>
                 <div class="text-[11px] text-[#64748B]">/projects/<%= p.slug %></div>
@@ -59,12 +59,16 @@
   });
   async function deleteProject(id) {
     if (!confirm('Delete this project and all its uploaded images?')) return;
-    const res = await fetch('/api/admin/projects/' + id, {
-      method: 'DELETE',
-      headers: { 'x-csrf-token': '<%= csrfToken %>' }
-    });
-    if (res.ok) window.location.reload();
-    else alert('Failed to delete project');
+    try {
+      const res = await fetch('/api/admin/projects/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { 'x-csrf-token': '<%= csrfToken %>' }
+      });
+      if (res.ok) window.location.reload();
+      else alert('Failed to delete project. Please refresh and try again.');
+    } catch (_) {
+      alert('Network error while deleting project.');
+    }
   }
 </script>
 </body></html>

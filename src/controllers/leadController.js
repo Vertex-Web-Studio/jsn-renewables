@@ -249,9 +249,22 @@ async function saveNotificationSettings(req, res, next) {
     const currentCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
     const nextCalc = { ...currentCalc, ntfyTopic, alertWebhookUrl };
 
-    await prisma.websiteContent.update({
+    await prisma.websiteContent.upsert({
       where: { key: 'main' },
-      data: { calcConfig: nextCalc }
+      update: { calcConfig: nextCalc },
+      create: {
+        key: 'main',
+        heroHeading: 'Powering a Brighter, Solar-Driven Future',
+        heroSubhead: 'End-to-end solar energy solutions for residential, commercial and industrial projects.',
+        heroCtaText: 'Get a Quote',
+        heroCtaLink: '/contact',
+        companyIntro: 'JSN Renewable Energy Private Limited',
+        aboutContent: 'Turnkey solar EPC engineering.',
+        phone: '+91 73517 88686',
+        email: 'info@jsnrenewable.com',
+        address: 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
+        calcConfig: nextCalc
+      }
     });
     if (typeof clearContentCache === 'function') clearContentCache();
 

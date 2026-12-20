@@ -84,6 +84,11 @@
 </div>
 
 <script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
+  async function safeJson(res) {
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('application/json') ? res.json() : {};
+  }
+
   document.getElementById('credentialsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
@@ -96,26 +101,31 @@
       return;
     }
 
-    const res = await fetch('/api/admin/settings/credentials', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
-      body: JSON.stringify({
-        newName: f.newName.value,
-        newEmail: f.newEmail.value,
-        currentPassword: f.currentPassword.value,
-        newPassword: f.newPassword.value
-      })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      box.textContent = 'Admin credentials updated successfully! Use your new email/password on next login.';
-      f.currentPassword.value = '';
-      f.newPassword.value = '';
-      f.confirmPassword.value = '';
-    } else {
+    try {
+      const res = await fetch('/api/admin/settings/credentials', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
+        body: JSON.stringify({
+          newName: f.newName.value,
+          newEmail: f.newEmail.value,
+          currentPassword: f.currentPassword.value,
+          newPassword: f.newPassword.value
+        })
+      });
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        box.textContent = 'Admin credentials updated successfully! Use your new email/password on next login.';
+        f.currentPassword.value = '';
+        f.newPassword.value = '';
+        f.confirmPassword.value = '';
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = data.error || 'Failed to update credentials.';
+      }
+    } catch (_) {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      box.textContent = data.error || 'Failed to update credentials.';
+      box.textContent = 'Network error while updating credentials.';
     }
   });
 
@@ -124,35 +134,45 @@
     const f = e.target;
     const box = document.getElementById('notifStatus');
     box.classList.remove('hidden');
-    const res = await fetch('/api/admin/settings/notifications', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
-      body: JSON.stringify({ ntfyTopic: f.ntfyTopic.value, alertWebhookUrl: f.alertWebhookUrl.value })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      box.textContent = 'Notification settings saved!';
-    } else {
+    try {
+      const res = await fetch('/api/admin/settings/notifications', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' },
+        body: JSON.stringify({ ntfyTopic: f.ntfyTopic.value, alertWebhookUrl: f.alertWebhookUrl.value })
+      });
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        box.textContent = 'Notification settings saved!';
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = data.error || 'Failed to save notification settings.';
+      }
+    } catch (_) {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      box.textContent = data.error || 'Failed to save notification settings.';
+      box.textContent = 'Network error while saving notification settings.';
     }
   });
 
   document.getElementById('sendTestNotifBtn')?.addEventListener('click', async () => {
     const box = document.getElementById('notifStatus');
     box.classList.remove('hidden');
-    const res = await fetch('/api/admin/settings/notifications/test', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' }
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
-      box.textContent = 'Test notification sent! Check your ntfy app / browser.';
-    } else {
+    try {
+      const res = await fetch('/api/admin/settings/notifications/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': '<%= csrfToken %>' }
+      });
+      const data = await safeJson(res);
+      if (res.ok && data.success) {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-[#008C45] border border-emerald-200';
+        box.textContent = 'Test notification sent! Check your ntfy app / browser.';
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = data.error || 'Failed to send test alert.';
+      }
+    } catch (_) {
       box.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-      box.textContent = data.error || 'Failed to send test alert.';
+      box.textContent = 'Network error while sending test alert.';
     }
   });
 </script>

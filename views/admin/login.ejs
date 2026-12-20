@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title><%= title %></title>
   <link rel="icon" type="image/png" href="/assets/jsn-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,14 +25,14 @@
     <form id="adminLoginForm" class="space-y-4">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div>
-        <label class="block text-xs font-semibold text-[#10213F] mb-1">Admin Email</label>
-        <input type="email" name="email" required placeholder="admin@jsnrenewable.com" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+        <label for="adminEmail" class="block text-xs font-semibold text-[#10213F] mb-1">Admin Email</label>
+        <input id="adminEmail" type="email" name="email" required autocomplete="email" placeholder="admin@jsnrenewable.com" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm text-[#10213F] focus:outline-none focus:border-[#009FE3]">
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#10213F] mb-1">Password</label>
-        <input type="password" name="password" required placeholder="••••••••" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+        <label for="adminPassword" class="block text-xs font-semibold text-[#10213F] mb-1">Password</label>
+        <input id="adminPassword" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm text-[#10213F] focus:outline-none focus:border-[#009FE3]">
       </div>
-      <button type="submit" class="w-full btn-orange-primary py-3 rounded-xl text-sm font-bold">Sign In to Dashboard</button>
+      <button type="submit" id="adminLoginBtn" class="w-full btn-orange-primary py-3 rounded-xl text-sm font-bold cursor-pointer">Sign In to Dashboard</button>
     </form>
   </div>
 
@@ -39,19 +40,32 @@
     document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('adminLoginBtn');
       errBox.classList.add('hidden');
       const form = e.target;
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': form._csrf.value },
-        body: JSON.stringify({ email: form.email.value, password: form.password.value })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        window.location.href = '/admin';
-      } else {
-        errBox.textContent = data.error || 'Login failed.';
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': form._csrf.value },
+          body: JSON.stringify({ email: form.email.value, password: form.password.value })
+        });
+        const ct = res.headers.get('content-type') || '';
+        const data = ct.includes('application/json') ? await res.json() : {};
+        if (res.ok && data.success) {
+          window.location.href = '/admin';
+          return;
+        }
+        errBox.textContent = data.error || 'Login failed. Please refresh and try again.';
         errBox.classList.remove('hidden');
+      } catch (_) {
+        errBox.textContent = 'Network error. Please try again.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     });
   </script>
