@@ -60,19 +60,25 @@
           </a>
         </div>
 
-        <!-- Elevated 3-Item Benefits Strip with Soft Icon Medallions -->
-        <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-3 sm:p-3.5">
+        <!-- Elevated 3-Item Benefits Strip with Custom 3D Matching Icons -->
+        <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3">
           <div class="grid grid-cols-3 gap-2 divide-x divide-[#E8EEF5]">
             <div class="flex items-center gap-2.5 px-1 sm:px-2">
-              <div class="icon-medallion icon-medallion-green w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-seedling"></i></div>
+              <div class="icon-medallion icon-medallion-green w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+                <img src="/assets/icons/clean-energy.jpg" width="44" height="44" alt="Clean Energy" decoding="async" class="w-full h-full object-cover">
+              </div>
               <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
             </div>
-            <div class="flex items-center gap-2.5 px-2 sm:px-3.5">
-              <div class="icon-medallion icon-medallion-orange w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="flex items-center gap-2.5 px-2 sm:px-3">
+              <div class="icon-medallion icon-medallion-orange w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+                <img src="/assets/icons/lower-bills.jpg" width="44" height="44" alt="Lower Bills" decoding="async" class="w-full h-full object-cover">
+              </div>
               <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
             </div>
-            <div class="flex items-center gap-2.5 px-2 sm:px-3.5">
-              <div class="icon-medallion icon-medallion-blue w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="flex items-center gap-2.5 px-2 sm:px-3">
+              <div class="icon-medallion icon-medallion-blue w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+                <img src="/assets/icons/high-roi.jpg" width="44" height="44" alt="High ROI" decoding="async" class="w-full h-full object-cover">
+              </div>
               <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
             </div>
           </div>
@@ -165,15 +171,17 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 reveal-stagger">
       <% const _sp = typeof solutionProjects !== 'undefined' && solutionProjects ? solutionProjects : {}; %>
       <% const homeSolutions = [
-        { icon: 'fa-house', med: 'icon-medallion-orange', badge: 'bg-[#FFF1E5] text-[#B35017] border-[#F6CCA8]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/rwa-housing-society-solar', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
-        { icon: 'fa-briefcase', med: 'icon-medallion-navy', badge: 'bg-[#ECF1F8] text-[#1E3A5F] border-[#D0DBE8]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/commercial-solar', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
-        { icon: 'fa-industry', med: 'icon-medallion-blue', badge: 'bg-[#E6F3FF] text-[#1A5B8A] border-[#BCD9F5]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/industrial-solar', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
-        { icon: 'fa-solar-panel', med: 'icon-medallion-green', badge: 'bg-[#E5F6ED] text-[#196643] border-[#B4E0C8]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
+        { img: '/assets/icons/service-rooftop.jpg', med: 'icon-medallion-orange', badge: 'bg-[#FFF1E5] text-[#B35017] border-[#F6CCA8]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/rwa-housing-society-solar', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
+        { img: '/assets/icons/service-commercial.jpg', med: 'icon-medallion-navy', badge: 'bg-[#ECF1F8] text-[#1E3A5F] border-[#D0DBE8]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/commercial-solar', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
+        { img: '/assets/icons/service-industrial.jpg', med: 'icon-medallion-blue', badge: 'bg-[#E6F3FF] text-[#1A5B8A] border-[#BCD9F5]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/industrial-solar', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
+        { img: '/assets/icons/service-kusum.jpg', med: 'icon-medallion-green', badge: 'bg-[#E5F6ED] text-[#196643] border-[#B4E0C8]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
       ]; %>
       <% homeSolutions.forEach(sol => { %>
         <div class="reveal-up solar-card rounded-2xl p-5 flex flex-col h-full">
-          <div class="space-y-2.5 mb-4">
-            <div class="icon-medallion <%= sol.med %> w-12 h-12 text-lg"><i class="fa-solid <%= sol.icon %>"></i></div>
+          <div class="space-y-3 mb-4">
+            <div class="icon-medallion <%= sol.med %> w-16 h-16 overflow-hidden rounded-2xl">
+              <img src="<%= sol.img %>" width="64" height="64" alt="<%= sol.title %>" loading="lazy" decoding="async" class="w-full h-full object-cover">
+            </div>
             <h3 class="text-base font-bold text-[#0B2C5C]"><%= sol.title %></h3>
             <p class="text-xs text-[#64748B] leading-relaxed"><%= sol.desc %></p>
           </div>
