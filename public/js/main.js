@@ -34,16 +34,24 @@ function initNavbar() {
   const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
   const floatingCtas = document.getElementById('floatingQuickCtas');
+  const cookieBanner = document.getElementById('cookieBanner');
   const hasHero = Boolean(document.getElementById('hero'));
   const syncFloatingCtas = () => {
     if (!floatingCtas) return;
-    // On mobile at top of hero, Call/WhatsApp are already visible above the form — avoid overlapping inputs
+    // On mobile/tablet at top of hero, Call/WhatsApp are already visible above the form — avoid overlapping inputs
     const hideAtMobileTop = hasHero && window.innerWidth < 1024 && window.scrollY < 260;
+    const cookieVisibleMobile =
+      window.innerWidth < 1024 && cookieBanner && !cookieBanner.classList.contains('hidden');
     floatingCtas.classList.toggle('opacity-0', hideAtMobileTop);
     floatingCtas.classList.toggle('pointer-events-none', hideAtMobileTop);
+    floatingCtas.style.bottom = cookieVisibleMobile ? `${cookieBanner.offsetHeight + 22}px` : '';
   };
   syncFloatingCtas();
   window.addEventListener('resize', syncFloatingCtas, { passive: true });
+  document.getElementById('acceptCookiesBtn')?.addEventListener('click', () => setTimeout(syncFloatingCtas, 0));
+  document.getElementById('rejectCookiesBtn')?.addEventListener('click', () => setTimeout(syncFloatingCtas, 0));
+  document.getElementById('modalAcceptCookiesBtn')?.addEventListener('click', () => setTimeout(syncFloatingCtas, 0));
+  document.getElementById('modalRejectCookiesBtn')?.addEventListener('click', () => setTimeout(syncFloatingCtas, 0));
 
   let lastScrolled = null;
   window.addEventListener(

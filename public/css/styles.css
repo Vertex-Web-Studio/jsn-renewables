@@ -297,21 +297,21 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 /* Layered Oversized Hero Typography & Scroll Reveal Animations */
 .hero-display-wordmark {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  letter-spacing: 0.01em;
+  line-height: 0.98;
   color: #06265C;
-  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.75);
+  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.88);
   user-select: none;
 }
 
 .hero-energy-watermark {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 0.84;
-  background: linear-gradient(180deg, rgba(6, 38, 92, 0.42) 0%, rgba(0, 159, 227, 0.20) 58%, rgba(6, 38, 92, 0.04) 100%);
+  line-height: 0.82;
+  background: linear-gradient(180deg, rgba(6, 38, 92, 0.56) 0%, rgba(0, 130, 200, 0.28) 58%, rgba(6, 38, 92, 0.05) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

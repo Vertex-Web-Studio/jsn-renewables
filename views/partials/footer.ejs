@@ -103,16 +103,19 @@
   </div>
 </footer>
 
-<!-- Cookie Consent & Terms Banner -->
-<div id="cookieBanner" role="region" aria-label="Cookie consent notice" class="hidden fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl p-5 text-xs text-[#10213F]">
-  <div class="font-bold text-[#06265C] text-sm mb-1">Cookies &amp; DPDP Privacy Notice</div>
-  <p class="text-[#475569] leading-relaxed mb-3">
-    We use essential session cookies. Optional analytics &amp; location insights load only after you choose &ldquo;Accept All&rdquo;.
-    Read our <a href="/privacy-policy" class="text-[#06265C] font-semibold underline">Privacy Policy</a> &amp; <a href="/terms" class="text-[#06265C] font-semibold underline">Terms</a>.
-  </p>
-  <div class="flex items-center gap-2">
-    <button id="acceptCookiesBtn" type="button" class="flex-1 btn-orange-primary py-2 px-3 rounded-lg font-bold text-xs">Accept All</button>
-    <button id="rejectCookiesBtn" type="button" class="flex-1 bg-[#F4F6F9] hover:bg-[#E2E8F0] text-[#10213F] py-2 px-3 rounded-lg font-semibold text-xs border border-[#E2E8F0]">Reject</button>
+<!-- Cookie Consent & Terms Bottom-Center Strip -->
+<div id="cookieBanner" role="region" aria-label="Cookie consent notice" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-1.5rem)] max-w-[680px] xl:max-w-3xl bg-white/95 backdrop-blur-md border border-[#CBD5E1] rounded-xl shadow-2xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-xs text-[#10213F]">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+    <p class="text-[11px] sm:text-xs text-[#475569] leading-snug">
+      <strong class="text-[#06265C]">Cookies &amp; Privacy:</strong>
+      We use essential cookies; optional analytics load only after you accept.
+      <a href="/privacy-policy" class="text-[#06265C] font-semibold underline hover:text-[#FF6900]">Privacy</a> &amp;
+      <a href="/terms" class="text-[#06265C] font-semibold underline hover:text-[#FF6900]">Terms</a>.
+    </p>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button id="acceptCookiesBtn" type="button" class="btn-orange-primary py-1.5 px-4 rounded-lg font-bold text-[11px] whitespace-nowrap cursor-pointer">Accept All</button>
+      <button id="rejectCookiesBtn" type="button" class="bg-[#F4F6F9] hover:bg-[#E2E8F0] text-[#10213F] py-1.5 px-3.5 rounded-lg font-semibold text-[11px] border border-[#CBD5E1] whitespace-nowrap cursor-pointer">Reject</button>
+    </div>
   </div>
 </div>
 
@@ -209,7 +212,7 @@
 <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <% } %>
-<script src="/js/main.js?v=20261220d" defer></script>
+<script src="/js/main.js?v=20261220f" defer></script>
 <script src="/js/scrollMotion.js?v=20261220" defer></script>
 </body>
 </html>
