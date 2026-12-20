@@ -6,7 +6,7 @@
 <section id="hero" class="relative bg-[#EAF6FC] min-h-screen flex items-center pt-16 sm:pt-20 pb-6 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
   <!-- Vibrant Daylight Solar Rooftop & Skyline Background -->
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-    <img src="/assets/hero-daylight-bg.jpg" width="1600" height="900" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
+    <img src="/assets/hero-daylight-bg.jpg" width="1376" height="768" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
     <div class="absolute inset-0 bg-gradient-to-b from-[#EAF6FC]/80 via-[#EAF6FC]/35 to-transparent md:bg-gradient-to-r md:from-[#EAF6FC]/75 md:via-[#EAF6FC]/25 md:to-[#EAF6FC]/15"></div>
   </div>
 
@@ -61,7 +61,7 @@
         </div>
 
         <!-- Compact 3-Item Benefits Strip -->
-        <div class="w-full max-w-xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3.5">
+        <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3.5">
           <div class="grid grid-cols-3 gap-2 divide-x divide-[#E2E8F0]">
             <div class="flex items-center gap-2 px-1 sm:px-2">
               <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EAF6FC] text-[#008C45] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-leaf"></i></div>
@@ -81,7 +81,7 @@
 
       <!-- Right Column: Instant Solar Quote & Site Survey Form -->
       <div class="lg:col-span-5">
-        <div class="bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border border-[#E2E8F0] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 space-y-3">
+        <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-2xl border border-[#E2E8F0] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 space-y-3">
           <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6900]">Free Site Survey &amp; Quote</span>
@@ -208,7 +208,7 @@
 <!-- PM SURYA GHAR PROMOTIONAL SECTION -->
 <section id="pm-surya-ghar" class="min-h-[calc(100vh-3.5rem)] flex items-center py-12 px-4 sm:px-8 bg-white border-t border-[#E2E8F0] scroll-mt-14">
   <div class="max-w-7xl mx-auto w-full relative rounded-3xl overflow-hidden shadow-2xl border border-[#E2E8F0]">
-    <img src="/assets/residential-rooftop.jpg" width="1200" height="800" alt="Residential rooftop solar installation under PM Surya Ghar Muft Bijli Yojana" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+    <img src="/assets/residential-rooftop.jpg" width="1200" height="670" alt="Residential rooftop solar installation under PM Surya Ghar Muft Bijli Yojana" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async">
     <div class="absolute inset-0 bg-gradient-to-r from-[#041B40]/95 via-[#06265C]/85 to-[#041B40]/55"></div>
 
     <div class="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-white">
@@ -523,7 +523,7 @@
         <% projects.forEach(p => { %>
           <a href="/projects/<%= p.slug %>" class="solar-card rounded-2xl overflow-hidden group block">
             <div class="relative h-56 overflow-hidden">
-              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="800" height="500" alt="<%= p.title %> — <%= p.capacity %> <%= p.capacityUnit %> solar project in <%= p.location %>, <%= p.state %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="1000" height="625" alt="<%= p.title %> — <%= p.capacity %> <%= p.capacityUnit %> solar project in <%= p.location %>, <%= p.state %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
               <div class="absolute top-3 left-3 bg-[#06265C]/90 px-3 py-1 rounded-full text-[10px] font-bold text-white"><%= p.category %></div>
               <div class="absolute bottom-3 right-3 bg-[#FF6900] px-3 py-1 rounded-full text-[11px] font-bold text-white"><%= p.capacity %> <%= p.capacityUnit %></div>
             </div>

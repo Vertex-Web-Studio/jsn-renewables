@@ -20,7 +20,7 @@ const app = express();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(compression());
+app.use(compression({ threshold: 512 }));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -125,7 +125,11 @@ app.use(
   })
 );
 
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: (env.isProd || process.env.VERCEL) ? '7d' : 0 }));
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: (env.isProd || process.env.VERCEL) ? '30d' : 0,
+  etag: true,
+  lastModified: true
+}));
 app.use(trackPageView);
 
 app.use('/api', ensureCsrfToken, apiRoutes);

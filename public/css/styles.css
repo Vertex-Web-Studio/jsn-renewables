@@ -148,21 +148,20 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   transform: translateX(3px);
 }
 
-/* Clean White Solar Cards with Subtle 3D Elevation */
+/* Clean White Solar Cards with Smooth GPU Elevation */
 .solar-card,
 .glass-card {
   background: var(--pure-white);
   border: 1px solid var(--border-color);
   box-shadow: 0 6px 20px rgba(6, 38, 92, 0.06), 0 1px 3px rgba(6, 38, 92, 0.04);
-  transform-style: preserve-3d;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.22s ease;
 }
 
 .solar-card:hover,
 .glass-card:hover {
   border-color: rgba(0, 159, 227, 0.45);
-  transform: perspective(900px) translateY(-5px) rotateX(1.2deg);
-  box-shadow: 0 18px 36px rgba(6, 38, 92, 0.12), 0 4px 10px rgba(0, 159, 227, 0.08);
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 16px 32px rgba(6, 38, 92, 0.11), 0 4px 10px rgba(0, 159, 227, 0.08);
 }
 
 /* Buttons */

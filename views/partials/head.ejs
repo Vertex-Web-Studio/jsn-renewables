@@ -44,6 +44,9 @@
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261128">
   <link rel="shortcut icon" href="/assets/favicon.png?v=20261128">
   <link rel="apple-touch-icon" href="/assets/favicon.png?v=20261128">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -51,9 +54,9 @@
   <% if (typeof activePage !== 'undefined' && activePage === 'home') { %>
   <link rel="preload" as="image" href="/assets/hero-daylight-bg.jpg" fetchpriority="high">
   <% } %>
-  <link rel="stylesheet" href="/css/tailwind.css?v=20261220e">
+  <link rel="stylesheet" href="/css/tailwind.css?v=20261220g">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=20261220e">
+  <link rel="stylesheet" href="/css/styles.css?v=20261220g">
   <% if (!_isAdmin) { %>
   <% const _nonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
   <script nonce="<%= _nonce %>">
