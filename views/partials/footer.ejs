@@ -1,7 +1,7 @@
 </main>
 <% const _fContact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 <% const _fBrochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
-<footer class="bg-[#041B40] border-t-4 border-[#FF6900] pt-14 pb-24 sm:pb-16 px-4 sm:px-8 text-sm text-slate-300">
+<footer class="bg-[#082046] border-t-4 border-[#EA8B4B] pt-14 pb-24 sm:pb-16 px-4 sm:px-8 text-sm text-slate-300">
   <div class="max-w-7xl mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
       <div class="lg:col-span-4 space-y-4">
@@ -67,21 +67,22 @@
             </div>
           </div>
         </div>
-        <div id="officeMapFacade" class="rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-white/10 p-4 h-40 flex flex-col items-center justify-center text-center gap-2">
-          <i class="fa-solid fa-map-location-dot text-2xl text-[#FFBF00]" aria-hidden="true"></i>
-          <div class="text-xs font-semibold text-white">Ghaziabad Head Office Map</div>
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <button type="button" id="loadOfficeMapBtn" class="px-3 py-1.5 rounded-lg bg-[#009FE3] hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer transition-colors">Load Map</button>
-            <a href="https://www.google.com/maps?q=28.7031627,77.4403017&z=17&hl=en" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold transition-colors">Open Google Maps ↗</a>
-          </div>
+        <div class="rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-white/5">
+          <iframe
+            title="JSN Renewable Energy Location Map"
+            src="https://maps.google.com/maps?q=28.7031627,77.4403017&z=17&output=embed"
+            class="w-full h-40 border-0 block"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
         </div>
         <div class="pt-1 flex flex-wrap gap-2">
-          <a href="tel:<%= _fContact.e164 %>" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#009FE3] hover:bg-sky-600 text-white font-semibold text-xs transition-colors">
-            <i class="fa-solid fa-phone text-xs" aria-hidden="true"></i>
+          <a href="tel:<%= _fContact.e164 %>" class="btn-powder-blue inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs">
+            <i class="fa-solid fa-phone text-xs text-[#2471A3]" aria-hidden="true"></i>
             <span>Call Now</span>
           </a>
-          <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#008C45] hover:bg-emerald-700 text-white font-semibold text-xs transition-colors">
-            <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
+          <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" class="btn-powder-green inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs">
+            <i class="fa-brands fa-whatsapp text-sm text-[#1F7A52]" aria-hidden="true"></i>
             <span>WhatsApp Desk</span>
           </a>
         </div>
@@ -194,29 +195,16 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
-    document.getElementById('loadOfficeMapBtn')?.addEventListener('click', () => {
-      const wrap = document.getElementById('officeMapFacade');
-      if (!wrap) return;
-      wrap.className = 'rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-white/5';
-      wrap.textContent = '';
-      const frame = document.createElement('iframe');
-      frame.title = 'JSN Renewable Energy Location Map';
-      frame.src = 'https://maps.google.com/maps?q=28.7031627,77.4403017&z=17&output=embed';
-      frame.className = 'w-full h-40 border-0 block';
-      frame.loading = 'lazy';
-      frame.referrerPolicy = 'no-referrer-when-downgrade';
-      wrap.appendChild(frame);
-    });
   })();
 </script>
-<!-- Floating Call & WhatsApp Quick CTAs (bottom-right to avoid overlapping hero/footer content) -->
+<!-- Floating Call & WhatsApp Quick CTAs (soft powder palette, bottom-right) -->
 <div id="floatingQuickCtas" class="fixed bottom-4 right-4 z-40 flex items-center gap-2 transition-opacity duration-200">
-  <a href="tel:<%= _fContact.e164 %>" aria-label="Call JSN Renewable Energy" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-full bg-[#06265C] hover:bg-[#041B40] text-white shadow-xl border border-white/25 flex items-center justify-center gap-2 text-xs font-bold transition-transform hover:scale-105">
-    <i class="fa-solid fa-phone text-[#FFBF00]" aria-hidden="true"></i>
+  <a href="tel:<%= _fContact.e164 %>" aria-label="Call JSN Renewable Energy" class="btn-powder-blue h-11 w-11 sm:w-auto sm:px-3.5 rounded-full shadow-lg flex items-center justify-center gap-2 text-xs">
+    <i class="fa-solid fa-phone text-[#2471A3]" aria-hidden="true"></i>
     <span class="hidden sm:inline">Call</span>
   </a>
-  <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JSN Renewable Energy" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-full bg-[#008C45] hover:bg-emerald-700 text-white shadow-xl border border-white/25 flex items-center justify-center gap-2 text-xs font-bold transition-transform hover:scale-105">
-    <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+  <a href="https://wa.me/<%= _fContact.waDigits %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JSN Renewable Energy" class="btn-powder-green h-11 w-11 sm:w-auto sm:px-3.5 rounded-full shadow-lg flex items-center justify-center gap-2 text-xs">
+    <i class="fa-brands fa-whatsapp text-base text-[#1F7A52]" aria-hidden="true"></i>
     <span class="hidden sm:inline">WhatsApp</span>
   </a>
 </div>

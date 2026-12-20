@@ -11,12 +11,12 @@
   </div>
 
   <div class="max-w-7xl mx-auto w-full relative z-10">
-    <!-- Layered Oversized JSN RENEWABLE ENERGY Display Typography (Scroll-Animated) -->
-    <div data-parallax-heading="true" class="text-center mb-3 sm:mb-2 lg:-mb-8 pointer-events-none select-none">
-      <div style="font-size: clamp(1.65rem, 4.2vw, 3.1rem);" class="hero-display-wordmark font-extrabold uppercase tracking-tight">
+    <!-- Layered Oversized JSN RENEWABLE ENERGY Display Typography (Fluid + Scroll-Animated) -->
+    <div data-parallax-heading="true" class="text-center mb-3 sm:mb-1 lg:-mb-6 pointer-events-none select-none overflow-hidden px-1">
+      <div style="font-size: clamp(1.35rem, 3.3vw, 2.75rem);" class="hero-display-wordmark font-extrabold uppercase tracking-tight">
         JSN RENEWABLE
       </div>
-      <div style="font-size: clamp(3.6rem, 12.5vw, 9.6rem);" class="hero-energy-watermark uppercase">
+      <div style="font-size: clamp(3rem, 11.2vw, 8.6rem);" class="hero-energy-watermark uppercase">
         ENERGY
       </div>
     </div>
@@ -24,56 +24,56 @@
     <!-- Main Layered Split Hero Content: Left Value Prop & CTAs + Right Instant Quote Form -->
     <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center pt-1">
       <!-- Left Content Column -->
-      <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-[#E2E8F0] shadow-sm text-[11px] font-bold text-[#06265C]">
-          <i class="fa-solid fa-leaf text-[#008C45]"></i>
+      <div class="lg:col-span-7 space-y-3.5 sm:space-y-4 min-w-0">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#DCE4EE] shadow-sm text-[11px] font-bold text-[#1E3A5F]">
+          <i class="fa-solid fa-leaf text-[#2F9467]"></i>
           <span>JSN Renewable Energy &bull; A new way to power</span>
         </div>
 
         <% const _hh = String(content.heroHeading || 'Powering a Brighter, Solar-Driven Future'); %>
-        <h1 class="text-[1.85rem] sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.08] text-[#06265C]">
+        <h1 style="font-size: clamp(1.7rem, 3.5vw, 2.95rem);" class="font-extrabold tracking-tight leading-[1.1] text-[#0B2C5C]">
           <% if (_hh.includes('Solar-Driven')) { %>
             <% const _parts = _hh.split('Solar-Driven'); %>
-            <%= _parts[0] %><br><span class="text-[#FF6900] whitespace-nowrap">Solar-Driven</span><%= _parts.slice(1).join('Solar-Driven') %>
+            <%= _parts[0] %><br><span class="text-[#DF7633] whitespace-nowrap">Solar-Driven</span><%= _parts.slice(1).join('Solar-Driven') %>
           <% } else { %>
             <%= _hh %>
           <% } %>
         </h1>
 
-        <p style="text-shadow: 0 1px 10px rgba(255,255,255,0.95), 0 0 22px rgba(255,255,255,0.9);" class="text-xs sm:text-sm text-[#10213F] max-w-lg leading-relaxed font-medium">
+        <p style="font-size: clamp(0.78rem, 1.05vw, 0.92rem); text-shadow: 0 1px 10px rgba(255,255,255,0.95), 0 0 22px rgba(255,255,255,0.9);" class="text-[#162947] max-w-lg leading-relaxed font-medium">
           <%= content.heroSubhead %>
         </p>
 
-        <!-- Primary CTAs: Quote, Call, WhatsApp, Projects & Brochure -->
+        <!-- Primary CTAs: Soft Powder Orange, Powder Blue, Powder Green & Brochure -->
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <a href="#calculator" class="btn-orange-primary px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
-            <span>Solar Calculator</span> <i class="fa-solid fa-calculator"></i>
+          <a href="#calculator" class="btn-powder-orange px-4 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-[#C76124]"></i> <span>Solar Calculator</span>
           </a>
-          <a href="tel:<%= _hc.e164 %>" class="px-4 py-2.5 sm:py-3 rounded-full bg-[#06265C] hover:bg-[#041B40] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-md transition-colors">
-            <i class="fa-solid fa-phone text-[#FFBF00]"></i> <span>Call Now</span>
+          <a href="tel:<%= _hc.e164 %>" class="btn-powder-blue px-4 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-phone text-[#2471A3]"></i> <span>Call Now</span>
           </a>
-          <a href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 sm:py-3 rounded-full bg-[#008C45] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-md transition-colors">
-            <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp</span>
+          <a href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="btn-powder-green px-4 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm text-[#1F7A52]"></i> <span>WhatsApp</span>
           </a>
-          <a href="<%= _hb.isConfigured ? _hb.url : '/brochure' %>" target="<%= _hb.isConfigured ? '_blank' : '_self' %>" <%= _hb.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="px-4 py-2.5 sm:py-3 rounded-full bg-white/95 hover:bg-white border border-[#E2E8F0] text-[#06265C] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
-            <i class="fa-solid fa-file-pdf text-[#FF6900]"></i> <span><%= _hb.label %></span>
+          <a href="<%= _hb.isConfigured ? _hb.url : '/brochure' %>" target="<%= _hb.isConfigured ? '_blank' : '_self' %>" <%= _hb.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="px-4 py-2.5 sm:py-3 rounded-full bg-white hover:bg-[#F8FAFC] border border-[#DCE4EE] text-[#1E3A5F] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-all hover:-translate-y-0.5">
+            <i class="fa-solid fa-file-pdf text-[#C76124]"></i> <span><%= _hb.label %></span>
           </a>
         </div>
 
-        <!-- Compact 3-Item Benefits Strip -->
-        <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3.5">
-          <div class="grid grid-cols-3 gap-2 divide-x divide-[#E2E8F0]">
-            <div class="flex items-center gap-2 px-1 sm:px-2">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EAF6FC] text-[#008C45] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-leaf"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
+        <!-- Elevated 3-Item Benefits Strip with Soft Icon Medallions -->
+        <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-3 sm:p-3.5">
+          <div class="grid grid-cols-3 gap-2 divide-x divide-[#E8EEF5]">
+            <div class="flex items-center gap-2.5 px-1 sm:px-2">
+              <div class="icon-medallion icon-medallion-green w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-seedling"></i></div>
+              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
             </div>
-            <div class="flex items-center gap-2 px-1.5 sm:px-3">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-orange-50 text-[#FF6900] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
+            <div class="flex items-center gap-2.5 px-2 sm:px-3.5">
+              <div class="icon-medallion icon-medallion-orange w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
             </div>
-            <div class="flex items-center gap-2 px-1.5 sm:px-3">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-chart-line"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
+            <div class="flex items-center gap-2.5 px-2 sm:px-3.5">
+              <div class="icon-medallion icon-medallion-blue w-9 h-9 sm:w-10 sm:h-10 text-sm flex-shrink-0"><i class="fa-solid fa-arrow-trend-up"></i></div>
+              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
             </div>
           </div>
         </div>
@@ -165,38 +165,47 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 reveal-stagger">
       <% const _sp = typeof solutionProjects !== 'undefined' && solutionProjects ? solutionProjects : {}; %>
       <% const homeSolutions = [
-        { icon: 'fa-house', bg: 'bg-orange-50 text-[#FF6900]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/rwa-housing-society-solar', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
-        { icon: 'fa-briefcase', bg: 'bg-[#EAF6FC] text-[#06265C]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/commercial-solar', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
-        { icon: 'fa-industry', bg: 'bg-[#EAF6FC] text-[#009FE3]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/industrial-solar', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
-        { icon: 'fa-solar-panel', bg: 'bg-emerald-50 text-[#008C45]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
+        { icon: 'fa-house', med: 'icon-medallion-orange', badge: 'bg-[#FFF1E5] text-[#B35017] border-[#F6CCA8]', title: 'Rooftop & RWA Solar', desc: 'High-efficiency residential & RWA rooftop solar systems with net metering.', link: '/rwa-housing-society-solar', catLink: '/projects?category=Housing%20Societies', items: _sp.rooftop || [] },
+        { icon: 'fa-briefcase', med: 'icon-medallion-navy', badge: 'bg-[#ECF1F8] text-[#1E3A5F] border-[#D0DBE8]', title: 'Commercial Solar', desc: 'High-ROI rooftop EPC for offices, malls, institutions & commercial units.', link: '/commercial-solar', catLink: '/projects?category=Commercial%20Solar', items: _sp.commercial || [] },
+        { icon: 'fa-industry', med: 'icon-medallion-blue', badge: 'bg-[#E6F3FF] text-[#1A5B8A] border-[#BCD9F5]', title: 'Industrial Solar', desc: 'Non-penetrative factory shed mounting engineered for daytime tariff savings.', link: '/industrial-solar', catLink: '/projects?category=Industrial%20Solar', items: _sp.industrial || [] },
+        { icon: 'fa-solar-panel', med: 'icon-medallion-green', badge: 'bg-[#E5F6ED] text-[#196643] border-[#B4E0C8]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
       ]; %>
       <% homeSolutions.forEach(sol => { %>
         <div class="reveal-up solar-card rounded-2xl p-5 flex flex-col h-full">
           <div class="space-y-2.5 mb-4">
-            <div class="w-11 h-11 rounded-xl <%= sol.bg %> flex items-center justify-center text-lg"><i class="fa-solid <%= sol.icon %>"></i></div>
-            <h3 class="text-base font-bold text-[#06265C]"><%= sol.title %></h3>
+            <div class="icon-medallion <%= sol.med %> w-12 h-12 text-lg"><i class="fa-solid <%= sol.icon %>"></i></div>
+            <h3 class="text-base font-bold text-[#0B2C5C]"><%= sol.title %></h3>
             <p class="text-xs text-[#64748B] leading-relaxed"><%= sol.desc %></p>
           </div>
 
-          <!-- Interlinked Commissioned Projects (aligned at same vertical baseline) -->
-          <div class="pt-3 border-t border-[#E2E8F0] flex flex-col flex-1 gap-2">
+          <!-- Interlinked Commissioned Projects (symmetrical across all 4 cards) -->
+          <div class="pt-3 border-t border-[#E8EEF5] flex flex-col flex-1 gap-2">
             <% if (sol.items && sol.items.length > 0) { %>
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#008C45]">Executed Projects</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#2A855C]">Executed Projects</div>
               <div class="space-y-1.5">
                 <% sol.items.forEach(proj => { %>
-                  <a href="/projects/<%= proj.slug %>" class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FAFCFF] hover:bg-[#EAF6FC] border border-[#E2E8F0] hover:border-[#009FE3] transition-colors group">
+                  <a href="/projects/<%= proj.slug %>" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F8FAFD] hover:bg-[#EEF6FC] border border-[#E6ECF4] hover:border-[#B5D5F5] transition-colors group">
                     <div class="min-w-0">
-                      <div class="text-[11px] font-bold text-[#06265C] group-hover:text-[#009FE3] truncate"><%= proj.title %></div>
+                      <div class="text-[11px] font-bold text-[#0B2C5C] group-hover:text-[#2471A3] truncate"><%= proj.title %></div>
                       <div class="text-[10px] text-[#64748B] truncate"><%= proj.location %>, <%= proj.state %></div>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full bg-orange-50 text-[#FF6900] text-[10px] font-extrabold whitespace-nowrap"><%= proj.capacity %> <%= proj.capacityUnit %></span>
+                    <span class="px-2 py-0.5 rounded-full <%= sol.badge %> border text-[10px] font-bold whitespace-nowrap"><%= proj.capacity %> <%= proj.capacityUnit %></span>
                   </a>
                 <% }) %>
+                <% if (sol.items.length === 1) { %>
+                  <a href="/contact?category=<%= encodeURIComponent(sol.title) %>" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAFCFF] hover:bg-[#FFEFE2] border border-dashed border-[#CBD5E1] hover:border-[#F4C49B] transition-colors group">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-semibold text-[#334155] group-hover:text-[#944412] truncate">Request <%= sol.title %> Quote</div>
+                      <div class="text-[10px] text-[#64748B] truncate">Free site survey &amp; ROI proposal</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8] group-hover:text-[#C76124] flex-shrink-0"></i>
+                  </a>
+                <% } %>
               </div>
             <% } %>
-            <div class="flex items-center justify-between pt-2 mt-auto text-[11px] font-bold">
-              <a href="<%= sol.link %>" aria-label="Learn more about <%= sol.title %>" class="text-[#009FE3] hover:text-[#06265C]"><%= sol.title %> Guide →</a>
-              <a href="<%= sol.catLink %>" aria-label="View commissioned <%= sol.title %> projects" class="text-[#FF6900] hover:underline">View Projects</a>
+            <div class="flex items-center justify-between pt-2.5 mt-auto text-[11px] font-bold">
+              <a href="<%= sol.link %>" aria-label="Learn more about <%= sol.title %>" class="text-[#2E86B8] hover:text-[#0B2C5C] transition-colors"><%= sol.title %> Guide →</a>
+              <a href="<%= sol.catLink %>" aria-label="View commissioned <%= sol.title %> projects" class="text-[#C76124] hover:underline">View Projects</a>
             </div>
           </div>
         </div>
@@ -227,14 +236,14 @@
           <span><i class="fa-solid fa-circle-check text-[#FFBF00] mr-1.5"></i>Net-Metering Commissioning</span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 pt-2">
-          <a href="#calculator" data-calc-preset="residential" class="btn-orange-primary px-6 py-3 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
-            <span>Check Your Solar Subsidy</span> <i class="fa-solid fa-arrow-right"></i>
+          <a href="#calculator" data-calc-preset="residential" class="btn-powder-orange px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2">
+            <span>Check Your Solar Subsidy</span> <i class="fa-solid fa-arrow-right text-[#C76124]"></i>
           </a>
-          <a href="tel:<%= _hc.e164 %>" class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-phone text-[#FFBF00]"></i> <span>Call Desk</span>
+          <a href="tel:<%= _hc.e164 %>" class="btn-powder-blue px-5 py-3 rounded-full text-xs inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-phone text-[#2471A3]"></i> <span>Call Desk</span>
           </a>
-          <a href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-full bg-[#008C45] hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp</span>
+          <a href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="btn-powder-green px-5 py-3 rounded-full text-xs inline-flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm text-[#1F7A52]"></i> <span>WhatsApp</span>
           </a>
           <a href="/services#pm-surya-ghar" class="btn-outline-light px-5 py-3 rounded-full text-xs font-semibold">
             Eligibility
@@ -447,14 +456,14 @@
               <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-theme="light"></div>
             <% } %>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="submit" class="btn-orange-primary px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+              <button type="submit" class="btn-powder-orange px-5 py-2.5 rounded-xl text-xs cursor-pointer">
                 Get Quote →
               </button>
-              <a id="calcWhatsAppBtn" href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
-                <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp Quote</span>
+              <a id="calcWhatsAppBtn" href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="btn-powder-green px-4 py-2.5 rounded-xl text-xs inline-flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp text-sm text-[#1F7A52]"></i> <span>WhatsApp Quote</span>
               </a>
-              <a href="tel:<%= _hc.e164 %>" class="px-4 py-2.5 rounded-xl bg-[#06265C] hover:bg-[#041B40] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
-                <i class="fa-solid fa-phone text-xs text-[#FFBF00]"></i> <span>Call Expert</span>
+              <a href="tel:<%= _hc.e164 %>" class="btn-powder-blue px-4 py-2.5 rounded-xl text-xs inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-phone text-xs text-[#2471A3]"></i> <span>Call Expert</span>
               </a>
             </div>
             <div id="calcLeadSuccess" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-[#008C45] text-[#008C45] text-xs font-semibold"></div>
