@@ -4,32 +4,12 @@
 :root {
   --deep-navy: #0B2C5C;
   --dark-navy: #082046;
-  --solar-blue: #3B8EC2;
-  --hover-blue: #2D7BAC;
-  --solar-orange: #EA8B4B;
-  --hover-orange: #DD7B39;
-  --eco-green: #2F9467;
+  --solar-blue: #2B7EB5;
+  --hover-blue: #22699A;
+  --solar-orange: #E56A1E;
+  --hover-orange: #CE5B14;
+  --eco-green: #1F8A5B;
   --solar-yellow: #F2C14E;
-
-  --powder-blue-bg: #E2F0FF;
-  --powder-blue-hover: #CEE6FF;
-  --powder-blue-border: #B5D5F5;
-  --powder-blue-text: #164873;
-
-  --powder-orange-bg: #FFE9D6;
-  --powder-orange-hover: #FFDEC1;
-  --powder-orange-border: #F4C49B;
-  --powder-orange-text: #944412;
-
-  --powder-green-bg: #E0F5EA;
-  --powder-green-hover: #CEEEE0;
-  --powder-green-border: #A9DDC2;
-  --powder-green-text: #176140;
-
-  --powder-navy-bg: #E9EEF5;
-  --powder-navy-hover: #DCE4F0;
-  --powder-navy-border: #CBD5E1;
-  --powder-navy-text: #1E3A5F;
 
   --pure-white: #FFFFFF;
   --soft-white: #FAFCFF;
@@ -177,54 +157,54 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.22s ease;
 }
 
-.solar-card:hover,
-.glass-card:hover {
-  border-color: var(--powder-blue-border);
-  transform: translate3d(0, -4px, 0);
-  box-shadow: 0 14px 30px rgba(11, 44, 92, 0.085), 0 3px 10px rgba(59, 142, 194, 0.08);
-}
-
-/* Soft Powder Pill Buttons */
+/* Executive Solar EPC Pill Buttons (Crisp Hierarchy — Balanced, Not Loud, Not Washed-Out) */
 .btn-powder-orange {
-  background-color: var(--powder-orange-bg);
-  color: var(--powder-orange-text);
-  border: 1px solid var(--powder-orange-border);
+  background: linear-gradient(135deg, #EC7424 0%, #D95E12 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(190, 78, 12, 0.25);
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(234, 139, 75, 0.14);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 18px rgba(217, 94, 18, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .btn-powder-orange:hover {
-  background-color: var(--powder-orange-hover);
-  box-shadow: 0 6px 16px rgba(234, 139, 75, 0.22);
+  filter: brightness(1.04);
+  box-shadow: 0 10px 24px rgba(217, 94, 18, 0.34);
   transform: translateY(-1px);
 }
 
 .btn-powder-blue {
-  background-color: var(--powder-blue-bg);
-  color: var(--powder-blue-text);
-  border: 1px solid var(--powder-blue-border);
+  background: linear-gradient(135deg, #234672 0%, #163357 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(59, 142, 194, 0.14);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 16px rgba(15, 42, 74, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .btn-powder-blue:hover {
-  background-color: var(--powder-blue-hover);
-  box-shadow: 0 6px 16px rgba(59, 142, 194, 0.22);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 22px rgba(15, 42, 74, 0.32);
   transform: translateY(-1px);
 }
 
 .btn-powder-green {
-  background-color: var(--powder-green-bg);
-  color: var(--powder-green-text);
-  border: 1px solid var(--powder-green-border);
+  background: linear-gradient(135deg, #229463 0%, #187A50 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(47, 148, 103, 0.14);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 16px rgba(24, 122, 80, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .btn-powder-green:hover {
-  background-color: var(--powder-green-hover);
-  box-shadow: 0 6px 16px rgba(47, 148, 103, 0.22);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px rgba(24, 122, 80, 0.34);
   transform: translateY(-1px);
+}
+
+.solar-card:hover,
+.glass-card:hover {
+  border-color: #B5D5F5;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 14px 30px rgba(11, 44, 92, 0.085), 0 3px 10px rgba(43, 126, 181, 0.08);
 }
 
 /* Soft Icon Medallions */
@@ -260,31 +240,32 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   color: #1E3A5F;
 }
 
-/* Buttons (Softened Powder-Warm Primary) */
+/* Buttons (Refined Sunset Amber & Executive Navy) */
 .btn-orange-primary {
-  background-color: var(--solar-orange);
+  background: linear-gradient(135deg, #EC7424 0%, #D95E12 100%);
   color: var(--pure-white);
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(234, 139, 75, 0.24);
-  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 5px 16px rgba(217, 94, 18, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-orange-primary:hover {
-  background-color: var(--hover-orange);
-  box-shadow: 0 8px 20px rgba(234, 139, 75, 0.30);
+  filter: brightness(1.04);
+  box-shadow: 0 8px 22px rgba(217, 94, 18, 0.34);
 }
 
 .btn-navy-secondary {
-  background-color: var(--powder-navy-bg);
-  color: var(--powder-navy-text);
-  border: 1px solid var(--powder-navy-border);
+  background-color: #1E3A5F;
+  color: #FFFFFF;
+  border: 1px solid #163052;
   font-weight: 700;
-  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(22, 48, 82, 0.18);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-navy-secondary:hover {
-  background-color: var(--powder-navy-hover);
-  border-color: #B6C5D8;
+  background-color: #152E4D;
+  box-shadow: 0 6px 16px rgba(22, 48, 82, 0.26);
   transform: translateY(-1px);
 }
 
