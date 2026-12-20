@@ -195,7 +195,7 @@
   })();
 </script>
 <!-- Floating Call & WhatsApp Quick CTAs (bottom-right to avoid overlapping hero/footer content) -->
-<div class="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+<div id="floatingQuickCtas" class="fixed bottom-4 right-4 z-40 flex items-center gap-2 transition-opacity duration-200">
   <a href="tel:<%= _fContact.e164 %>" aria-label="Call JSN Renewable Energy" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-full bg-[#06265C] hover:bg-[#041B40] text-white shadow-xl border border-white/25 flex items-center justify-center gap-2 text-xs font-bold transition-transform hover:scale-105">
     <i class="fa-solid fa-phone text-[#FFBF00]" aria-hidden="true"></i>
     <span class="hidden sm:inline">Call</span>
@@ -209,7 +209,7 @@
 <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <% } %>
-<script src="/js/main.js?v=20261220" defer></script>
+<script src="/js/main.js?v=20261220d" defer></script>
 <script src="/js/scrollMotion.js?v=20261220" defer></script>
 </body>
 </html>

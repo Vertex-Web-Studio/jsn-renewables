@@ -33,10 +33,23 @@ function initNavbar() {
   const mobileDrawer = document.getElementById('mobileDrawer');
   const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
+  const floatingCtas = document.getElementById('floatingQuickCtas');
+  const hasHero = Boolean(document.getElementById('hero'));
+  const syncFloatingCtas = () => {
+    if (!floatingCtas) return;
+    // On mobile at top of hero, Call/WhatsApp are already visible above the form — avoid overlapping inputs
+    const hideAtMobileTop = hasHero && window.innerWidth < 1024 && window.scrollY < 260;
+    floatingCtas.classList.toggle('opacity-0', hideAtMobileTop);
+    floatingCtas.classList.toggle('pointer-events-none', hideAtMobileTop);
+  };
+  syncFloatingCtas();
+  window.addEventListener('resize', syncFloatingCtas, { passive: true });
+
   let lastScrolled = null;
   window.addEventListener(
     'scroll',
     () => {
+      syncFloatingCtas();
       if (!navbar) return;
       const scrolled = window.scrollY > 20;
       if (scrolled === lastScrolled) return;
