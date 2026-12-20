@@ -64,7 +64,7 @@ async function updateContent(req, res, next) {
     const extraCalc = {};
     if (req.body.brochureUrl !== undefined) {
       const rawUrl = String(req.body.brochureUrl || '').trim().slice(0, 400);
-      if (rawUrl && !/^(\/uploads\/|https?:\/\/)/i.test(rawUrl)) {
+      if (rawUrl && (!/^(\/uploads\/|https?:\/\/)/i.test(rawUrl) || /^\/\//.test(rawUrl))) {
         return res.status(400).json({ error: 'Brochure URL must start with https://, http://, or /uploads/.' });
       }
       extraCalc.brochureUrl = rawUrl;
@@ -73,9 +73,12 @@ async function updateContent(req, res, next) {
       extraCalc.brochureLabel = String(req.body.brochureLabel || 'Company Brochure').trim().slice(0, 80) || 'Company Brochure';
     }
 
+    const prevSub = prevCalc.subsidy && typeof prevCalc.subsidy === 'object' ? prevCalc.subsidy : {};
+    const nextSub = check.data.calcConfig?.subsidy ? { ...prevSub, ...check.data.calcConfig.subsidy } : undefined;
     const mergedCalc = {
       ...prevCalc,
       ...(check.data.calcConfig || {}),
+      ...(nextSub ? { subsidy: nextSub } : {}),
       ...extraCalc
     };
     const mergedData = {
@@ -120,15 +123,24 @@ async function updateSeoSxo(req, res, next) {
           .map((s) => s.trim())
           .filter(Boolean);
 
+    const rawCanon = String(b.canonicalBaseUrl || 'https://jsnrenewable.com').trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(rawCanon)) {
+      return res.status(400).json({ error: 'Canonical Base URL must start with https:// or http://.' });
+    }
+    const rawOg = String(b.ogImage || '/assets/hero-daylight-bg.jpg').trim().slice(0, 200);
+    if (!/^(\/(?!\/)|https?:\/\/)/i.test(rawOg)) {
+      return res.status(400).json({ error: 'OG Image path must start with / or https://.' });
+    }
+
     const seoSxo = {
       ...prevSeo,
       siteName: String(b.siteName || 'JSN Renewable Energy').trim().slice(0, 80),
       metaTitle: String(b.metaTitle || 'JSN Renewable Energy').trim().slice(0, 120),
       metaDescription: String(b.metaDescription || '').trim().slice(0, 320),
       metaKeywords: String(b.metaKeywords || '').trim().slice(0, 400),
-      canonicalBaseUrl: String(b.canonicalBaseUrl || 'https://jsnrenewable.com').trim().replace(/\/+$/, ''),
+      canonicalBaseUrl: rawCanon,
       robotsIndex: b.robotsIndex === true || b.robotsIndex === 'true' || b.robotsIndex === 'on',
-      ogImage: String(b.ogImage || '/assets/hero-daylight-bg.jpg').trim().slice(0, 200),
+      ogImage: rawOg,
       aeoSummary: String(b.aeoSummary || '').trim().slice(0, 500),
       enableFaqSchema: b.enableFaqSchema === true || b.enableFaqSchema === 'true' || b.enableFaqSchema === 'on',
       enableBreadcrumbSchema:
@@ -194,7 +206,7 @@ async function uploadBrochure(req, res, next) {
       brochureUrl = toPublicUploadPath(req.file);
     } else if (req.body?.brochureUrl !== undefined) {
       const rawUrl = String(req.body.brochureUrl || '').trim().slice(0, 400);
-      if (rawUrl && !/^(\/uploads\/|https?:\/\/)/i.test(rawUrl)) {
+      if (rawUrl && (!/^(\/uploads\/|https?:\/\/)/i.test(rawUrl) || /^\/\//.test(rawUrl))) {
         return res.status(400).json({ error: 'Brochure URL must start with https://, http://, or /uploads/.' });
       }
       brochureUrl = rawUrl;

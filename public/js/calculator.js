@@ -192,6 +192,7 @@ class SolarCalculator {
 
     if (this.leadForm) {
       this.leadForm.addEventListener('submit', (e) => this.handleLeadSubmit(e));
+      this.leadForm.elements?.['name']?.addEventListener('input', () => this.updateWhatsAppLink());
     }
   }
 
@@ -311,13 +312,14 @@ class SolarCalculator {
     const recommendedKw = Math.max(1, Number(((monthlyConsumptionKWh * (offsetPct / 100)) / loc.avgMonthlySpecificYield).toFixed(1)));
     if (this.recommendedBadge) this.recommendedBadge.textContent = `(Rec: ${recommendedKw} kW)`;
 
-    let capacityKw = Math.max(1, parseFloat(this.capacityInput.value) || 1);
+    let capacityKw = Math.min(5000, Math.max(1, parseFloat(this.capacityInput.value) || 1));
     let rwaHouses = 40;
     let existingResidentialKw = 0;
     if (isRwa) {
-      rwaHouses = Math.max(1, parseInt(this.rwaHousesInput?.value || '40', 10));
-      capacityKw = Math.max(1, parseFloat(this.rwaCapacityInput?.value || '60'));
-      existingResidentialKw = Math.max(0, parseFloat(this.rwaExistingKwInput?.value || '0'));
+      const parsedHouses = parseInt(this.rwaHousesInput?.value || '40', 10);
+      rwaHouses = Number.isFinite(parsedHouses) ? Math.min(5000, Math.max(1, parsedHouses)) : 40;
+      capacityKw = Math.min(1000, Math.max(1, parseFloat(this.rwaCapacityInput?.value || '60') || 60));
+      existingResidentialKw = Math.min(500, Math.max(0, parseFloat(this.rwaExistingKwInput?.value || '0') || 0));
     }
 
     this.presetBtns.forEach((btn) => {
@@ -516,14 +518,25 @@ class SolarCalculator {
     const name = String(fd.get('name') || '').trim();
     const rawPhone = String(fd.get('phone') || '').trim();
     const email = String(fd.get('email') || '').trim();
+    const website = String(fd.get('website') || '').trim();
+    const turnstileToken = this.leadForm.querySelector('[name="cf-turnstile-response"]')?.value || '';
 
-    const phoneDigits = rawPhone.replace(/\D/g, '').slice(-10);
+    const phoneDigits = typeof window.normalizeInPhoneDigits === 'function'
+      ? window.normalizeInPhoneDigits(rawPhone)
+      : rawPhone.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
       if (this.leadError) {
         this.leadError.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6–9).';
         this.leadError.classList.remove('hidden');
       }
       return;
+    }
+
+    const submitBtn = this.leadForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
     }
 
     const r = this.lastResult;
@@ -538,11 +551,13 @@ class SolarCalculator {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
-          phone: phoneDigits,
+          phone: `+91${phoneDigits}`,
           email,
           cityState: r.state,
           requirement: `${r.category} | ${r.capacityKw} kW | Cost: ${r.grossCost} | Subsidy: ${r.subsidy}`,
           monthlyBill: `${r.capacityKw} kW`,
+          website,
+          turnstileToken,
           source: 'calculator',
           ...utm
         })
@@ -560,6 +575,11 @@ class SolarCalculator {
       if (this.leadError) {
         this.leadError.textContent = 'Network error. Please try again or use WhatsApp Quote.';
         this.leadError.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
       }
     }
   }

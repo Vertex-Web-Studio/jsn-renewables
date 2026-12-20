@@ -10,7 +10,7 @@ const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
 const { loginLimiter, leadLimiter, questionLimiter } = require('../middleware/rateLimit');
 const { verifySameOrigin } = require('../middleware/originCheck');
-const { upload, brochureUpload } = require('../middleware/upload');
+const { upload, brochureUpload, verifyUploadedFiles } = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -42,6 +42,7 @@ router.post(
     { name: 'coverImage', maxCount: 1 },
     { name: 'galleryImages', maxCount: 10 }
   ]),
+  verifyUploadedFiles('image'),
   projectController.createProject
 );
 router.put(
@@ -52,6 +53,7 @@ router.put(
     { name: 'coverImage', maxCount: 1 },
     { name: 'galleryImages', maxCount: 10 }
   ]),
+  verifyUploadedFiles('image'),
   projectController.updateProject
 );
 router.delete('/admin/projects/:id', requireAdminApi, verifyCsrf, projectController.deleteProject);
@@ -61,6 +63,7 @@ router.post(
   requireAdminApi,
   verifyCsrf,
   upload.array('galleryImages', 10),
+  verifyUploadedFiles('image'),
   projectController.addGalleryImages
 );
 router.put('/admin/projects/:id/images/reorder', requireAdminApi, verifyCsrf, projectController.reorderGalleryImages);
@@ -68,7 +71,7 @@ router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf
 
 // Admin Content, Brochure, SEO/SXO & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
-router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, brochureUpload.single('brochureFile'), contentController.uploadBrochure);
+router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, brochureUpload.single('brochureFile'), verifyUploadedFiles('pdf'), contentController.uploadBrochure);
 router.put('/admin/seo-sxo', requireAdminApi, verifyCsrf, contentController.updateSeoSxo);
 router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);
 router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, leadController.sendTestNotification);

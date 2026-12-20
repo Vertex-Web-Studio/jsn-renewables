@@ -41,7 +41,7 @@
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold <%= p.status === 'PUBLISHED' ? 'bg-emerald-50 text-[#008C45]' : 'bg-orange-50 text-[#FF6900]' %>"><%= p.status %></span>
               </td>
               <td class="p-4 whitespace-nowrap space-x-2">
-                <a href="/projects/<%= p.slug %>" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] text-[#06265C] font-semibold hover:bg-[#EAF6FC]">View</a>
+                <a href="/projects/<%= p.slug %>" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#F4F6F9] text-[#06265C] font-semibold hover:bg-[#EAF6FC]">View</a>
                 <a href="/admin/projects/<%= p.id %>/edit" class="px-2.5 py-1.5 rounded-lg bg-[#EAF6FC] text-[#009FE3] font-semibold">Edit</a>
                 <button type="button" data-delete-project-id="<%= p.id %>" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-semibold">Delete</button>
               </td>

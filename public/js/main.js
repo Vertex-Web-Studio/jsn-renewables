@@ -33,15 +33,18 @@ function initNavbar() {
   const mobileDrawer = document.getElementById('mobileDrawer');
   const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
-  window.addEventListener('scroll', () => {
-    if (!navbar) return;
-    if (window.scrollY > 20) {
-      navbar.classList.add('bg-white/95', 'shadow-md', 'border-b', 'border-[#E2E8F0]');
-    } else {
-      navbar.classList.remove('shadow-md');
-      navbar.classList.add('bg-white', 'border-b', 'border-[#E2E8F0]');
-    }
-  });
+  let lastScrolled = null;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!navbar) return;
+      const scrolled = window.scrollY > 20;
+      if (scrolled === lastScrolled) return;
+      lastScrolled = scrolled;
+      navbar.classList.toggle('shadow-md', scrolled);
+    },
+    { passive: true }
+  );
 
   const getDrawerFocusables = () => {
     if (!mobileDrawer) return [];
@@ -288,27 +291,34 @@ function initCommandPalette() {
     );
 
     if (matches.length === 0) {
-      resultsList.innerHTML = `
-        <div class="p-8 text-center text-slate-400">
-          <i class="fa-solid fa-magnifying-glass text-2xl mb-2 text-slate-500"></i>
-          <p>No results found for "${query}"</p>
-        </div>
-      `;
+      resultsList.textContent = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'p-8 text-center text-slate-400';
+      const icon = document.createElement('i');
+      icon.className = 'fa-solid fa-magnifying-glass text-2xl mb-2 text-slate-500';
+      const msg = document.createElement('p');
+      msg.textContent = `No results found for "${query}"`;
+      wrap.appendChild(icon);
+      wrap.appendChild(msg);
+      resultsList.appendChild(wrap);
       return;
     }
 
+    const esc = (s) =>
+      String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
     resultsList.innerHTML = matches.map((item) => `
-      <a href="${item.link}" data-action="${item.action || ''}" class="palette-item flex items-center justify-between p-3.5 rounded-xl hover:bg-[#EAF6FC] hover:border-[#009FE3]/30 border border-transparent transition-all group">
+      <a href="${esc(item.link)}" data-action="${esc(item.action || '')}" class="palette-item flex items-center justify-between p-3.5 rounded-xl hover:bg-[#EAF6FC] hover:border-[#009FE3]/30 border border-transparent transition-all group">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-lg bg-[#EAF6FC] flex items-center justify-center text-[#009FE3] group-hover:bg-[#009FE3]/15">
             <i class="fa-solid ${getCategoryIcon(item.cat)} text-xs"></i>
           </div>
           <div>
-            <div class="text-sm font-semibold text-[#10213F] group-hover:text-[#06265C]">${item.title}</div>
-            <div class="text-xs text-[#64748B]">${item.desc}</div>
+            <div class="text-sm font-semibold text-[#10213F] group-hover:text-[#06265C]">${esc(item.title)}</div>
+            <div class="text-xs text-[#64748B]">${esc(item.desc)}</div>
           </div>
         </div>
-        <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-[#F4F6F9] text-[#64748B] border border-[#E2E8F0]">${item.cat}</span>
+        <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-[#F4F6F9] text-[#64748B] border border-[#E2E8F0]">${esc(item.cat)}</span>
       </a>
     `).join('');
 
@@ -326,12 +336,14 @@ function initCommandPalette() {
 
   function getCategoryIcon(cat) {
     switch (cat) {
-      case 'Tool': return 'fa-calculator';
+      case 'Tool':
+      case 'Interactive Tool': return 'fa-calculator';
       case 'Services': return 'fa-solar-panel';
       case 'Products': return 'fa-boxes-stacked';
       case 'Portfolio': return 'fa-building';
       case 'Industries': return 'fa-industry';
       case 'Company': return 'fa-circle-info';
+      case 'Contact': return 'fa-phone';
       case 'Action': return 'fa-bolt';
       default: return 'fa-arrow-right';
     }

@@ -5,7 +5,14 @@ const { SEO_LANDING_PAGES } = require('../data/seoLandingPages');
 const router = express.Router();
 
 router.use((req, res, next) => {
-  res.set('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
+  if (req.path === '/robots.txt' || req.path === '/sitemap.xml') {
+    res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+  } else if (req.path === '/thank-you') {
+    res.set('Cache-Control', 'no-store, private');
+  } else {
+    // Dynamic HTML responses contain per-request CSP nonces and optional visitor cookies
+    res.set('Cache-Control', 'private, no-cache');
+  }
   next();
 });
 

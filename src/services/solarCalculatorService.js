@@ -46,6 +46,10 @@ async function fetchPvWattsMonthly(lat, lon, systemCapacityKw, lossesPct) {
       solradAnnual: Number(out.solrad_annual || 0)
     };
     pvwattsCache.set(cacheKey, { data: result, expiresAt: now + PVWATTS_TTL_MS });
+    if (pvwattsCache.size > 200) {
+      const oldestKey = pvwattsCache.keys().next().value;
+      if (oldestKey !== undefined) pvwattsCache.delete(oldestKey);
+    }
     return result;
   } catch (_) {
     return null;
@@ -207,12 +211,19 @@ function calculateSolarEstimate(input = {}, dbCalcConfig = {}) {
 
   // Active capacity: user override or recommended
   const isRwa = Boolean(category.eligibleForRwaCfa);
-  const rwaHouses = Math.max(1, parseInt(input.rwaHouses || 40, 10));
-  const existingResidentialKw = Math.max(0, Number(input.existingResidentialKw) || 0);
+  const parsedHouses = parseInt(input.rwaHouses, 10);
+  const rwaHouses = Number.isFinite(parsedHouses) ? Math.min(100000, Math.max(1, parsedHouses)) : 40;
+  const existingResidentialKw = Number.isFinite(Number(input.existingResidentialKw))
+    ? Math.min(100000, Math.max(0, Number(input.existingResidentialKw)))
+    : 0;
 
-  let capacityKw = Number(input.capacityKw) > 0 ? Number(input.capacityKw) : Math.max(1, Math.round(recommendedCapacityKw));
-  if (isRwa && !(Number(input.capacityKw) > 0)) {
-    capacityKw = Math.max(1, Number(input.rwaCapacityKw) || 60);
+  const rawCap = Number(input.capacityKw);
+  let capacityKw = Number.isFinite(rawCap) && rawCap > 0
+    ? Math.min(100000, Math.max(0.1, rawCap))
+    : Math.max(1, Math.round(recommendedCapacityKw));
+  if (isRwa && !(Number.isFinite(rawCap) && rawCap > 0)) {
+    const rawRwaCap = Number(input.rwaCapacityKw);
+    capacityKw = Number.isFinite(rawRwaCap) && rawRwaCap > 0 ? Math.min(100000, Math.max(1, rawRwaCap)) : 60;
   }
 
   // Monthly & Annual Generation (using NREL PVWatts if provided, else documented seasonal dataset)

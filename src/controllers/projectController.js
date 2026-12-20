@@ -35,6 +35,13 @@ async function listAdminProjects(req, res, next) {
   }
 }
 
+function isSafeImageUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  if (/^\/(?!\/)/.test(s)) return true;
+  return /^https?:\/\//i.test(s);
+}
+
 async function createProject(req, res, next) {
   try {
     const check = validateProjectInput(req.body);
@@ -47,7 +54,11 @@ async function createProject(req, res, next) {
     if (coverFile) {
       data.coverImage = toPublicUploadPath(coverFile);
     } else if (req.body.coverImageUrl) {
-      data.coverImage = String(req.body.coverImageUrl).trim();
+      const url = String(req.body.coverImageUrl).trim();
+      if (!isSafeImageUrl(url)) {
+        return res.status(400).json({ error: 'Cover image URL must start with / or https://.' });
+      }
+      data.coverImage = url;
     }
 
     const galleryFiles = req.files?.galleryImages || [];
@@ -87,7 +98,8 @@ async function createProject(req, res, next) {
 async function updateProject(req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
-    const existing = await prisma.project.findUnique({ where: { id } });
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid project ID.' });
+    const existing = await prisma.project.findUnique({ where: { id }, include: { images: { select: { sortOrder: true } } } });
     if (!existing) return res.status(404).json({ error: 'Project not found' });
 
     const check = validateProjectInput(req.body);
@@ -101,9 +113,14 @@ async function updateProject(req, res, next) {
       if (existing.coverImage) deleteLocalUpload(existing.coverImage);
       data.coverImage = toPublicUploadPath(coverFile);
     } else if (req.body.coverImageUrl !== undefined) {
-      data.coverImage = String(req.body.coverImageUrl).trim() || existing.coverImage;
+      const url = String(req.body.coverImageUrl).trim();
+      if (url && !isSafeImageUrl(url)) {
+        return res.status(400).json({ error: 'Cover image URL must start with / or https://.' });
+      }
+      data.coverImage = url || existing.coverImage;
     }
 
+    const maxSort = existing.images.reduce((m, i) => Math.max(m, i.sortOrder || 0), -1);
     const galleryFiles = req.files?.galleryImages || [];
     const updated = await prisma.project.update({
       where: { id },
@@ -117,7 +134,7 @@ async function updateProject(req, res, next) {
                   filename: file.filename,
                   mimeType: file.mimetype,
                   fileSize: file.size,
-                  sortOrder: 100 + idx
+                  sortOrder: maxSort + 1 + idx
                 }))
               }
             }
@@ -146,6 +163,7 @@ async function updateProject(req, res, next) {
 async function deleteProject(req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid project ID.' });
     const existing = await prisma.project.findUnique({
       where: { id },
       include: { images: true }
@@ -178,6 +196,7 @@ async function deleteProject(req, res, next) {
 async function addGalleryImages(req, res, next) {
   try {
     const projectId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(projectId) || projectId <= 0) return res.status(400).json({ error: 'Invalid project ID.' });
     const project = await prisma.project.findUnique({ where: { id: projectId } });
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
@@ -209,6 +228,9 @@ async function deleteGalleryImage(req, res, next) {
   try {
     const projectId = parseInt(req.params.id, 10);
     const imageId = parseInt(req.params.imageId, 10);
+    if (!Number.isInteger(projectId) || projectId <= 0 || !Number.isInteger(imageId) || imageId <= 0) {
+      return res.status(400).json({ error: 'Invalid project or image ID.' });
+    }
     const img = await prisma.projectImage.findFirst({ where: { id: imageId, projectId } });
     if (!img) return res.status(404).json({ error: 'Image not found' });
 
@@ -224,11 +246,15 @@ async function deleteGalleryImage(req, res, next) {
 async function reorderGalleryImages(req, res, next) {
   try {
     const projectId = parseInt(req.params.id, 10);
-    const order = Array.isArray(req.body.order) ? req.body.order : [];
+    if (!Number.isInteger(projectId) || projectId <= 0) return res.status(400).json({ error: 'Invalid project ID.' });
+    const order = (Array.isArray(req.body.order) ? req.body.order : [])
+      .map((id) => parseInt(id, 10))
+      .filter((id) => Number.isInteger(id) && id > 0);
+    if (!order.length) return res.status(400).json({ error: 'No valid image IDs provided.' });
     await prisma.$transaction(
       order.map((imageId, idx) =>
         prisma.projectImage.updateMany({
-          where: { id: parseInt(imageId, 10), projectId },
+          where: { id: imageId, projectId },
           data: { sortOrder: idx }
         })
       )

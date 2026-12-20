@@ -65,17 +65,20 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
-  const series = <%- JSON.stringify(dailySeries) %>;
-  new Chart(document.getElementById('analyticsChart'), {
-    type: 'line',
-    data: {
-      labels: series.map(s => s.day),
-      datasets: [
-        { label: 'Unique Visitors', data: series.map(s => s.uniqueVisitors), borderColor: '#06265C', tension: 0.3 },
-        { label: 'Page Views', data: series.map(s => s.pageViews), borderColor: '#FF6900', tension: 0.3 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
+  const series = <%- JSON.stringify(dailySeries).replace(/</g, '\\u003c') %>;
+  const analyticsCtx = document.getElementById('analyticsChart');
+  if (analyticsCtx && typeof Chart !== 'undefined') {
+    new Chart(analyticsCtx, {
+      type: 'line',
+      data: {
+        labels: series.map(s => s.day),
+        datasets: [
+          { label: 'Unique Visitors', data: series.map(s => s.uniqueVisitors), borderColor: '#06265C', tension: 0.3 },
+          { label: 'Page Views', data: series.map(s => s.pageViews), borderColor: '#FF6900', tension: 0.3 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
 </script>
 </body></html>

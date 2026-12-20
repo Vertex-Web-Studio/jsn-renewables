@@ -1,6 +1,6 @@
 <% const _brochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Brochure', isConfigured: false }; %>
 <% const _contact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
-<header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 md:backdrop-blur-sm border-b border-[#E2E8F0]/80">
+<header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-shadow duration-300 bg-white border-b border-[#E2E8F0]">
   <!-- Compact Single-Row Navigation with Social Media -->
   <div class="py-1.5 px-3 sm:px-6 xl:px-10">
     <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-2 xl:gap-4">
@@ -120,7 +120,7 @@
               <div><div class="text-xs font-bold text-[#06265C]">Commercial Solar FAQ</div><div class="text-[10px] text-[#64748B]">Costs, roof area &amp; approvals</div></div>
               <i class="fa-solid fa-arrow-right text-[10px] text-[#94A3B8]"></i>
             </a>
-            <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="nav-dropdown-item mt-1">
+            <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" <%= _brochure.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="nav-dropdown-item mt-1">
               <div><div class="text-xs font-bold text-[#FF6900]"><%= _brochure.label %></div><div class="text-[10px] text-[#64748B]">Ready-to-view solar profile</div></div>
               <i class="fa-solid fa-file-pdf text-[11px] text-[#FF6900]"></i>
             </a>
@@ -167,7 +167,7 @@
       <a href="/#calculator" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Solar Calculator</a>
       <a href="/about" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">About Us</a>
       <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact Us</a>
-      <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="mobile-nav-link text-[#FF6900]"><i class="fa-solid fa-file-pdf mr-1.5"></i><%= _brochure.label %></a>
+      <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" <%= _brochure.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="mobile-nav-link text-[#FF6900]"><i class="fa-solid fa-file-pdf mr-1.5"></i><%= _brochure.label %></a>
     </nav>
     <div class="flex items-center gap-3 pt-2">
       <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#06265C] flex items-center justify-center"><i class="fa-brands fa-linkedin-in"></i></a>

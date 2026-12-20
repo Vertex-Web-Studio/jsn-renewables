@@ -4,6 +4,39 @@ const { getClientIp, maskIp, lookupGeoLocation } = require('../utils/ipPrivacy')
 const { validateLeadPayload } = require('../validators/leadValidator');
 const { getSiteContentSafe, clearContentCache } = require('./contentController');
 
+function isSafeWebhookUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    if (
+      host === 'localhost' ||
+      host === '::1' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^0\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function sanitizeHeaderValue(str, maxLen = 120) {
+  return String(str || '')
+    .replace(/[\r\n]/g, ' ')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim()
+    .slice(0, maxLen) || 'New Solar Quote';
+}
+
 async function verifyTurnstileToken(token, remoteIp) {
   if (!env.turnstileSecretKey) return true;
   if (!token) return false;
@@ -16,7 +49,8 @@ async function verifyTurnstileToken(token, remoteIp) {
     const resp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body
+      body,
+      signal: AbortSignal.timeout(5000)
     });
     if (!resp.ok) return false;
     const result = await resp.json();
@@ -33,8 +67,9 @@ async function dispatchSystemAlert(lead) {
     const topic = String(cfg.ntfyTopic || process.env.NTFY_TOPIC || '').trim();
     const webhookUrl = String(cfg.alertWebhookUrl || process.env.ALERT_WEBHOOK_URL || '').trim();
 
-    const title = `New Solar Quote: ${lead.name}`;
+    const title = sanitizeHeaderValue(`New Solar Quote: ${lead.name}`);
     const bodyLines = [
+      `Name: ${lead.name}`,
       `Phone: ${lead.phone}`,
       `Email: ${lead.email}`,
       `Requirement: ${lead.requirement}`,
@@ -56,18 +91,20 @@ async function dispatchSystemAlert(lead) {
               Priority: 'high',
               Tags: 'sunny,zap'
             },
-            body: bodyLines
+            body: bodyLines,
+            signal: AbortSignal.timeout(5000)
           }).catch(() => {})
         );
       }
     }
 
-    if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
+    if (webhookUrl && isSafeWebhookUrl(webhookUrl)) {
       tasks.push(
         fetch(webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ event: 'NEW_SOLAR_LEAD', title, message: bodyLines, lead })
+          body: JSON.stringify({ event: 'NEW_SOLAR_LEAD', title, message: bodyLines, lead }),
+          signal: AbortSignal.timeout(5000)
         }).catch(() => {})
       );
     }
@@ -204,8 +241,8 @@ async function saveNotificationSettings(req, res, next) {
   try {
     const ntfyTopic = String(req.body?.ntfyTopic || '').trim().replace(/^https?:\/\/ntfy\.sh\//i, '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
     const alertWebhookUrl = String(req.body?.alertWebhookUrl || '').trim().slice(0, 300);
-    if (alertWebhookUrl && !/^https:\/\//i.test(alertWebhookUrl)) {
-      return res.status(400).json({ error: 'Webhook URL must start with https://' });
+    if (alertWebhookUrl && !isSafeWebhookUrl(alertWebhookUrl)) {
+      return res.status(400).json({ error: 'Webhook URL must be a public https:// URL.' });
     }
 
     const existing = await getSiteContentSafe();
@@ -236,7 +273,8 @@ async function sendTestNotification(req, res, next) {
     const resp = await fetch(`https://ntfy.sh/${cleanTopic}`, {
       method: 'POST',
       headers: { Title: 'JSN Solar Test Alert', Priority: 'high', Tags: 'white_check_mark,sunny' },
-      body: 'Test notification from JSN Renewable Energy Admin Panel. Instant lead alerts are active!'
+      body: 'Test notification from JSN Renewable Energy Admin Panel. Instant lead alerts are active!',
+      signal: AbortSignal.timeout(5000)
     });
     if (!resp.ok) {
       return res.status(502).json({ error: 'Failed to send test alert via ntfy.sh' });

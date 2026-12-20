@@ -4,11 +4,13 @@ const env = require('../config/env');
 const { getClientIp, maskIp, lookupGeoLocation } = require('../utils/ipPrivacy');
 const { parseUserAgent } = require('../utils/uaParser');
 
-const SKIP_PREFIXES = ['/admin', '/api', '/assets', '/css', '/js', '/uploads', '/favicon'];
+const SKIP_PREFIXES = ['/admin', '/api', '/assets', '/css', '/js', '/uploads', '/favicon', '/robots.txt', '/sitemap.xml', '/thank-you'];
+const STATIC_EXT_RE = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|map|xml|txt)$/i;
 
 async function trackPageView(req, res, next) {
   if (req.method !== 'GET') return next();
   if (SKIP_PREFIXES.some((p) => req.path.startsWith(p))) return next();
+  if (STATIC_EXT_RE.test(req.path || '')) return next();
   if (!process.env.DATABASE_URL) return next();
   if (req.cookies?.jsn_consent === 'rejected') return next();
 
@@ -19,7 +21,7 @@ async function trackPageView(req, res, next) {
       res.cookie('jsn_vid', visitorId, {
         httpOnly: true,
         sameSite: 'lax',
-        secure: env.isProd,
+        secure: env.cookieSecure,
         maxAge: 30 * 24 * 60 * 60 * 1000
       });
     }

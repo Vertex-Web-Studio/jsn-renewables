@@ -448,7 +448,11 @@ async function renderBrochure(req, res) {
     projectService.getProjectStats().catch(() => projectService.aggregateProjectStats([]))
   ]);
   const brochureConfig = buildBrochureConfig(content?.calcConfig);
-  if (brochureConfig.isConfigured && brochureConfig.url) {
+  if (
+    brochureConfig.isConfigured &&
+    brochureConfig.url &&
+    (/^(\/uploads\/|https?:\/\/)/i.test(brochureConfig.url) && !/^\/\//.test(brochureConfig.url))
+  ) {
     return res.redirect(brochureConfig.url);
   }
   const seo = buildPageSeo(req, content, projectStats, { pageTitle: 'Company Brochure' });

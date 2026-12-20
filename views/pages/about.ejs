@@ -92,18 +92,19 @@
         </div>
         <a href="/contact" class="btn-orange-primary px-6 py-3 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap text-center">Schedule Director Consultation →</a>
       </div>
+      <% const _cr = typeof companyRegistration !== 'undefined' && companyRegistration ? companyRegistration : {}; %>
       <div class="pt-3 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div class="p-3 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
           <div class="text-[#64748B] text-[11px]">Corporate Identification (CIN)</div>
-          <div class="font-bold text-[#06265C] mt-0.5">TODO: Add MCA CIN</div>
+          <div class="font-bold text-[#06265C] mt-0.5"><%= _cr.cin || 'Available on Official Proposal' %></div>
         </div>
         <div class="p-3 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
           <div class="text-[#64748B] text-[11px]">GST Registration (GSTIN)</div>
-          <div class="font-bold text-[#06265C] mt-0.5">TODO: Add GSTIN</div>
+          <div class="font-bold text-[#06265C] mt-0.5"><%= _cr.gstin || 'Provided on Formal Quotation' %></div>
         </div>
         <div class="p-3 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0]">
           <div class="text-[#64748B] text-[11px]">DISCOM / ALMM Empanelment</div>
-          <div class="font-bold text-[#06265C] mt-0.5">TODO: Add Vendor Registration No.</div>
+          <div class="font-bold text-[#06265C] mt-0.5"><%= _cr.vendorId || 'Verified During Site Survey' %></div>
         </div>
       </div>
     </div>

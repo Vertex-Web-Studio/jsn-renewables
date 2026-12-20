@@ -33,7 +33,7 @@
             <h3 class="text-xl font-bold text-[#06265C]">Project Gallery</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <% project.images.forEach(img => { %>
-                <a href="<%= img.imagePath %>" target="_blank" class="block overflow-hidden rounded-xl border border-[#E2E8F0] shadow-sm group">
+                <a href="<%= img.imagePath %>" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-[#E2E8F0] shadow-sm group">
                   <img src="<%= img.imagePath %>" width="600" height="400" alt="<%= project.title %> site photograph" class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
                 </a>
               <% }) %>

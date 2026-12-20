@@ -1,5 +1,5 @@
 /* JSN Renewable Energy - Clean Solar EPC Design System */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+/* Google Fonts (Inter & Manrope) are preconnected and loaded via <link> in head.ejs for faster LCP */
 
 :root {
   --deep-navy: #06265C;
@@ -102,12 +102,12 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   transform: translateX(-50%) translateY(8px);
   opacity: 0;
   visibility: hidden;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.16s ease;
   pointer-events: none;
-  z-index: 60;
-  background: var(--pure-white);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 16px 38px rgba(6, 38, 92, 0.14);
+  z-index: 70;
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 20px 44px rgba(6, 38, 92, 0.18), 0 4px 12px rgba(6, 38, 92, 0.08);
 }
 
 .group:hover .nav-dropdown-pane,
@@ -294,26 +294,51 @@ input[type="range"]::-webkit-slider-thumb:hover {
   box-shadow: 0 0 0 3px rgba(0, 140, 69, 0.2);
 }
 
+/* Hero Image Scrim — ensures sharp headline & subtitle contrast while keeping solar panels vivid */
+.hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(234, 246, 252, 0.90) 0%,
+    rgba(234, 246, 252, 0.72) 48%,
+    rgba(234, 246, 252, 0.35) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .hero-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(234, 246, 252, 0.95) 0%,
+      rgba(234, 246, 252, 0.88) 38%,
+      rgba(234, 246, 252, 0.56) 56%,
+      rgba(234, 246, 252, 0.14) 76%,
+      rgba(234, 246, 252, 0.04) 100%
+    );
+  }
+}
+
 /* Layered Oversized Hero Typography & Scroll Reveal Animations */
 .hero-display-wordmark {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
   color: #06265C;
-  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.95), 0 0 28px rgba(255, 255, 255, 0.85);
   user-select: none;
 }
 
 .hero-energy-watermark {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.84;
-  background: linear-gradient(180deg, rgba(6, 38, 92, 0.42) 0%, rgba(0, 159, 227, 0.20) 58%, rgba(6, 38, 92, 0.04) 100%);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  background: linear-gradient(180deg, #06265C 0%, #0B4A8B 55%, #0082C8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(255, 255, 255, 0.72));
+  opacity: 0.88;
   user-select: none;
 }
 

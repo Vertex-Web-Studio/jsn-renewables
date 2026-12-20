@@ -84,7 +84,7 @@ function deleteLocalUpload(publicPath) {
   if (!publicPath || !publicPath.startsWith('/uploads/')) return false;
   const rel = publicPath.replace(/^\/uploads\//, '');
   const full = path.resolve(UPLOAD_ROOT, rel);
-  if (!full.startsWith(UPLOAD_ROOT)) return false;
+  if (!full.startsWith(UPLOAD_ROOT + path.sep)) return false;
   if (fs.existsSync(full) && fs.statSync(full).isFile()) {
     fs.unlinkSync(full);
     return true;
@@ -92,4 +92,55 @@ function deleteLocalUpload(publicPath) {
   return false;
 }
 
-module.exports = { upload, brochureUpload, toPublicUploadPath, deleteLocalUpload };
+function hasValidMagicBytes(filePath, allowedType) {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    const buf = Buffer.alloc(12);
+    const bytesRead = fs.readSync(fd, buf, 0, 12, 0);
+    fs.closeSync(fd);
+    if (bytesRead < 4) return false;
+    if (allowedType === 'pdf') {
+      return buf.subarray(0, 5).toString('ascii') === '%PDF-';
+    }
+    const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    const isWebp =
+      bytesRead >= 12 &&
+      buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buf.subarray(8, 12).toString('ascii') === 'WEBP';
+    return isJpeg || isPng || isWebp;
+  } catch (_) {
+    return false;
+  }
+}
+
+function verifyUploadedFiles(allowedType = 'image') {
+  return (req, res, next) => {
+    const files = [];
+    if (req.file) files.push(req.file);
+    if (Array.isArray(req.files)) files.push(...req.files);
+    else if (req.files && typeof req.files === 'object') {
+      Object.values(req.files).forEach((arr) => {
+        if (Array.isArray(arr)) files.push(...arr);
+      });
+    }
+
+    for (const file of files) {
+      if (!file.path || !hasValidMagicBytes(file.path, allowedType)) {
+        for (const f of files) {
+          try {
+            if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
+          } catch (_) {}
+        }
+        const msg =
+          allowedType === 'pdf'
+            ? 'Invalid file type. Uploaded file is not a valid PDF document.'
+            : 'Invalid file type. Uploaded file is not a valid JPG, PNG, or WebP image.';
+        return res.status(400).json({ error: msg });
+      }
+    }
+    return next();
+  };
+}
+
+module.exports = { upload, brochureUpload, toPublicUploadPath, deleteLocalUpload, verifyUploadedFiles };

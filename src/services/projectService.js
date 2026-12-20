@@ -126,10 +126,15 @@ async function getPublishedProjects(category = '', state = '') {
     orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }]
   });
   projectsCache.set(key, { data, expiresAt: now + PROJECTS_CACHE_TTL_MS });
+  if (projectsCache.size > 50) {
+    const oldestKey = projectsCache.keys().next().value;
+    if (oldestKey !== undefined) projectsCache.delete(oldestKey);
+  }
   return data;
 }
 
 async function getPublishedProjectBySlug(slug) {
+  if (!process.env.DATABASE_URL || !slug) return null;
   return prisma.project.findFirst({
     where: { slug, status: 'PUBLISHED' },
     include: {

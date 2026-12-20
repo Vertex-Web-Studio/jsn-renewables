@@ -61,7 +61,7 @@
           <p class="text-xs text-[#64748B]">Upload a PDF brochure or paste a PDF/Drive link. Clicking Brochure on the live site tracks <code>brochure_download</code>.</p>
         </div>
         <% const _bc = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
-        <a href="<%= _bc.isConfigured ? _bc.url : '/brochure' %>" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#EAF6FC] text-[#06265C] text-xs font-bold hover:bg-[#009FE3] hover:text-white transition-colors">
+        <a href="<%= _bc.isConfigured ? _bc.url : '/brochure' %>" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#EAF6FC] text-[#06265C] text-xs font-bold hover:bg-[#009FE3] hover:text-white transition-colors">
           Preview Live Link ↗
         </a>
       </div>

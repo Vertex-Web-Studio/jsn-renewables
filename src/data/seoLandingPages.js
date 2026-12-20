@@ -333,7 +333,7 @@ const SEO_LANDING_PAGES = {
       {
         heading: 'Industrial & Commercial Solar Across Haryana Corridors',
         paragraphs: [
-          'Haryana’s industrial and commercial corridors—spanning Gurugram, IMT Manesar, Faridabad, Kundli, Sonipat, Panipat, and Bahadurgarh—receive strong annual solar irradiance (~5.35 peak sun hours/day) paired with heavy daytime manufacturing and corporate cooling loads.',
+          'Haryana’s industrial and commercial corridors—spanning Gurugram, IMT Manesar, Faridabad, Kundli, Sonipat, Panipat, and Bahadurgarh—receive strong annual solar irradiance (~5.20 peak sun hours/day) paired with heavy daytime manufacturing and corporate cooling loads.',
           'JSN Renewable Energy engineers non-penetrative factory shed rooftop plants and commercial RCC rooftop systems tailored to DHBVN and UHBVN net-metering/gross-metering norms and Haryana CEIG safety standards.'
         ]
       },
@@ -370,7 +370,7 @@ const SEO_LANDING_PAGES = {
     projectFilter: { state: 'Rajasthan' },
     activeNav: 'projects',
     highlights: [
-      { label: 'Solar Irradiance', value: '~5.95 Peak Sun Hrs/Day' },
+      { label: 'Solar Irradiance', value: '~5.85 Peak Sun Hrs/Day' },
       { label: 'Industrial Hubs', value: 'Bhiwadi, Neemrana, Jaipur' },
       { label: 'DISCOM Liaison', value: 'JVVNL, AVVNL & JDVVNL' },
       { label: 'Thermal Design', value: 'High-Temp Derating Control' }
@@ -379,7 +379,7 @@ const SEO_LANDING_PAGES = {
       {
         heading: 'Designing for Rajasthan’s High Irradiance & Ambient Heat',
         paragraphs: [
-          'Rajasthan offers India’s highest solar resource (~5.95 peak sun hours/day), enabling superior kWh generation per kW installed. However, extreme summer roof temperatures and dust storms require careful engineering—selecting low temperature-coefficient Tier-1 mono-PERC/TOPCon bifacial modules, properly ventilated inverter placement, and accessible cleaning pathways.',
+          'Rajasthan offers India’s highest solar resource (~5.85 peak sun hours/day), enabling superior kWh generation per kW installed. However, extreme summer roof temperatures and dust storms require careful engineering—selecting low temperature-coefficient Tier-1 mono-PERC/TOPCon bifacial modules, properly ventilated inverter placement, and accessible cleaning pathways.',
           'JSN Renewable Energy serves factories in Bhiwadi, Neemrana, Tapukara, Alwar, and Jaipur as well as agricultural/utility developers across JVVNL, AVVNL, and JDVVNL circles.'
         ]
       }
@@ -387,7 +387,7 @@ const SEO_LANDING_PAGES = {
     faqs: [
       {
         q: 'How much electricity does 1 kW generate in Rajasthan?',
-        a: 'Because of high irradiance (~5.95 PSH/day), a well-maintained plant in Rajasthan typically achieves higher annual yield than northern plains—use our Solar Calculator with Rajasthan selected for an indicative breakdown.'
+        a: 'Because of high irradiance (~5.85 PSH/day), a well-maintained plant in Rajasthan typically achieves higher annual yield than northern plains—use our Solar Calculator with Rajasthan selected for an indicative breakdown.'
       }
     ],
     relatedLinks: [

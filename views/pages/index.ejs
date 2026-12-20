@@ -3,39 +3,44 @@
 <% const _hc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 <% const _hb = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
 
-<section id="hero" class="relative bg-[#EAF6FC] min-h-[calc(100vh-3.5rem)] flex items-center pt-16 sm:pt-20 pb-6 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
+<section id="hero" class="relative bg-[#EAF6FC] min-h-screen flex items-center pt-20 sm:pt-24 pb-10 sm:pb-12 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
   <!-- Vibrant Daylight Solar Rooftop & Skyline Background -->
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-    <img src="/assets/hero-daylight-bg.jpg" width="1600" height="900" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
-    <div class="absolute inset-0 bg-gradient-to-b from-[#EAF6FC]/80 via-[#EAF6FC]/35 to-transparent md:bg-gradient-to-r md:from-[#EAF6FC]/75 md:via-[#EAF6FC]/25 md:to-[#EAF6FC]/15"></div>
+    <img src="/assets/hero-daylight-bg.jpg" width="1600" height="900" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.14" class="absolute -top-[10%] left-0 w-full h-[120%] object-cover object-[70%_65%] md:object-[74%_center] lg:object-right">
+    <div class="absolute inset-0 hero-scrim"></div>
   </div>
 
   <div class="max-w-7xl mx-auto w-full relative z-10">
-    <!-- Compact Stacked JSN RENEWABLE ENERGY Typography -->
-    <div data-parallax-heading="true" class="text-center mb-1 sm:-mb-2 lg:-mb-4 pointer-events-none">
-      <div style="font-size: clamp(1.3rem, 3.2vw, 2.2rem);" class="hero-display-wordmark font-extrabold uppercase tracking-tight">
+    <!-- Stacked JSN RENEWABLE ENERGY Display Header -->
+    <div data-parallax-heading="true" class="text-center mb-4 sm:mb-6 pointer-events-none">
+      <div style="font-size: clamp(1rem, 2.2vw, 1.5rem);" class="hero-display-wordmark font-extrabold uppercase">
         JSN RENEWABLE
       </div>
-      <div style="font-size: clamp(2.8rem, 9.5vw, 7.2rem);" class="hero-energy-watermark uppercase">
+      <div style="font-size: clamp(2.6rem, 8.2vw, 5.75rem);" class="hero-energy-watermark uppercase">
         ENERGY
       </div>
     </div>
 
     <!-- Main Layered Split Hero Content: Left Value Prop & CTAs + Right Instant Quote Form -->
-    <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center pt-1">
+    <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
       <!-- Left Content Column -->
-      <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-[#E2E8F0] shadow-sm text-[11px] font-bold text-[#06265C]">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[11px] font-bold text-[#06265C]">
           <i class="fa-solid fa-leaf text-[#008C45]"></i>
           <span>JSN Renewable Energy &bull; A new way to power</span>
         </div>
 
-        <h1 class="text-[1.85rem] sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.08] text-[#06265C]">
-          Powering a Brighter,<br>
-          <span class="text-[#FF6900]">Solar-Driven</span> Future
+        <% const _hh = String(content.heroHeading || 'Powering a Brighter, Solar-Driven Future'); %>
+        <h1 class="text-[2rem] sm:text-4xl lg:text-[3rem] font-extrabold font-heading tracking-tight leading-[1.12] text-[#06265C]">
+          <% if (_hh.includes('Solar-Driven')) { %>
+            <% const _parts = _hh.split('Solar-Driven'); %>
+            <%= _parts[0] %><br class="hidden sm:inline"><span class="text-[#FF6900] whitespace-nowrap">Solar-Driven</span><%= _parts.slice(1).join('Solar-Driven') %>
+          <% } else { %>
+            <%= _hh %>
+          <% } %>
         </h1>
 
-        <p style="text-shadow: 0 1px 10px rgba(255,255,255,0.95), 0 0 22px rgba(255,255,255,0.9);" class="text-xs sm:text-sm text-[#10213F] max-w-lg leading-relaxed font-medium">
+        <p class="text-xs sm:text-sm md:text-[15px] text-[#0F1F3D] max-w-lg leading-relaxed font-medium">
           <%= content.heroSubhead %>
         </p>
 
@@ -50,25 +55,25 @@
           <a href="https://wa.me/<%= _hc.waDigits %>" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 sm:py-3 rounded-full bg-[#008C45] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-md transition-colors">
             <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp</span>
           </a>
-          <a href="<%= _hb.isConfigured ? _hb.url : '/brochure' %>" target="<%= _hb.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="px-4 py-2.5 sm:py-3 rounded-full bg-white/95 hover:bg-white border border-[#E2E8F0] text-[#06265C] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <a href="<%= _hb.isConfigured ? _hb.url : '/brochure' %>" target="<%= _hb.isConfigured ? '_blank' : '_self' %>" <%= _hb.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="px-4 py-2.5 sm:py-3 rounded-full bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#06265C] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
             <i class="fa-solid fa-file-pdf text-[#FF6900]"></i> <span><%= _hb.label %></span>
           </a>
         </div>
 
         <!-- Compact 3-Item Benefits Strip -->
-        <div class="w-full max-w-xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3.5">
+        <div class="w-full max-w-xl bg-white border border-[#CBD5E1]/90 shadow-lg rounded-2xl p-3 sm:p-3.5">
           <div class="grid grid-cols-3 gap-2 divide-x divide-[#E2E8F0]">
             <div class="flex items-center gap-2 px-1 sm:px-2">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EAF6FC] text-[#008C45] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-leaf"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
+              <div class="w-8 h-8 rounded-lg bg-[#EAF6FC] text-[#008C45] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-leaf"></i></div>
+              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#475569] hidden sm:block">Greener Future</div></div>
             </div>
             <div class="flex items-center gap-2 px-1.5 sm:px-3">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-orange-50 text-[#FF6900] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
+              <div class="w-8 h-8 rounded-lg bg-orange-50 text-[#FF6900] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#475569] hidden sm:block">Save Yearly</div></div>
             </div>
             <div class="flex items-center gap-2 px-1.5 sm:px-3">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-chart-line"></i></div>
-              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
+              <div class="w-8 h-8 rounded-lg bg-[#EAF6FC] text-[#009FE3] flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-chart-line"></i></div>
+              <div><div class="text-[11px] font-bold text-[#06265C] leading-tight">High ROI</div><div class="text-[10px] text-[#475569] hidden sm:block">25-Yr Asset</div></div>
             </div>
           </div>
         </div>
@@ -76,7 +81,7 @@
 
       <!-- Right Column: Instant Solar Quote & Site Survey Form -->
       <div class="lg:col-span-5">
-        <div class="bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl border border-[#E2E8F0] w-full max-w-md lg:ml-auto space-y-3">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-2xl border border-[#CBD5E1] w-full max-w-md lg:ml-auto space-y-3.5">
           <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6900]">Free Site Survey &amp; Quote</span>
@@ -92,30 +97,30 @@
             </div>
             <div>
               <label for="heroLeadName" class="sr-only">Full Name</label>
-              <input id="heroLeadName" type="text" name="name" required autocomplete="name" placeholder="Full Name *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <input id="heroLeadName" type="text" name="name" required autocomplete="name" placeholder="Full Name *" class="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
             </div>
 
-            <div class="flex items-center bg-[#F4F6F9] border border-[#E2E8F0] focus-within:border-[#009FE3] rounded-xl overflow-hidden">
-              <span class="px-3 py-2.5 bg-[#E2E8F0]/70 text-xs font-bold text-[#06265C] select-none">+91</span>
+            <div class="flex items-center bg-[#F8FAFC] border border-[#CBD5E1] focus-within:border-[#009FE3] rounded-xl overflow-hidden">
+              <span class="px-3 py-2.5 bg-[#E2E8F0] text-xs font-bold text-[#06265C] select-none">+91</span>
               <label for="heroLeadPhone" class="sr-only">10-digit Mobile Number</label>
-              <input id="heroLeadPhone" type="tel" name="phone" required inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="10-digit Mobile Number *" data-in-phone="true" class="w-full bg-transparent px-3 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <input id="heroLeadPhone" type="tel" name="phone" required inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="10-digit Mobile Number *" data-in-phone="true" class="w-full bg-transparent px-3 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="heroLeadEmail" class="sr-only">Email Address</label>
-                <input id="heroLeadEmail" type="email" name="email" required autocomplete="email" placeholder="Email Address *" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+                <input id="heroLeadEmail" type="email" name="email" required autocomplete="email" placeholder="Email Address *" class="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
               <div>
                 <label for="heroLeadCity" class="sr-only">City or State</label>
-                <input id="heroLeadCity" type="text" name="cityState" autocomplete="address-level2" placeholder="City / State (e.g. Ghaziabad)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+                <input id="heroLeadCity" type="text" name="cityState" autocomplete="address-level2" placeholder="City / State (e.g. Ghaziabad)" class="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="heroLeadReq" class="sr-only">Solar Requirement</label>
-                <select id="heroLeadReq" name="requirement" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none">
+                <select id="heroLeadReq" name="requirement" class="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none">
                   <% (solarConfig?.categories || []).forEach(cat => { %>
                     <option value="<%= cat.label %>"><%= cat.label.split('—')[0].trim() %></option>
                   <% }) %>
@@ -123,7 +128,7 @@
               </div>
               <div>
                 <label for="heroLeadBill" class="sr-only">Monthly Bill</label>
-                <input id="heroLeadBill" type="text" name="monthlyBill" inputmode="numeric" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+                <input id="heroLeadBill" type="text" name="monthlyBill" inputmode="numeric" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
             </div>
 
@@ -136,7 +141,7 @@
             <div id="instantLeadError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-[11px] font-semibold"></div>
           </form>
 
-          <div class="pt-1 flex items-center justify-between text-[11px] text-[#64748B]">
+          <div class="pt-1 flex items-center justify-between text-[11px] text-[#475569]">
             <span><i class="fa-solid fa-shield-halved text-[#008C45] mr-1"></i>DISCOM Approved EPC</span>
             <a href="/projects" class="font-bold text-[#009FE3] hover:underline">Explore Projects →</a>
           </div>
@@ -166,15 +171,15 @@
         { icon: 'fa-solar-panel', bg: 'bg-emerald-50 text-[#008C45]', title: 'PM-KUSUM Ground', desc: 'MW-scale utility solar farms with 33kV substation synchronization & PPA.', link: '/pm-kusum-solar', catLink: '/projects?category=PM-KUSUM%20Ground%20Solar', items: _sp.kusum || [] }
       ]; %>
       <% homeSolutions.forEach(sol => { %>
-        <div class="reveal-up solar-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-2.5">
+        <div class="reveal-up solar-card rounded-2xl p-5 flex flex-col h-full">
+          <div class="space-y-2.5 mb-4">
             <div class="w-11 h-11 rounded-xl <%= sol.bg %> flex items-center justify-center text-lg"><i class="fa-solid <%= sol.icon %>"></i></div>
             <h3 class="text-base font-bold text-[#06265C]"><%= sol.title %></h3>
             <p class="text-xs text-[#64748B] leading-relaxed"><%= sol.desc %></p>
           </div>
 
-          <!-- Interlinked Commissioned Projects -->
-          <div class="pt-3 border-t border-[#E2E8F0] space-y-2">
+          <!-- Interlinked Commissioned Projects (aligned at same vertical baseline) -->
+          <div class="pt-3 border-t border-[#E2E8F0] flex flex-col flex-1 gap-2">
             <% if (sol.items && sol.items.length > 0) { %>
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#008C45]">Executed Projects</div>
               <div class="space-y-1.5">
@@ -189,7 +194,7 @@
                 <% }) %>
               </div>
             <% } %>
-            <div class="flex items-center justify-between pt-1 text-[11px] font-bold">
+            <div class="flex items-center justify-between pt-2 mt-auto text-[11px] font-bold">
               <a href="<%= sol.link %>" aria-label="Learn more about <%= sol.title %>" class="text-[#009FE3] hover:text-[#06265C]"><%= sol.title %> Guide →</a>
               <a href="<%= sol.catLink %>" aria-label="View commissioned <%= sol.title %> projects" class="text-[#FF6900] hover:underline">View Projects</a>
             </div>
@@ -321,10 +326,11 @@
             Ghaziabad / Lucknow &bull; 5.05 Peak Sun Hrs
           </div>
 
+          <% const _est = typeof defaultEstimate !== 'undefined' && defaultEstimate ? defaultEstimate : null; %>
           <!-- Standard Capacity Control -->
           <div id="calcStandardCapacityBox" class="space-y-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="font-semibold text-[#64748B]">Solar Capacity (kW) <span id="calcRecommendedBadge" class="text-[#008C45] font-bold ml-1">(Rec: 3.2 kW)</span></span>
+              <span class="font-semibold text-[#64748B]">Solar Capacity (kW) <span id="calcRecommendedBadge" class="text-[#008C45] font-bold ml-1">(Rec: <%= _est ? _est.sizing.recommendedCapacityKw : '3.2' %> kW)</span></span>
               <span id="calcCapacityBadge" class="font-bold text-[#06265C]">3 kW</span>
             </div>
             <div class="flex items-center gap-2">
@@ -367,11 +373,10 @@
         <!-- Right: Clean Main Details & Quick Quote -->
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0] text-xs">
-            <div><span class="text-[#64748B]">Category:</span> <strong id="calcSelectedCategoryOut" class="text-[#06265C]">Residential Rooftop Solar</strong></div>
+            <div><span class="text-[#64748B]">Category:</span> <strong id="calcSelectedCategoryOut" class="text-[#06265C]">Residential Rooftop Solar — PM Surya Ghar</strong></div>
             <div><span class="text-[#64748B]">System Size:</span> <strong id="calcSystemSize" class="text-[#FF6900]">3 kW</strong></div>
           </div>
 
-          <% const _est = typeof defaultEstimate !== 'undefined' && defaultEstimate ? defaultEstimate : null; %>
           <!-- 4 Key Summary Metrics -->
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
@@ -416,7 +421,7 @@
 
           <div class="p-3 rounded-xl bg-[#FAFCFF] border border-[#E2E8F0] text-[11px] text-[#475569] space-y-1">
             <div class="font-bold text-[#06265C]">Indicative Estimate Formula &amp; Assumptions</div>
-            <div>Gross Cost (&#8377;54k/kW res. / &#8377;44k–48k/kW C&amp;I) &minus; Applicable CFA Subsidy = Net Investment. Payback = Net Investment &divide; (Annual Savings &minus; O&amp;M &#8377;600/kW/yr); 25-yr projection assumes 0.55%/yr degradation.</div>
+            <div>Gross Cost (&#8377;54k/kW res. / &#8377;44k–48k/kW C&amp;I) &minus; Applicable CFA Subsidy = Net Investment. Payback = Net Investment &divide; (Annual Savings &minus; O&amp;M &#8377;<%= Number(solarConfig?.annualOmCostPerKw || 600).toLocaleString('en-IN') %>/kW/yr); 25-yr projection assumes <%= ((Number(solarConfig?.annualDegradationRate) || 0.005) * 100).toFixed(2) %>%/yr degradation.</div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <span class="font-semibold text-[#06265C]">Subsidy figures last updated: December 2026</span>
               <a href="https://pmsuryaghar.gov.in" target="_blank" rel="noopener noreferrer" class="font-bold text-[#009FE3] hover:underline">Official Portal: pmsuryaghar.gov.in &rarr;</a>
@@ -425,15 +430,22 @@
 
           <!-- Calculator Lead Capture Form -->
           <form id="calcLeadForm" class="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+              <label for="calcWebsiteField">Website</label>
+              <input id="calcWebsiteField" type="text" name="website" tabindex="-1" autocomplete="off" value="">
+            </div>
             <div class="text-xs font-extrabold text-[#06265C] uppercase tracking-wider">Get Your Solar Quote Based on This Estimate</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" name="name" required placeholder="Your Full Name *" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3 py-2.5 text-xs text-[#10213F]">
-              <div class="flex items-center bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl overflow-hidden">
-                <span class="px-2.5 py-2.5 bg-[#E2E8F0]/70 text-[11px] font-bold text-[#06265C] select-none">+91</span>
-                <input type="tel" name="phone" required inputmode="numeric" maxlength="14" placeholder="10-digit Mobile *" data-in-phone="true" class="w-full bg-transparent px-2.5 py-2.5 text-xs text-[#10213F] focus:outline-none">
+              <input type="text" name="name" required placeholder="Your Full Name *" class="bg-[#F4F6F9] border border-[#CBD5E1] rounded-xl px-3 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B]">
+              <div class="flex items-center bg-[#F4F6F9] border border-[#CBD5E1] rounded-xl overflow-hidden">
+                <span class="px-2.5 py-2.5 bg-[#E2E8F0] text-[11px] font-bold text-[#06265C] select-none">+91</span>
+                <input type="tel" name="phone" required inputmode="numeric" maxlength="14" placeholder="10-digit Mobile *" data-in-phone="true" class="w-full bg-transparent px-2.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
-              <input type="email" name="email" required placeholder="Email Address *" class="bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3 py-2.5 text-xs text-[#10213F]">
+              <input type="email" name="email" required placeholder="Email Address *" class="bg-[#F4F6F9] border border-[#CBD5E1] rounded-xl px-3 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B]">
             </div>
+            <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
+              <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-theme="light"></div>
+            <% } %>
             <div class="flex flex-wrap items-center gap-2">
               <button type="submit" class="btn-orange-primary px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
                 Get Quote →
@@ -524,7 +536,7 @@
         <% }) %>
       <% } else { %>
         <div class="col-span-full solar-card rounded-2xl p-8 text-center text-sm text-[#64748B]">
-          No published projects found yet. Run <code>npm run seed</code> or publish projects from the Admin Panel.
+          Our commissioned project portfolio is being updated. <a href="/contact" class="font-bold text-[#009FE3] hover:underline">Contact our engineering desk</a> for recent site references and case studies.
         </div>
       <% } %>
     </div>
@@ -672,7 +684,7 @@
     </div>
   </div>
 </section>
-<script src="/js/faqAssistant.js?v=20261213" defer></script>
+<script src="/js/faqAssistant.js?v=20261220" defer></script>
 
 <!-- OWNERSHIP & BOARD OF DIRECTORS (HIGHLIGHTED EXECUTIVE SECTION) -->
 <section id="leadership" class="py-16 px-4 sm:px-8 bg-[#FAFCFF] border-t border-[#E2E8F0]">
@@ -743,18 +755,19 @@
         </div>
         <a href="/contact" class="btn-orange-primary px-6 py-3 rounded-full text-xs font-bold whitespace-nowrap text-center">Connect With Directors →</a>
       </div>
+      <% const _cr = typeof companyRegistration !== 'undefined' && companyRegistration ? companyRegistration : {}; %>
       <div class="pt-3 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div class="p-3 rounded-xl bg-white/5 border border-white/10">
           <div class="text-slate-300 text-[11px]">Corporate Identification (CIN)</div>
-          <div class="font-bold text-white mt-0.5">TODO: Add MCA CIN</div>
+          <div class="font-bold text-white mt-0.5"><%= _cr.cin || 'Available on Official Proposal' %></div>
         </div>
         <div class="p-3 rounded-xl bg-white/5 border border-white/10">
           <div class="text-slate-300 text-[11px]">GST Registration (GSTIN)</div>
-          <div class="font-bold text-white mt-0.5">TODO: Add GSTIN</div>
+          <div class="font-bold text-white mt-0.5"><%= _cr.gstin || 'Provided on Formal Quotation' %></div>
         </div>
         <div class="p-3 rounded-xl bg-white/5 border border-white/10">
           <div class="text-slate-300 text-[11px]">DISCOM / ALMM Empanelment</div>
-          <div class="font-bold text-white mt-0.5">TODO: Add Vendor Registration No.</div>
+          <div class="font-bold text-white mt-0.5"><%= _cr.vendorId || 'Verified During Site Survey' %></div>
         </div>
       </div>
     </div>
@@ -774,5 +787,5 @@
   </div>
 </section>
 
-<script src="/js/calculator.js?v=20261213" defer></script>
+<script src="/js/calculator.js?v=20261220" defer></script>
 <%- include('../partials/footer') %>

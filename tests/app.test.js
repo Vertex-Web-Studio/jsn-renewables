@@ -384,3 +384,54 @@ test('DPDP legal pages, 9 SEO landing pages, state routes, 301 redirects, 404 & 
   assert.ok(home.body.includes('pmsuryaghar.gov.in'));
   assert.ok(!home.body.includes('id="calcNetCost" class="text-base font-extrabold text-white mt-0.5">—'));
 });
+
+test('Regression checks: FAQ subsidy weighting, encoded dotfile block, no TODO leaks, safe thank-you JS & content link validation', async () => {
+  const { answerSolarQuestion } = require('../src/services/faqAssistantService');
+  const { validateContentInput } = require('../src/validators/contentValidator');
+
+  // 1. Subsidy question mentioning kW must return PM Surya Ghar subsidy answer, not panel count
+  const subKw = answerSolarQuestion('How much subsidy on 3 kW?');
+  assert.equal(subKw.isSupported, true);
+  assert.equal(subKw.normalizedTopic, 'PM Surya Ghar & Subsidy');
+
+  // 2. Encoded dotfile probes must be blocked
+  const encEnv = await request('/%2eenv');
+  assert.equal(encEnv.status, 404);
+  const encGit = await request('/%2egit/config');
+  assert.equal(encGit.status, 404);
+
+  // 3. No literal TODO placeholders or internal seed instructions on public pages
+  for (const p of ['/', '/about', '/privacy-policy', '/projects']) {
+    const res = await request(p);
+    assert.equal(res.status, 200);
+    assert.ok(!res.body.includes('TODO:'), `Found TODO placeholder on ${p}`);
+    assert.ok(!res.body.includes('npm run seed'), `Found internal npm run seed hint on ${p}`);
+  }
+
+  // 4. Thank-you page safely JSON-encodes query params inside <script> and sets no-store
+  const ty = await request('/thank-you?source=test&leadId=42&category=O%27Brien%3Cscript%3E');
+  assert.equal(ty.status, 200);
+  assert.ok(ty.headers['cache-control'].includes('no-store'));
+  assert.ok(!ty.body.includes("O'Brien<script>"));
+  assert.ok(ty.body.includes('\\u003cscript>'));
+
+  // 5. Content validator rejects javascript: and protocol-relative hero CTA links
+  assert.equal(
+    validateContentInput({ heroHeading: 'Test', phone: '+91 7351788686', email: 'a@b.com', address: 'Addr', heroCtaLink: 'javascript:alert(1)' }).valid,
+    false
+  );
+  assert.equal(
+    validateContentInput({ heroHeading: 'Test', phone: '+91 7351788686', email: 'a@b.com', address: 'Addr', heroCtaLink: '//evil.com' }).valid,
+    false
+  );
+  assert.equal(
+    validateContentInput({ heroHeading: 'Test', phone: '+91 7351788686', email: 'a@b.com', address: 'Addr', heroCtaLink: '/contact' }).valid,
+    true
+  );
+
+  // 6. Google Fonts preconnect link is present in head (no render-blocking @import)
+  const home = await request('/');
+  assert.ok(home.body.includes('fonts.googleapis.com/css2?family=Inter'));
+  const css = await request('/css/styles.css');
+  assert.ok(!css.body.includes('@import url('));
+});

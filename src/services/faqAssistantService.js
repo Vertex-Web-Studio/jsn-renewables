@@ -186,6 +186,36 @@ const INJECTION_PATTERNS = [
   /union\s+select/i
 ];
 
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesKeyword(lowerText, keyword) {
+  const kw = String(keyword || '').toLowerCase().trim();
+  if (!kw) return false;
+  if (kw.includes(' ') || kw.includes('-')) {
+    return lowerText.includes(kw);
+  }
+  if (kw.length <= 3) {
+    return new RegExp(`\\b${escapeRegex(kw)}\\b`, 'i').test(lowerText);
+  }
+  return lowerText.includes(kw);
+}
+
+function keywordWeight(kw) {
+  const s = String(kw || '').toLowerCase().trim();
+  if (['subsidy', 'surya ghar', 'pm surya ghar', 'cfa', 'up state', '78000', '85800', 'kusum', 'rwa'].includes(s)) return 5;
+  if (['net meter', 'net-meter', 'discom', 'ceig', 'uppcl', 'dhbvn', 'msedcl', 'jvvnl'].includes(s)) return 4;
+  if (['power cut', 'outage', 'blackout', 'backup', 'hybrid', 'on-grid', 'off-grid', 'ongrid', 'offgrid', 'battery'].includes(s)) return 4;
+  if (['commercial', 'industrial', 'factory', 'shed', 'hospital', 'school', 'epc'].includes(s)) return 3;
+  if (['roof', 'rooftop', 'space', 'area', 'sq ft', 'sqft', 'jagah', 'chhat'].includes(s)) return 3;
+  if (['cost', 'price', 'kitna kharcha', 'capex', 'opex', 'resco', 'loan', 'emi'].includes(s)) return 3;
+  if (['save', 'savings', 'bill', 'bijli', 'roi', 'payback', 'tariff', 'bachat'].includes(s)) return 3;
+  if (['maintenance', 'clean', 'cleaning', 'dust', 'lifespan', 'warranty', 'cloudy', 'rain', 'night'].includes(s)) return 3;
+  if (['kw', 'watt', 'sizing', 'capacity'].includes(s)) return 1;
+  return s.includes(' ') ? 3 : 2;
+}
+
 function answerSolarQuestion(rawQuestion = '') {
   if (typeof rawQuestion !== 'string') {
     return {
@@ -216,7 +246,7 @@ function answerSolarQuestion(rawQuestion = '') {
   const lower = question.toLowerCase();
 
   // Collect all solar/subsidy keywords found in the visitor's question
-  const domainMatches = SOLAR_DOMAIN_KEYWORDS.filter((kw) => lower.includes(kw));
+  const domainMatches = SOLAR_DOMAIN_KEYWORDS.filter((kw) => matchesKeyword(lower, kw));
 
   if (domainMatches.length === 0) {
     return {
@@ -233,9 +263,11 @@ function answerSolarQuestion(rawQuestion = '') {
   let bestMatches = [];
 
   for (const item of FAQ_KB) {
-    const hits = item.keywords.filter((kw) => lower.includes(kw));
-    if (hits.length > bestScore) {
-      bestScore = hits.length;
+    const hits = item.keywords.filter((kw) => matchesKeyword(lower, kw));
+    if (hits.length === 0) continue;
+    const score = hits.reduce((sum, kw) => sum + keywordWeight(kw), 0);
+    if (score > bestScore || (score === bestScore && hits.length > bestMatches.length)) {
+      bestScore = score;
       bestItem = item;
       bestMatches = hits;
     }

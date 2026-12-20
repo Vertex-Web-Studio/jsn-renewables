@@ -26,11 +26,18 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Block sensitive dotfiles, source/database directories, and backup/env extensions
 app.use((req, res, next) => {
-  const reqPath = req.path || '';
+  let reqPath = req.path || '';
+  try {
+    reqPath = decodeURIComponent(reqPath);
+  } catch (_) {
+    return res.status(400).send('Bad request');
+  }
+  const normalizedPath = reqPath.replace(/\\/g, '/').replace(/\/+/g, '/');
   if (
-    /^\/(\.env|\.git|\.pgdata|\.vercel|prisma|src|scripts|tests|node_modules)(\/|$)/i.test(reqPath) ||
-    /^\/(package\.json|package-lock\.json|server\.js|vercel\.json|tailwind\.config\.js)$/i.test(reqPath) ||
-    /\.(sql|bak|log|env)$/i.test(reqPath)
+    /^\/(\.env|\.git|\.pgdata|\.vercel|prisma|src|scripts|tests|node_modules)(\/|$)/i.test(normalizedPath) ||
+    /^\/(package\.json|package-lock\.json|server\.js|vercel\.json|tailwind\.config\.js)$/i.test(normalizedPath) ||
+    /\.(sql|bak|log|env)$/i.test(normalizedPath) ||
+    normalizedPath.includes('..')
   ) {
     return res.status(404).send('Not found');
   }
@@ -44,6 +51,11 @@ app.use((req, res, next) => {
   res.locals.grievanceOfficer = {
     name: env.grievanceOfficerName,
     email: env.grievanceOfficerEmail
+  };
+  res.locals.companyRegistration = {
+    cin: env.companyCin,
+    gstin: env.companyGstin,
+    vendorId: env.discomVendorId
   };
   next();
 });

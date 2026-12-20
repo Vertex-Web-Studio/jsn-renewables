@@ -63,7 +63,7 @@ class TelemetrySystem {
 
   initSparkline() {
     const ctx = document.getElementById('telemetrySparkline');
-    if (!ctx) return;
+    if (!ctx || typeof Chart === 'undefined') return;
 
     const initialData = [46.2, 47.1, 47.8, 48.2, 48.5, 48.3, 48.7, 48.9, 48.6, 48.8, 48.72];
     const labels = initialData.map((_, i) => `${i * 2}s ago`);

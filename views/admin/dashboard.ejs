@@ -108,9 +108,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script nonce="<%= typeof cspNonce !== 'undefined' ? cspNonce : '' %>">
-  const series = <%- JSON.stringify(dailySeries) %>;
+  const series = <%- JSON.stringify(dailySeries).replace(/</g, '\\u003c') %>;
   const ctx = document.getElementById('dashTrafficChart');
-  if (ctx) {
+  if (ctx && typeof Chart !== 'undefined') {
     new Chart(ctx, {
       type: 'bar',
       data: {

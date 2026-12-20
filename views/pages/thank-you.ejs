@@ -30,7 +30,7 @@
       <a href="https://wa.me/<%= _tc.waDigits %>" target="_blank" rel="noopener noreferrer" class="py-3.5 px-4 rounded-xl bg-[#008C45] hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
         <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp Desk</span>
       </a>
-      <a href="<%= _tb.isConfigured ? _tb.url : '/brochure' %>" target="<%= _tb.isConfigured ? '_blank' : '_self' %>" data-track-brochure="true" class="py-3.5 px-4 rounded-xl bg-[#F4F6F9] hover:bg-[#EAF6FC] border border-[#E2E8F0] text-[#06265C] text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+      <a href="<%= _tb.isConfigured ? _tb.url : '/brochure' %>" target="<%= _tb.isConfigured ? '_blank' : '_self' %>" <%= _tb.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="py-3.5 px-4 rounded-xl bg-[#F4F6F9] hover:bg-[#EAF6FC] border border-[#E2E8F0] text-[#06265C] text-xs font-bold flex items-center justify-center gap-2 transition-colors">
         <i class="fa-solid fa-file-pdf text-[#FF6900]"></i> <span><%= _tb.label %></span>
       </a>
     </div>
@@ -46,9 +46,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof window.jsnTrackEvent === 'function') {
       window.jsnTrackEvent('generate_lead', {
-        lead_id: '<%= leadId %>',
-        lead_source: '<%= leadSource %>',
-        category: '<%= leadCategory %>',
+        lead_id: <%- JSON.stringify(String(leadId || '')).replace(/</g, '\\u003c') %>,
+        lead_source: <%- JSON.stringify(String(leadSource || 'website')).replace(/</g, '\\u003c') %>,
+        category: <%- JSON.stringify(String(leadCategory || '')).replace(/</g, '\\u003c') %>,
         value: 1
       });
     }

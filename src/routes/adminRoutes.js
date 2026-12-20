@@ -88,6 +88,7 @@ router.get('/projects/new', requireAdminPage, (req, res) => {
 router.get('/projects/:id/edit', requireAdminPage, async (req, res, next) => {
   try {
     const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/projects');
     const project = await prisma.project.findUnique({
       where: { id },
       include: { images: { orderBy: { sortOrder: 'asc' } } }
