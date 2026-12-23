@@ -71,6 +71,7 @@ router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf
 
 // Admin Content, Brochure, SEO/SXO & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
+router.put('/admin/content/social', requireAdminApi, verifyCsrf, contentController.updateSocialLinks);
 router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, brochureUpload.single('brochureFile'), verifyUploadedFiles('pdf'), contentController.uploadBrochure);
 router.put('/admin/seo-sxo', requireAdminApi, verifyCsrf, contentController.updateSeoSxo);
 router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);

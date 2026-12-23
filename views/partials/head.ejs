@@ -2,7 +2,9 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0B2C5C">
   <title><%= title %></title>
   <% const _seo = typeof seoSxo !== 'undefined' && seoSxo ? seoSxo : {}; %>
   <% const _trk = typeof trackingConfig !== 'undefined' && trackingConfig ? trackingConfig : {}; %>
@@ -54,9 +56,9 @@
   <% if (typeof activePage !== 'undefined' && activePage === 'home') { %>
   <link rel="preload" as="image" href="/assets/hero-daylight-bg.jpg" fetchpriority="high">
   <% } %>
-  <link rel="stylesheet" href="/css/tailwind.css?v=20261220j">
+  <link rel="stylesheet" href="/css/tailwind.css?v=20261223a">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/styles.css?v=20261220j">
+  <link rel="stylesheet" href="/css/styles.css?v=20261223a">
   <% if (!_isAdmin) { %>
   <% const _nonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
   <script nonce="<%= _nonce %>">
@@ -67,5 +69,5 @@
   <script src="/js/tracking.js?v=20261220" defer></script>
   <% } %>
 </head>
-<body id="top" class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white overflow-x-hidden">
+<body id="top" class="bg-white text-[#10213F] antialiased selection:bg-[#FF6900] selection:text-white overflow-x-clip">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:bg-[#FF6900] focus:text-white focus:px-4 focus:py-2 rounded-lg focus:font-bold focus:text-xs">Skip to main content</a>

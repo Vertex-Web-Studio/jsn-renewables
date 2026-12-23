@@ -27,6 +27,11 @@
         <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Company Address *</label><input type="text" name="address" required value="<%= content.address %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
       </div>
 
+      <div class="p-3.5 rounded-xl bg-[#EAF6FC] border border-[#BCD9F5] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-[#06265C] font-semibold"><i class="fa-solid fa-share-nodes mr-1.5 text-[#2B7EB5]"></i>Edit LinkedIn, Facebook, Instagram, YouTube &amp; X handles directly in Settings.</span>
+        <a href="/admin/settings#social-links" class="font-bold text-[#D95E12] hover:underline whitespace-nowrap">Manage Social Links &rarr;</a>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E2E8F0]">
         <div><label class="block text-xs font-semibold mb-1">Calculator Yield (kWh / kWp / year)</label><input type="number" name="yieldPerKwYear" value="<%= content.calcConfig?.yieldPerKwYear || 1400 %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>
         <div><label class="block text-xs font-semibold mb-1">Calculator Roof Area (sq.ft / kWp)</label><input type="number" name="sqFtPerKw" value="<%= content.calcConfig?.sqFtPerKw || 100 %>" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-sm"></div>

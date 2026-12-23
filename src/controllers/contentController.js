@@ -1,6 +1,17 @@
 const prisma = require('../config/prisma');
 const { validateContentInput } = require('../validators/contentValidator');
 const { toPublicUploadPath, deleteLocalUpload } = require('../middleware/upload');
+const { SOCIAL_META, sanitizeSocialUrl, buildSocialLinksConfig } = require('../config/seoConfig');
+
+const REMOVED_PHONE_RE = /88820[\s-]*44448/;
+
+function stripRemovedPhone(rawPhone) {
+  const parts = String(rawPhone || '')
+    .split('/')
+    .map((p) => p.trim())
+    .filter((p) => p && !REMOVED_PHONE_RE.test(p));
+  return parts.length ? parts.join(' / ') : '+91 73517 88686';
+}
 
 const DEFAULT_CONTENT = {
   key: 'main',
@@ -10,7 +21,7 @@ const DEFAULT_CONTENT = {
   heroCtaLink: '/contact',
   companyIntro: 'JSN Renewable Energy Private Limited (Ghaziabad, UP) is a DISCOM-approved commercial, industrial, and MW-scale solar EPC contractor serving Haryana, Delhi NCR, Uttar Pradesh, Rajasthan, and Maharashtra.',
   aboutContent: 'We engineer 25-year solar assets backed by PVSyst 3D simulation, ALMM Tier-1 modules, CEIG safety clearances, and full DISCOM net-metering execution.',
-  phone: '+91 73517 88686 / +91 88820 44448',
+  phone: '+91 73517 88686',
   email: 'info@jsnrenewable.com',
   address: 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
   calcConfig: { yieldPerKwYear: 1400, sqFtPerKw: 100 }
@@ -26,7 +37,8 @@ async function getSiteContentSafe() {
   if (contentCache && now < contentCacheExpiresAt) return contentCache;
   try {
     const row = await prisma.websiteContent.findUnique({ where: { key: 'main' } });
-    const resolved = row || DEFAULT_CONTENT;
+    const base = row || DEFAULT_CONTENT;
+    const resolved = { ...base, phone: stripRemovedPhone(base.phone) };
     contentCache = resolved;
     contentCacheExpiresAt = now + CONTENT_CACHE_TTL_MS;
     return resolved;
@@ -81,8 +93,10 @@ async function updateContent(req, res, next) {
       ...(nextSub ? { subsidy: nextSub } : {}),
       ...extraCalc
     };
+    const sanitizedPhone = stripRemovedPhone(check.data.phone);
     const mergedData = {
       ...check.data,
+      phone: sanitizedPhone,
       calcConfig: mergedCalc
     };
 
@@ -237,4 +251,55 @@ async function uploadBrochure(req, res, next) {
   }
 }
 
-module.exports = { DEFAULT_CONTENT, getSiteContentSafe, getContent, updateContent, updateSeoSxo, uploadBrochure, clearContentCache };
+async function updateSocialLinks(req, res, next) {
+  try {
+    const body = req.body || {};
+    const existing = await getSiteContentSafe();
+    const prevCalc = existing?.calcConfig && typeof existing.calcConfig === 'object' ? existing.calcConfig : {};
+
+    const socialLinks = {};
+    for (const meta of SOCIAL_META) {
+      const check = sanitizeSocialUrl(body[meta.key]);
+      if (!check.valid) {
+        return res.status(400).json({ error: `${meta.label} link must be a valid https:// or http:// URL (or leave blank to hide).` });
+      }
+      socialLinks[meta.key] = check.url;
+    }
+
+    const updated = await prisma.websiteContent.upsert({
+      where: { key: 'main' },
+      update: { calcConfig: { ...prevCalc, socialLinks } },
+      create: { key: 'main', ...DEFAULT_CONTENT, calcConfig: { ...prevCalc, socialLinks } }
+    });
+
+    clearContentCache();
+
+    await prisma.adminActivity.create({
+      data: {
+        adminId: req.session.adminId,
+        action: 'UPDATE_SOCIAL_LINKS',
+        entity: 'WebsiteContent',
+        details: `Updated social links (${Object.values(socialLinks).filter(Boolean).length} active)`
+      }
+    });
+
+    return res.json({
+      success: true,
+      socialLinks: buildSocialLinksConfig(updated.calcConfig)
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = {
+  DEFAULT_CONTENT,
+  stripRemovedPhone,
+  getSiteContentSafe,
+  getContent,
+  updateContent,
+  updateSeoSxo,
+  updateSocialLinks,
+  uploadBrochure,
+  clearContentCache
+};

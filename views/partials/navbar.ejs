@@ -1,5 +1,10 @@
 <% const _brochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Brochure', isConfigured: false }; %>
 <% const _contact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
+<% const _navSocial = typeof socialLinks !== 'undefined' && socialLinks && Array.isArray(socialLinks.list) ? socialLinks.list : [
+  { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/', icon: 'fa-brands fa-linkedin-in', hoverClass: 'hover:bg-[#0A66C2]' },
+  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61594714012816', icon: 'fa-brands fa-facebook-f', hoverClass: 'hover:bg-[#1877F2]' },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/jsnrenewable', icon: 'fa-brands fa-instagram', hoverClass: 'hover:bg-[#E4405F]' }
+]; %>
 <header id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-shadow duration-300 bg-white border-b border-[#E2E8F0]">
   <!-- Compact Single-Row Navigation with Social Media -->
   <div class="py-1.5 px-3 sm:px-6 xl:px-10">
@@ -132,12 +137,14 @@
       </nav>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <!-- Social Media Icons inside Compact Header -->
-        <div class="hidden md:flex items-center gap-1 pr-1 border-r border-[#E2E8F0]">
-          <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#009FE3] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
-          <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#009FE3] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://www.instagram.com/jsnrenewable" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-7 h-7 rounded-full bg-[#F4F6F9] hover:bg-[#FF6900] text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="fa-brands fa-instagram"></i></a>
+        <!-- Social Media Icons inside Compact Header (tablet & wide desktop; hidden on tight 1024px laptop row) -->
+        <% if (_navSocial.length > 0) { %>
+        <div class="hidden md:flex lg:hidden xl:flex items-center gap-1 pr-1 border-r border-[#E2E8F0]">
+          <% _navSocial.forEach(s => { %>
+            <a href="<%= s.url %>" target="_blank" rel="noopener noreferrer" aria-label="<%= s.label %>" class="w-7 h-7 rounded-full bg-[#F4F6F9] <%= s.hoverClass %> text-[#06265C] hover:text-white flex items-center justify-center text-[11px] transition-colors"><i class="<%= s.icon %>" aria-hidden="true"></i></a>
+          <% }) %>
         </div>
+        <% } %>
 
         <a href="/contact" class="btn-orange-primary px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 group shadow-md whitespace-nowrap">
           <span>Get a Quote</span>
@@ -151,7 +158,7 @@
   </div>
 </header>
 
-<div id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true" class="fixed inset-0 z-50 bg-white transition-transform duration-300 translate-x-full lg:hidden flex flex-col justify-between p-6 overflow-y-auto">
+<div id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true" class="drawer-safe fixed inset-0 z-[70] bg-white transition-transform duration-300 translate-x-full lg:hidden flex flex-col justify-between px-6 overflow-y-auto overscroll-contain">
   <div>
     <div class="flex items-center justify-between pb-6 border-b border-[#E2E8F0]">
       <img src="/assets/jsn-logo.png" width="145" height="40" alt="JSN Renewable Energy" class="h-10 w-auto object-contain">
@@ -169,11 +176,13 @@
       <a href="/contact" class="mobile-nav-link text-[#10213F] hover:text-[#009FE3]">Contact Us</a>
       <a href="<%= _brochure.isConfigured ? _brochure.url : '/brochure' %>" target="<%= _brochure.isConfigured ? '_blank' : '_self' %>" <%= _brochure.isConfigured ? 'rel="noopener noreferrer"' : '' %> data-track-brochure="true" class="mobile-nav-link text-[#FF6900]"><i class="fa-solid fa-file-pdf mr-1.5"></i><%= _brochure.label %></a>
     </nav>
-    <div class="flex items-center gap-3 pt-2">
-      <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#06265C] flex items-center justify-center"><i class="fa-brands fa-linkedin-in"></i></a>
-      <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#06265C] flex items-center justify-center"><i class="fa-brands fa-facebook-f"></i></a>
-      <a href="https://www.instagram.com/jsnrenewable" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-full bg-[#F4F6F9] text-[#FF6900] flex items-center justify-center"><i class="fa-brands fa-instagram"></i></a>
+    <% if (_navSocial.length > 0) { %>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <% _navSocial.forEach(s => { %>
+        <a href="<%= s.url %>" target="_blank" rel="noopener noreferrer" aria-label="<%= s.label %>" class="w-10 h-10 rounded-full bg-[#F4F6F9] text-[#06265C] <%= s.hoverClass %> hover:text-white flex items-center justify-center transition-colors"><i class="<%= s.icon %>" aria-hidden="true"></i></a>
+      <% }) %>
     </div>
+    <% } %>
   </div>
   <div class="pt-6 border-t border-[#E2E8F0] space-y-2.5">
     <div class="grid grid-cols-2 gap-2">

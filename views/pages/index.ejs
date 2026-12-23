@@ -3,7 +3,7 @@
 <% const _hc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 <% const _hb = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
 
-<section id="hero" class="relative bg-[#EAF6FC] min-h-screen flex items-center pt-16 sm:pt-20 pb-6 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
+<section id="hero" class="hero-viewport relative bg-[#EAF6FC] flex items-center pt-16 sm:pt-20 pb-8 sm:pb-6 px-4 sm:px-8 overflow-x-clip border-b border-[#E2E8F0]">
   <!-- Vibrant Daylight Solar Rooftop & Skyline Background -->
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
     <img src="/assets/hero-daylight-bg.jpg" width="1376" height="768" alt="Rooftop solar power plant installed in Delhi NCR by JSN Renewable Energy" fetchpriority="high" decoding="async" data-parallax="0.16" class="w-full h-[118%] -top-6 relative object-cover object-[68%_72%] md:object-[72%_center] lg:object-right">
@@ -62,24 +62,24 @@
 
         <!-- Elevated 3-Item Benefits Strip with Custom 3D Matching Icons -->
         <div class="w-full max-w-xl bg-white/95 border border-[#E2E8F0] shadow-md rounded-2xl p-2.5 sm:p-3">
-          <div class="grid grid-cols-3 gap-2 divide-x divide-[#E8EEF5]">
-            <div class="flex items-center gap-2.5 px-1 sm:px-2">
-              <div class="icon-medallion icon-medallion-green w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2 divide-x divide-[#E8EEF5]">
+            <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 px-1 sm:px-2">
+              <div class="icon-medallion icon-medallion-green w-9 h-9 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
                 <img src="/assets/icons/clean-energy.jpg" width="44" height="44" alt="Clean Energy" decoding="async" class="w-full h-full object-cover">
               </div>
-              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
+              <div class="min-w-0"><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Clean Energy</div><div class="text-[10px] text-[#64748B] hidden sm:block">Greener Future</div></div>
             </div>
-            <div class="flex items-center gap-2.5 px-2 sm:px-3">
-              <div class="icon-medallion icon-medallion-orange w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+            <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 px-1 sm:px-3">
+              <div class="icon-medallion icon-medallion-orange w-9 h-9 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
                 <img src="/assets/icons/lower-bills.jpg" width="44" height="44" alt="Lower Bills" decoding="async" class="w-full h-full object-cover">
               </div>
-              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
+              <div class="min-w-0"><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">Lower Bills</div><div class="text-[10px] text-[#64748B] hidden sm:block">Save Yearly</div></div>
             </div>
-            <div class="flex items-center gap-2.5 px-2 sm:px-3">
-              <div class="icon-medallion icon-medallion-blue w-10 h-10 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
+            <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 px-1 sm:px-3">
+              <div class="icon-medallion icon-medallion-blue w-9 h-9 sm:w-11 sm:h-11 overflow-hidden flex-shrink-0">
                 <img src="/assets/icons/high-roi.jpg" width="44" height="44" alt="High ROI" decoding="async" class="w-full h-full object-cover">
               </div>
-              <div><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
+              <div class="min-w-0"><div class="text-[11px] sm:text-xs font-bold text-[#0B2C5C] leading-tight">High ROI</div><div class="text-[10px] text-[#64748B] hidden sm:block">25-Yr Asset</div></div>
             </div>
           </div>
         </div>
@@ -119,7 +119,7 @@
               </div>
               <div>
                 <label for="heroLeadCity" class="sr-only">City or State</label>
-                <input id="heroLeadCity" type="text" name="cityState" autocomplete="address-level2" placeholder="City / State (e.g. Ghaziabad)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
+                <input id="heroLeadCity" type="text" name="cityState" autocomplete="address-level2" placeholder="City / State" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
             </div>
 
@@ -134,7 +134,7 @@
               </div>
               <div>
                 <label for="heroLeadBill" class="sr-only">Monthly Bill</label>
-                <input id="heroLeadBill" type="text" name="monthlyBill" inputmode="numeric" placeholder="Monthly Bill (₹, opt.)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3.5 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
+                <input id="heroLeadBill" type="text" name="monthlyBill" inputmode="numeric" placeholder="Monthly Bill (₹)" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] focus:border-[#009FE3] rounded-xl px-3 py-2.5 text-xs text-[#10213F] placeholder:text-[#64748B] focus:outline-none">
               </div>
             </div>
 
@@ -262,28 +262,28 @@
       <div class="lg:col-span-5">
         <div class="bg-white/95 text-[#10213F] rounded-2xl p-5 sm:p-6 shadow-2xl space-y-3">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[#06265C] border-b border-[#E2E8F0] pb-2">Indicative Subsidy Structure</div>
-          <div class="p-3 rounded-xl bg-[#EAF6FC] border border-[#009FE3]/25 flex items-center justify-between gap-3">
-            <div>
+          <div class="p-3 rounded-xl bg-[#EAF6FC] border border-[#009FE3]/25 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+            <div class="min-w-0">
               <div class="text-xs font-bold text-[#06265C]">Central Subsidy (General)</div>
               <div class="text-[11px] text-[#64748B]">1 kW ₹30k · 2 kW ₹60k · 3 kW+ ₹78k</div>
             </div>
-            <div class="text-base sm:text-lg font-extrabold text-[#06265C] whitespace-nowrap">Up to ₹78,000</div>
+            <div class="text-sm sm:text-lg font-extrabold text-[#06265C] whitespace-nowrap">Up to ₹78,000</div>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-[#008C45]/25 flex items-center justify-between gap-3">
-            <div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-[#008C45]/25 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+            <div class="min-w-0">
               <div class="text-xs font-bold text-[#06265C]">UP State Additional Subsidy</div>
               <div class="text-[11px] text-[#64748B]">Combined Central + UP up to ₹1,08,000</div>
             </div>
-            <div class="text-base sm:text-lg font-extrabold text-[#008C45] whitespace-nowrap">+ Up to ₹30,000</div>
+            <div class="text-sm sm:text-lg font-extrabold text-[#008C45] whitespace-nowrap">+ Up to ₹30,000</div>
           </div>
-          <div class="p-3 rounded-xl bg-orange-50 border border-[#FF6900]/25 flex items-center justify-between gap-3">
-            <div>
+          <div class="p-3 rounded-xl bg-orange-50 border border-[#FF6900]/25 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+            <div class="min-w-0">
               <div class="text-xs font-bold text-[#06265C]">Special Category States / UTs</div>
               <div class="text-[11px] text-[#64748B]">1 kW ₹33k · 2 kW ₹66k · 3 kW+ ₹85.8k</div>
             </div>
-            <div class="text-base sm:text-lg font-extrabold text-[#FF6900] whitespace-nowrap">Up to ₹85,800</div>
+            <div class="text-sm sm:text-lg font-extrabold text-[#FF6900] whitespace-nowrap">Up to ₹85,800</div>
           </div>
-          <div class="p-3 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex items-center justify-between text-xs">
+          <div class="p-3 rounded-xl bg-[#F4F6F9] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
             <span class="font-semibold text-[#06265C]">RWA / CHS Society</span>
             <span class="font-extrabold text-[#008C45]">₹18,000 / kW (Up to 500 kW)</span>
           </div>

@@ -1,6 +1,11 @@
 </main>
 <% const _fContact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
 <% const _fBrochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
+<% const _fSocial = typeof socialLinks !== 'undefined' && socialLinks && Array.isArray(socialLinks.list) ? socialLinks.list : [
+  { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/', icon: 'fa-brands fa-linkedin-in', hoverClass: 'hover:bg-[#0A66C2]' },
+  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61594714012816', icon: 'fa-brands fa-facebook-f', hoverClass: 'hover:bg-[#1877F2]' },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/jsnrenewable', icon: 'fa-brands fa-instagram', hoverClass: 'hover:bg-[#E4405F]' }
+]; %>
 <footer class="bg-[#082046] border-t-4 border-[#EA8B4B] pt-14 pb-24 sm:pb-16 px-4 sm:px-8 text-sm text-slate-300">
   <div class="max-w-7xl mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
@@ -10,11 +15,13 @@
         </a>
         <div class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FFBF00]">A new way to power</div>
         <p class="text-sm text-slate-300 leading-relaxed max-w-sm"><%= content.companyIntro %></p>
-        <div class="flex items-center gap-3 pt-1">
-          <a href="https://www.linkedin.com/company/jsn-renewable-energy-private-limited/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#009FE3] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-linkedin-in"></i></a>
-          <a href="https://www.facebook.com/profile.php?id=61594714012816" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#009FE3] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://www.instagram.com/jsnrenewable" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#FF6900] flex items-center justify-center text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+        <% if (_fSocial.length > 0) { %>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <% _fSocial.forEach(s => { %>
+            <a href="<%= s.url %>" target="_blank" rel="noopener noreferrer" aria-label="<%= s.label %>" class="w-9 h-9 rounded-lg bg-white/10 <%= s.hoverClass %> flex items-center justify-center text-white transition-colors"><i class="<%= s.icon %>" aria-hidden="true"></i></a>
+          <% }) %>
         </div>
+        <% } %>
       </div>
 
       <div class="lg:col-span-2 space-y-3.5">
@@ -120,7 +127,7 @@
 </div>
 
 <!-- Website Terms & Privacy Modal -->
-<div id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+<div id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E8F0] shadow-2xl space-y-3 text-xs text-[#10213F]">
     <div class="flex justify-between items-center border-b border-[#E2E8F0] pb-3">
       <h3 id="termsModalTitle" class="text-base font-extrabold text-[#06265C]">Cookie Preferences &amp; Privacy Notice</h3>
@@ -212,7 +219,7 @@
 <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <% } %>
-<script src="/js/main.js?v=20261220f" defer></script>
+<script src="/js/main.js?v=20261223a" defer></script>
 <script src="/js/scrollMotion.js?v=20261220" defer></script>
 </body>
 </html>

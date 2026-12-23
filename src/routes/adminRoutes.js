@@ -5,7 +5,7 @@ const authController = require('../controllers/authController');
 const analyticsService = require('../services/analyticsService');
 const { buildQuestionAnalytics } = require('../controllers/faqController');
 const { getSiteContentSafe } = require('../controllers/contentController');
-const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig } = require('../config/seoConfig');
+const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig, buildSocialLinksConfig, SOCIAL_META } = require('../config/seoConfig');
 
 const router = express.Router();
 
@@ -192,7 +192,9 @@ router.get('/settings', requireAdminPage, async (req, res) => {
     adminSection: 'settings',
     adminName: req.session.adminName || req.session.adminEmail,
     adminEmail: req.session.adminEmail,
-    content
+    content,
+    socialLinks: buildSocialLinksConfig(content?.calcConfig),
+    socialMeta: SOCIAL_META
   });
 });
 

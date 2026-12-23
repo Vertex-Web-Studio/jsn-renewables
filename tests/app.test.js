@@ -454,3 +454,57 @@ test('Regression checks: FAQ subsidy weighting, encoded dotfile block, no TODO l
   assert.ok(!sidebar.includes('SEO / AEO / GEO / SXO'));
   assert.ok(!sidebar.includes('/admin/seo-sxo'));
 });
+
+test('Phone 8882044448 removed everywhere, social links configurable & iOS viewport ready', async () => {
+  const { stripRemovedPhone } = require('../src/controllers/contentController');
+  const { sanitizeSocialUrl, buildSocialLinksConfig } = require('../src/config/seoConfig');
+
+  // 1. Legacy phone number sanitizer works and public pages never expose 8882044448
+  assert.equal(stripRemovedPhone('+91 73517 88686 / +91 88820 44448'), '+91 73517 88686');
+  assert.equal(stripRemovedPhone('+91 8882044448'), '+91 73517 88686');
+  assert.equal(stripRemovedPhone('+91 98111 22233'), '+91 98111 22233');
+
+  for (const p of ['/', '/about', '/services', '/projects', '/contact', '/brochure']) {
+    const res = await request(p);
+    assert.equal(res.status, 200);
+    assert.ok(!/88820[\s-]*44448/.test(res.body), `Removed number still present on ${p}`);
+  }
+
+  // 2. Social link validator & builder honor explicit blanks and reject unsafe schemes
+  assert.equal(sanitizeSocialUrl('https://www.instagram.com/jsnrenewable').valid, true);
+  assert.equal(sanitizeSocialUrl('').valid, true);
+  assert.equal(sanitizeSocialUrl('javascript:alert(1)').valid, false);
+  assert.equal(sanitizeSocialUrl('//evil.com').valid, false);
+  assert.equal(sanitizeSocialUrl('not-a-url').valid, false);
+
+  const defaults = buildSocialLinksConfig({});
+  assert.equal(defaults.list.length, 3);
+
+  const custom = buildSocialLinksConfig({
+    socialLinks: {
+      linkedin: '',
+      facebook: '',
+      instagram: 'https://www.instagram.com/custom',
+      youtube: 'https://www.youtube.com/@custom',
+      twitter: 'https://x.com/custom'
+    }
+  });
+  assert.equal(custom.linkedin, '');
+  assert.deepEqual(custom.list.map((s) => s.key), ['instagram', 'youtube', 'twitter']);
+
+  // 3. Social links admin endpoint requires authentication
+  const unauthSocial = await request('/api/admin/content/social', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ linkedin: 'https://www.linkedin.com/company/test' })
+  });
+  assert.equal(unauthSocial.status, 401);
+
+  // 4. iOS viewport-fit=cover & safe format-detection present on public pages
+  const home = await request('/');
+  assert.ok(home.body.includes('viewport-fit=cover'));
+  assert.ok(home.body.includes('format-detection'));
+  assert.ok(home.body.includes('hero-viewport'));
+  assert.ok(home.body.includes('drawer-safe'));
+  assert.ok(home.body.includes('sameAs'));
+});

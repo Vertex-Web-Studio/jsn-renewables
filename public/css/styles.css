@@ -32,15 +32,63 @@ html {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--pure-white);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--pure-white);
   color: var(--text-primary);
   min-height: 100vh;
+  min-height: 100svh;
   -webkit-font-smoothing: antialiased;
+}
+
+/* iOS Dynamic Viewport & Notch / Home-Indicator Safe Areas */
+.hero-viewport {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.drawer-safe {
+  height: 100vh;
+  height: 100dvh;
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+#mainNavbar {
+  padding-top: env(safe-area-inset-top);
+}
+
+#cookieBanner {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+#floatingQuickCtas {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  right: calc(1rem + env(safe-area-inset-right));
+}
+
+footer {
+  padding-bottom: max(6rem, calc(5.5rem + env(safe-area-inset-bottom)));
+}
+
+/* Prevent iOS Safari auto-zoom on form input focus */
+@supports (-webkit-touch-callout: none) {
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {

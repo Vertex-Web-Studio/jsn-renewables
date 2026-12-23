@@ -2,7 +2,7 @@ const projectService = require('../services/projectService');
 const { getSiteContentSafe } = require('./contentController');
 const { buildClientSolarConfig } = require('../config/solarConfig');
 const { calculateSolarEstimate, fetchPvWattsMonthly } = require('../services/solarCalculatorService');
-const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
+const { buildSeoSxoConfig, buildTrackingConfig, buildBrochureConfig, buildSocialLinksConfig, getBaseUrl, buildStructuredData } = require('../config/seoConfig');
 const { normalizeIndianPhone } = require('../utils/phoneUtils');
 const { SEO_LANDING_PAGES } = require('../data/seoLandingPages');
 const { slugify } = require('../utils/slugify');
@@ -75,7 +75,7 @@ function extractPrimaryContact(content = {}) {
   const e164 = norm.valid ? norm.e164 : '+917351788686';
   const waDigits = norm.valid ? norm.waDigits : '917351788686';
   const display = norm.valid ? `+91 ${norm.digits10.slice(0, 5)} ${norm.digits10.slice(5)}` : '+91 73517 88686';
-  return { e164, waDigits, display, rawPhone: content?.phone || '+91 73517 88686 / +91 88820 44448' };
+  return { e164, waDigits, display, rawPhone: content?.phone || '+91 73517 88686' };
 }
 
 function mapProjectsBySolution(projects = []) {
@@ -101,6 +101,7 @@ function buildPageSeo(req, content, projectStats, opts = {}) {
   const seoSxo = buildSeoSxoConfig(content?.calcConfig);
   const trackingConfig = buildTrackingConfig(content?.calcConfig);
   const brochureConfig = buildBrochureConfig(content?.calcConfig);
+  const socialLinks = buildSocialLinksConfig(content?.calcConfig);
   const primaryContact = extractPrimaryContact(content);
   const baseUrl = getBaseUrl(req, seoSxo);
   const currentPath = opts.canonicalPath || ((req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/');
@@ -118,9 +119,10 @@ function buildPageSeo(req, content, projectStats, opts = {}) {
     pageTitle: opts.pageTitle || '',
     breadcrumbs: opts.breadcrumbs || null,
     serviceSchema: opts.serviceSchema || null,
-    canonicalUrl
+    canonicalUrl,
+    socialLinks
   });
-  return { seoSxo, trackingConfig, brochureConfig, primaryContact, canonicalUrl, ogImageUrl, structuredData };
+  return { seoSxo, trackingConfig, brochureConfig, socialLinks, primaryContact, canonicalUrl, ogImageUrl, structuredData };
 }
 
 async function renderHome(req, res) {

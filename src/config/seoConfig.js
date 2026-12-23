@@ -55,11 +55,59 @@ function getBaseUrl(req, seo) {
   return configured || 'https://jsnrenewable.com';
 }
 
-function buildStructuredData({ req, seo, content, projectStats, faqs = [], project = null, pageTitle = '', breadcrumbs = null, serviceSchema = null, canonicalUrl = '' }) {
+const DEFAULT_SOCIAL_LINKS = {
+  linkedin: 'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/',
+  facebook: 'https://www.facebook.com/profile.php?id=61594714012816',
+  instagram: 'https://www.instagram.com/jsnrenewable',
+  youtube: '',
+  twitter: ''
+};
+
+const SOCIAL_META = [
+  { key: 'linkedin', label: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', hoverClass: 'hover:bg-[#0A66C2]' },
+  { key: 'facebook', label: 'Facebook', icon: 'fa-brands fa-facebook-f', hoverClass: 'hover:bg-[#1877F2]' },
+  { key: 'instagram', label: 'Instagram', icon: 'fa-brands fa-instagram', hoverClass: 'hover:bg-[#E4405F]' },
+  { key: 'youtube', label: 'YouTube', icon: 'fa-brands fa-youtube', hoverClass: 'hover:bg-[#FF0000]' },
+  { key: 'twitter', label: 'X (Twitter)', icon: 'fa-brands fa-x-twitter', hoverClass: 'hover:bg-[#0F172A]' }
+];
+
+function sanitizeSocialUrl(raw) {
+  const s = String(raw || '').trim().slice(0, 300);
+  if (!s) return { valid: true, url: '' };
+  if (/^\/\//.test(s)) return { valid: false, url: '' };
+  if (!/^https?:\/\//i.test(s)) return { valid: false, url: '' };
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return { valid: false, url: '' };
+    return { valid: true, url: parsed.toString() };
+  } catch (_) {
+    return { valid: false, url: '' };
+  }
+}
+
+function buildSocialLinksConfig(dbCalcConfig = {}) {
+  const hasSaved = Boolean(dbCalcConfig && typeof dbCalcConfig === 'object' && dbCalcConfig.socialLinks && typeof dbCalcConfig.socialLinks === 'object');
+  const raw = hasSaved ? dbCalcConfig.socialLinks : DEFAULT_SOCIAL_LINKS;
+  const resolved = {};
+  for (const item of SOCIAL_META) {
+    const candidate = hasSaved ? raw[item.key] : (raw[item.key] ?? DEFAULT_SOCIAL_LINKS[item.key]);
+    const check = sanitizeSocialUrl(candidate);
+    resolved[item.key] = check.valid ? check.url : '';
+  }
+  const list = SOCIAL_META.filter((m) => Boolean(resolved[m.key])).map((m) => ({
+    ...m,
+    url: resolved[m.key]
+  }));
+  return { ...resolved, list };
+}
+
+function buildStructuredData({ req, seo, content, projectStats, faqs = [], project = null, pageTitle = '', breadcrumbs = null, serviceSchema = null, canonicalUrl = '', socialLinks = null }) {
   const baseUrl = getBaseUrl(req, seo);
   const currentPath = (req && req.originalUrl ? req.originalUrl.split('?')[0] : '/') || '/';
   const currentUrl = canonicalUrl || `${baseUrl}${currentPath}`;
   const ogImageUrl = seo.ogImage && seo.ogImage.startsWith('http') ? seo.ogImage : `${baseUrl}${seo.ogImage || '/assets/hero-daylight-bg.jpg'}`;
+  const resolvedSocial = socialLinks || buildSocialLinksConfig(content?.calcConfig);
+  const sameAs = resolvedSocial.list.map((s) => s.url);
 
   const graph = [
     {
@@ -91,11 +139,7 @@ function buildStructuredData({ req, seo, content, projectStats, faqs = [], proje
         { '@type': 'Person', name: 'Vipin Kashyap', jobTitle: 'Managing Director — Strategy & Finance' },
         { '@type': 'Person', name: 'Nishar Alam', jobTitle: 'Managing Director — Engineering & Execution' }
       ],
-      sameAs: [
-        'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/',
-        'https://www.facebook.com/profile.php?id=61594714012816',
-        'https://www.instagram.com/jsnrenewable'
-      ]
+      ...(sameAs.length ? { sameAs } : {})
     },
     {
       '@type': 'WebSite',
@@ -207,6 +251,10 @@ function buildBrochureConfig(dbCalcConfig = {}) {
 
 module.exports = {
   DEFAULT_SEO_SXO,
+  DEFAULT_SOCIAL_LINKS,
+  SOCIAL_META,
+  sanitizeSocialUrl,
+  buildSocialLinksConfig,
   buildSeoSxoConfig,
   buildTrackingConfig,
   buildBrochureConfig,
