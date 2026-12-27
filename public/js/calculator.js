@@ -493,7 +493,7 @@ class SolarCalculator {
   updateWhatsAppLink() {
     if (!this.waBtn || !this.lastResult) return;
     const r = this.lastResult;
-    const waDigits = window.__JSN_CONTACT__?.waDigits || '917351788686';
+    const waDigits = window.__JSN_CONTACT__?.waDigits || '919289044454';
     const name = this.leadForm?.elements?.['name']?.value?.trim() || 'Customer';
     const msg = [
       'Hello JSN Renewable Energy, I would like a Solar Proposal:',

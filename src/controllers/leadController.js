@@ -260,7 +260,7 @@ async function saveNotificationSettings(req, res, next) {
         heroCtaLink: '/contact',
         companyIntro: 'JSN Renewable Energy Private Limited',
         aboutContent: 'Turnkey solar EPC engineering.',
-        phone: '+91 73517 88686',
+        phone: '+91 92890 44454',
         email: 'info@jsnrenewable.com',
         address: 'Plot No - C, Khasra No. 1371, Noor Nagar, Meerut Road Ghaziabad 201001',
         calcConfig: nextCalc

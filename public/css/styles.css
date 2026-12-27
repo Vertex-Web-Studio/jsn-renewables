@@ -73,7 +73,7 @@ body {
 }
 
 footer {
-  padding-bottom: max(6rem, calc(5.5rem + env(safe-area-inset-bottom)));
+  padding-bottom: max(7rem, calc(6.5rem + env(safe-area-inset-bottom)));
 }
 
 /* Prevent iOS Safari auto-zoom on form input focus */

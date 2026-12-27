@@ -88,7 +88,8 @@
         <div class="space-y-1.5 text-xs sm:text-sm">
           <div class="font-extrabold text-[#06265C] text-base">JSN Renewable Energy Private Limited</div>
           <div class="text-[#64748B]"><strong>Head Office:</strong> <%= content.address %></div>
-          <div class="text-[#64748B]"><strong>Direct Desk:</strong> <%= content.phone %> &bull; <span class="select-all text-[#009FE3] font-semibold"><%= String(content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></span></div>
+          <% const _aEmail = String(content.email || 'info@jsnrenewable.com').trim(); %>
+          <div class="text-[#64748B]"><strong>Direct Desk:</strong> <%= content.phone %> &bull; <a href="mailto:<%= _aEmail %>" class="text-[#009FE3] font-semibold hover:underline"><%= _aEmail %></a></div>
         </div>
         <a href="/contact" class="btn-orange-primary px-6 py-3 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap text-center">Schedule Director Consultation →</a>
       </div>

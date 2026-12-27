@@ -1,6 +1,7 @@
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
-<% const _bc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
+<% const _bc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+919289044454', waDigits: '919289044454', display: '+91 92890 44454' }; %>
+<% const _bEmail = String(content.email || 'info@jsnrenewable.com').trim(); %>
 
 <section class="pt-28 pb-14 px-4 sm:px-8 bg-[#06265C] text-white text-center">
   <div class="max-w-3xl mx-auto space-y-3">
@@ -27,7 +28,7 @@
       </div>
       <div class="text-xs text-[#64748B] sm:text-right">
         <div><%= content.address %></div>
-        <div class="font-semibold text-[#06265C]"><%= content.phone %> &bull; <%= String(content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></div>
+        <div class="font-semibold text-[#06265C]"><%= content.phone %> &bull; <a href="mailto:<%= _bEmail %>" class="hover:underline"><%= _bEmail %></a></div>
       </div>
     </div>
 

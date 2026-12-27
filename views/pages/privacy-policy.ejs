@@ -74,7 +74,8 @@
         <li><strong>Grievance Officer:</strong> <%= _go.name %></li>
         <li><strong>Entity:</strong> JSN Renewable Energy Private Limited</li>
         <li><strong>Address:</strong> <%= content.address %></li>
-        <li><strong>Email:</strong> <span class="select-all"><%= String(_go.email || content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></span> &bull; <a href="/contact" class="text-[#06265C] font-bold underline">Submit via Contact Form</a></li>
+        <% const _pEmail = String(_go.email || content.email || 'info@jsnrenewable.com').trim(); %>
+        <li><strong>Email:</strong> <a href="mailto:<%= _pEmail %>" class="text-[#06265C] font-semibold hover:underline"><%= _pEmail %></a> &bull; <a href="/contact" class="text-[#06265C] font-bold underline">Submit via Contact Form</a></li>
       </ul>
     </div>
   </div>

@@ -70,12 +70,16 @@ async function estimateSolarApi(req, res, next) {
 }
 
 function extractPrimaryContact(content = {}) {
-  const firstSegment = String(content?.phone || '+91 73517 88686').split('/')[0].trim();
-  const norm = normalizeIndianPhone(firstSegment);
-  const e164 = norm.valid ? norm.e164 : '+917351788686';
-  const waDigits = norm.valid ? norm.waDigits : '917351788686';
-  const display = norm.valid ? `+91 ${norm.digits10.slice(0, 5)} ${norm.digits10.slice(5)}` : '+91 73517 88686';
-  return { e164, waDigits, display, rawPhone: content?.phone || '+91 73517 88686' };
+  const raw = String(content?.phone || '+91 92890 44454');
+  const segments = raw.split(/[,/|;\n]+/).map((s) => s.trim()).filter(Boolean);
+  // Prefer direct Call/WhatsApp number 9289044454 when listed, otherwise first valid Indian mobile
+  const preferred = segments.find((s) => normalizeIndianPhone(s).digits10 === '9289044454');
+  const firstValid = segments.map((s) => normalizeIndianPhone(s)).find((n) => n.valid);
+  const norm = preferred ? normalizeIndianPhone(preferred) : (firstValid || { valid: false });
+  const e164 = norm.valid ? norm.e164 : '+919289044454';
+  const waDigits = norm.valid ? norm.waDigits : '919289044454';
+  const display = norm.valid ? `+91 ${norm.digits10.slice(0, 5)} ${norm.digits10.slice(5)}` : '+91 92890 44454';
+  return { e164, waDigits, display, rawPhone: raw };
 }
 
 function mapProjectsBySolution(projects = []) {

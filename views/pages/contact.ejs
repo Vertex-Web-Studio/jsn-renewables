@@ -1,6 +1,7 @@
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
-<% const _cc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
+<% const _cc = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+919289044454', waDigits: '919289044454', display: '+91 92890 44454' }; %>
+<% const _cEmail = String(content.email || 'info@jsnrenewable.com').trim(); %>
 
 <section class="pt-28 pb-14 px-4 sm:px-8 bg-[#06265C] text-white text-center">
   <div class="max-w-4xl mx-auto space-y-3">
@@ -25,7 +26,7 @@
         </div>
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#008C45] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
-          <div><div class="font-bold text-[#10213F]">Email</div><div class="text-[#64748B] select-all"><%= String(content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></div></div>
+          <div><div class="font-bold text-[#10213F]">Email</div><a href="mailto:<%= _cEmail %>" class="text-[#64748B] hover:text-[#FF6900] hover:underline break-all"><%= _cEmail %></a></div>
         </div>
       </div>
       <div class="flex flex-wrap gap-2.5">

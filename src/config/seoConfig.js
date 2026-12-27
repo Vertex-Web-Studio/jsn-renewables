@@ -57,8 +57,8 @@ function getBaseUrl(req, seo) {
 
 const DEFAULT_SOCIAL_LINKS = {
   linkedin: 'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/',
-  facebook: 'https://www.facebook.com/profile.php?id=61594714012816',
-  instagram: 'https://www.instagram.com/jsnrenewable',
+  facebook: 'https://www.facebook.com/share/1MGiVXJn8t/',
+  instagram: 'https://www.instagram.com/jsnrenewable?utm_source=qr&cnvx=MWNmNjNoc25ncWozcA==',
   youtube: '',
   twitter: ''
 };
@@ -119,7 +119,7 @@ function buildStructuredData({ req, seo, content, projectStats, faqs = [], proje
       logo: `${baseUrl}/assets/jsn-logo.png`,
       image: ogImageUrl,
       description: seo.aeoSummary,
-      telephone: content?.phone || '+91-7351788686',
+      telephone: content?.phone || '+91-9289044454',
       email: content?.email || 'info@jsnrenewable.com',
       address: {
         '@type': 'PostalAddress',

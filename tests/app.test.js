@@ -57,7 +57,7 @@ test('Updated header, instant form, review removal, brochure & tracking hooks ar
   assert.ok(home.body.includes('id="instantLeadForm"'));
   assert.ok(!home.body.includes('cycleHeroReview'));
   assert.ok(!home.body.includes('James Carter'));
-  assert.ok(home.body.includes('7351788686'));
+  assert.ok(home.body.includes('9289044454'));
   assert.ok(home.body.includes('/js/tracking.js'));
 
   const brochureApi = await request('/api/admin/content/brochure', { method: 'POST' });
@@ -460,15 +460,22 @@ test('Phone 8882044448 removed everywhere, social links configurable & iOS viewp
   const { sanitizeSocialUrl, buildSocialLinksConfig } = require('../src/config/seoConfig');
 
   // 1. Legacy phone number sanitizer works and public pages never expose 8882044448
-  assert.equal(stripRemovedPhone('+91 73517 88686 / +91 88820 44448'), '+91 73517 88686');
-  assert.equal(stripRemovedPhone('+91 8882044448'), '+91 73517 88686');
+  assert.equal(stripRemovedPhone('+91 92890 44454 / +91 88820 44448'), '+91 92890 44454');
+  assert.equal(stripRemovedPhone('+91 8882044448'), '+91 92890 44454');
   assert.equal(stripRemovedPhone('+91 98111 22233'), '+91 98111 22233');
 
   for (const p of ['/', '/about', '/services', '/projects', '/contact', '/brochure']) {
     const res = await request(p);
     assert.equal(res.status, 200);
     assert.ok(!/88820[\s-]*44448/.test(res.body), `Removed number still present on ${p}`);
+    assert.ok(!res.body.includes('[at]'), `Obfuscated email [at] still present on ${p}`);
   }
+  const contactPage = await request('/contact');
+  assert.ok(contactPage.body.includes('tel:+919289044454'));
+  assert.ok(contactPage.body.includes('https://wa.me/919289044454'));
+  assert.ok(contactPage.body.includes('mailto:info@jsnrenewable.com'));
+  assert.ok(contactPage.body.includes('https://www.facebook.com/share/1MGiVXJn8t/'));
+  assert.ok(contactPage.body.includes('https://www.instagram.com/jsnrenewable?utm_source=qr&amp;cnvx=MWNmNjNoc25ncWozcA=='));
 
   // 2. Social link validator & builder honor explicit blanks and reject unsafe schemes
   assert.equal(sanitizeSocialUrl('https://www.instagram.com/jsnrenewable').valid, true);

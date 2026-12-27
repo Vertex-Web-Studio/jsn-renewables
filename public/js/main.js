@@ -299,7 +299,7 @@ function initCommandPalette() {
     { title: 'Commissioned Projects & Case Studies', cat: 'Portfolio', desc: 'Explore commissioned solar plants across Haryana, UP, Rajasthan & Maharashtra', link: '/projects' },
     { title: 'About JSN Renewable Energy', cat: 'Company', desc: 'Leadership (Nishar Alam & Vipin Kashyap), Ghaziabad HQ & 25-year warranty', link: '/about' },
     { title: 'Download Solar Brochure', cat: 'Action', desc: 'Ready-to-view solar EPC profile & brochure', link: '/brochure' },
-    { title: 'Contact Us & Head Office', cat: 'Contact', desc: 'Meerut Road Ghaziabad HQ • +91 73517 88686 • info@jsnrenewable.com', link: '/contact' }
+    { title: 'Contact Us & Head Office', cat: 'Contact', desc: 'Meerut Road Ghaziabad HQ • +91 92890 44454 • info@jsnrenewable.com', link: '/contact' }
   ];
 
   function renderFilteredItems(query) {
@@ -469,7 +469,7 @@ function initContactForm() {
 
   const syncWhatsAppLink = () => {
     if (!waBtn) return;
-    const waDigits = window.__JSN_CONTACT__?.waDigits || '917351788686';
+    const waDigits = window.__JSN_CONTACT__?.waDigits || '919289044454';
     const name = form.elements['name']?.value?.trim() || 'Customer';
     const clean10 = window.normalizeInPhoneDigits(form.elements['phone']?.value || '');
     const cityState = form.elements['cityState']?.value?.trim() || 'India';

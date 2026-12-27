@@ -1,12 +1,13 @@
 </main>
-<% const _fContact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+917351788686', waDigits: '917351788686', display: '+91 73517 88686' }; %>
+<% const _fContact = typeof primaryContact !== 'undefined' && primaryContact ? primaryContact : { e164: '+919289044454', waDigits: '919289044454', display: '+91 92890 44454' }; %>
 <% const _fBrochure = typeof brochureConfig !== 'undefined' && brochureConfig ? brochureConfig : { url: '', label: 'Company Brochure', isConfigured: false }; %>
 <% const _fSocial = typeof socialLinks !== 'undefined' && socialLinks && Array.isArray(socialLinks.list) ? socialLinks.list : [
   { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/jsn-renewable-energy-private-limited/', icon: 'fa-brands fa-linkedin-in', hoverClass: 'hover:bg-[#0A66C2]' },
-  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61594714012816', icon: 'fa-brands fa-facebook-f', hoverClass: 'hover:bg-[#1877F2]' },
-  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/jsnrenewable', icon: 'fa-brands fa-instagram', hoverClass: 'hover:bg-[#E4405F]' }
+  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/share/1MGiVXJn8t/', icon: 'fa-brands fa-facebook-f', hoverClass: 'hover:bg-[#1877F2]' },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/jsnrenewable?utm_source=qr&cnvx=MWNmNjNoc25ncWozcA==', icon: 'fa-brands fa-instagram', hoverClass: 'hover:bg-[#E4405F]' }
 ]; %>
-<footer class="bg-[#082046] border-t-4 border-[#EA8B4B] pt-14 pb-24 sm:pb-16 px-4 sm:px-8 text-sm text-slate-300">
+<% const _fEmail = String(content.email || 'info@jsnrenewable.com').trim(); %>
+<footer class="bg-[#082046] border-t-4 border-[#EA8B4B] pt-14 pb-28 sm:pb-16 px-4 sm:px-8 text-sm text-slate-300">
   <div class="max-w-7xl mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
       <div class="lg:col-span-4 space-y-4">
@@ -69,7 +70,7 @@
           <div class="flex items-start gap-2.5">
             <i class="fa-solid fa-envelope text-[#009FE3] mt-0.5 flex-shrink-0" aria-hidden="true"></i>
             <div class="min-w-0 leading-snug">
-              <div class="select-all text-slate-200 break-words"><%= String(content.email || 'info@jsnrenewable.com').replace('@', ' [at] ') %></div>
+              <a href="mailto:<%= _fEmail %>" class="text-slate-200 hover:text-white hover:underline break-all block"><%= _fEmail %></a>
               <a href="/contact" class="text-xs font-semibold text-[#FFBF00] hover:underline whitespace-nowrap">Send Inquiry via Contact Form &rarr;</a>
             </div>
           </div>
@@ -98,7 +99,7 @@
 
     <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
       <div>&copy; 2026 JSN Renewable Energy Private Limited. All rights reserved. &bull; <span class="text-slate-200 font-semibold">A new way to power</span></div>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2 pr-0 sm:pr-0">
         <a href="/privacy-policy" class="text-slate-300 hover:text-[#FF6900] underline">Privacy Policy</a>
         <a href="/terms" class="text-slate-300 hover:text-[#FF6900] underline">Terms</a>
         <button type="button" data-open-terms="true" class="text-slate-300 hover:text-[#FF6900] underline">Cookie Preferences</button>
@@ -219,7 +220,7 @@
 <% if (typeof turnstileSiteKey !== 'undefined' && turnstileSiteKey) { %>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <% } %>
-<script src="/js/main.js?v=20261223a" defer></script>
+<script src="/js/main.js?v=20261227a" defer></script>
 <script src="/js/scrollMotion.js?v=20261220" defer></script>
 </body>
 </html>
