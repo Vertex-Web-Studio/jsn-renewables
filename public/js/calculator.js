@@ -36,6 +36,9 @@ class SolarCalculator {
     this.tariffRateInput = document.getElementById('calcTariffRate');
     this.exportTariffInput = document.getElementById('calcExportTariff');
     this.selfRatioInput = document.getElementById('calcSelfRatio');
+    this.spaceTypeSelect = document.getElementById('calcSpaceType');
+    this.spaceUnitSelect = document.getElementById('calcSpaceUnit');
+    this.spaceCardLabelOut = document.getElementById('calcSpaceCardLabel');
     this.roofAreaInput = document.getElementById('calcRoofAreaInput');
 
     this.standardBox = document.getElementById('calcStandardCapacityBox');
@@ -166,6 +169,8 @@ class SolarCalculator {
     this.exportTariffInput?.addEventListener('input', () => this.updateCalculation());
     this.selfRatioInput?.addEventListener('input', () => this.updateCalculation());
     this.roofAreaInput?.addEventListener('input', () => this.updateCalculation());
+    this.spaceTypeSelect?.addEventListener('change', () => this.updateCalculation());
+    this.spaceUnitSelect?.addEventListener('change', () => this.updateCalculation());
 
     this.capacityInput.addEventListener('input', () => this.updateCalculation());
     this.capMinusBtn?.addEventListener('click', () => {
@@ -335,17 +340,51 @@ class SolarCalculator {
     const dailyGenKWh = (annualGenKWh / 365).toFixed(1);
 
     const panelWattage = Number(this.config.panelWattageWp) || 550;
-    const sqFtPerKw = Number(this.config.sqFtPerKw) || 95;
+    const baseSqFtPerKw = Number(this.config.sqFtPerKw) || 95;
+    const spaceType = this.spaceTypeSelect?.value === 'ground' ? 'ground' : 'rooftop';
+    const spaceLabel = spaceType === 'ground' ? 'Ground' : 'Rooftop';
+    const spaceUnit = this.spaceUnitSelect?.value || 'sqft';
+    const unitToSqFt = spaceUnit === 'sqm' ? 10.7639 : spaceUnit === 'gaj' ? 9 : 1;
+    const sqFtPerKw = spaceType === 'ground' ? Math.max(125, baseSqFtPerKw + 25) : baseSqFtPerKw;
     const panelCount = Math.max(1, Math.ceil((capacityKw * 1000) / panelWattage));
     const requiredSqFt = Math.round(capacityKw * sqFtPerKw);
-    const availSqFt = parseFloat(this.roofAreaInput?.value || '0');
+    const rawSpaceVal = Math.max(0, parseFloat(this.roofAreaInput?.value || '0') || 0);
+    const availSqFt = Math.round(rawSpaceVal * unitToSqFt);
+    const maxFitKw = availSqFt > 0 ? Math.max(0.5, Math.floor((availSqFt / sqFtPerKw) * 10) / 10) : null;
+    const smartRecKw = maxFitKw !== null ? Math.min(recommendedKw, maxFitKw) : recommendedKw;
+    if (this.recommendedBadge) {
+      this.recommendedBadge.textContent = maxFitKw !== null
+        ? `(Rec: ${smartRecKw} kW · ${spaceLabel} max ${maxFitKw} kW)`
+        : `(Rec: ${recommendedKw} kW)`;
+    }
+    if (this.spaceCardLabelOut) {
+      this.spaceCardLabelOut.textContent = `Panels & ${spaceLabel} Space`;
+    }
     if (this.roofWarningOut) {
+      this.roofWarningOut.textContent = '';
       if (availSqFt > 0 && availSqFt < requiredSqFt) {
-        const maxFitKw = Math.max(0.5, (availSqFt / sqFtPerKw)).toFixed(1);
-        this.roofWarningOut.textContent = `Note: ${capacityKw} kW needs ~${requiredSqFt.toLocaleString('en-IN')} sq.ft; your entered ${availSqFt.toLocaleString('en-IN')} sq.ft fits ~${maxFitKw} kW.`;
-        this.roofWarningOut.classList.remove('hidden');
+        const fitBtnKw = Math.max(1, Math.floor(maxFitKw));
+        this.roofWarningOut.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold leading-snug flex flex-wrap items-center justify-between gap-2';
+        const txt = document.createElement('span');
+        txt.textContent = `${capacityKw} kW needs ~${requiredSqFt.toLocaleString('en-IN')} sq.ft; your ${spaceLabel.toLowerCase()} (~${availSqFt.toLocaleString('en-IN')} sq.ft) fits up to ${maxFitKw} kW.`;
+        this.roofWarningOut.appendChild(txt);
+        if (!isRwa && fitBtnKw >= 1 && fitBtnKw !== capacityKw) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-[#06265C] text-white text-[10px] font-bold cursor-pointer whitespace-nowrap';
+          btn.textContent = `Use ${fitBtnKw} kW`;
+          btn.addEventListener('click', () => {
+            this.capacityInput.value = fitBtnKw;
+            this.updateCalculation();
+          });
+          this.roofWarningOut.appendChild(btn);
+        }
+      } else if (availSqFt > 0) {
+        const freeSqFt = Math.max(0, availSqFt - requiredSqFt);
+        this.roofWarningOut.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-semibold leading-snug';
+        this.roofWarningOut.textContent = `✓ Fits your ${spaceLabel.toLowerCase()} (~${availSqFt.toLocaleString('en-IN')} sq.ft) — uses ~${requiredSqFt.toLocaleString('en-IN')} sq.ft (~${freeSqFt.toLocaleString('en-IN')} sq.ft spare, max ${maxFitKw} kW).`;
       } else {
-        this.roofWarningOut.classList.add('hidden');
+        this.roofWarningOut.className = 'hidden';
       }
     }
 
@@ -400,7 +439,7 @@ class SolarCalculator {
 
     if (this.capacityBadge) this.capacityBadge.textContent = `${capacityKw} kW`;
     if (this.selectedCatOut) this.selectedCatOut.textContent = cat.label;
-    if (this.systemSizeOut) this.systemSizeOut.textContent = `${capacityKw} kW (Rec: ${recommendedKw} kW)`;
+    if (this.systemSizeOut) this.systemSizeOut.textContent = `${capacityKw} kW (Rec: ${smartRecKw} kW)`;
     if (this.monthlyConsumptionOut) this.monthlyConsumptionOut.textContent = `${monthlyConsumptionKWh.toLocaleString('en-IN')} kWh/mo`;
     if (this.fixedChargeNoteOut) this.fixedChargeNoteOut.textContent = `Fixed charge ₹${fixedCharge.toLocaleString('en-IN')}/mo remains`;
     if (this.dailyGenOut) this.dailyGenOut.textContent = `${dailyGenKWh} kWh`;
@@ -457,6 +496,9 @@ class SolarCalculator {
       category: cat.label,
       state: stateName,
       capacityKw,
+      spaceLabel,
+      availSqFt,
+      requiredSqFt,
       grossCost: this.formatINR(grossCost),
       subsidy: subsidyInfo.amount > 0 ? this.formatINR(subsidyInfo.amount) : '₹0 (Not Applicable)',
       netCost: this.formatINR(netCost)
@@ -501,6 +543,7 @@ class SolarCalculator {
       `Category: ${r.category}`,
       `State: ${r.state}`,
       `Capacity: ${r.capacityKw} kW`,
+      `Install Area: ${r.spaceLabel}${r.availSqFt > 0 ? ` (~${r.availSqFt.toLocaleString('en-IN')} sq.ft avail., needs ~${r.requiredSqFt.toLocaleString('en-IN')} sq.ft)` : ` (~${r.requiredSqFt.toLocaleString('en-IN')} sq.ft req.)`}`,
       `Est. Cost: ${r.grossCost}`,
       `Est. Subsidy: ${r.subsidy}`,
       `Est. Net Investment: ${r.netCost}`
@@ -554,7 +597,7 @@ class SolarCalculator {
           phone: `+91${phoneDigits}`,
           email,
           cityState: r.state,
-          requirement: `${r.category} | ${r.capacityKw} kW | Cost: ${r.grossCost} | Subsidy: ${r.subsidy}`,
+          requirement: `${r.category} | ${r.capacityKw} kW | ${r.spaceLabel}${r.availSqFt > 0 ? ` ${r.availSqFt} sq.ft` : ''} | Cost: ${r.grossCost} | Subsidy: ${r.subsidy}`,
           monthlyBill: `${r.capacityKw} kW`,
           website,
           turnstileToken,

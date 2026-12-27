@@ -343,8 +343,32 @@
             Ghaziabad / Lucknow &bull; 5.05 Peak Sun Hrs
           </div>
 
+          <!-- Available Roof / Ground Space Sizing -->
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-5">
+              <label for="calcSpaceType" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">Install Area</label>
+              <select id="calcSpaceType" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-2.5 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+                <option value="rooftop" selected>Rooftop</option>
+                <option value="ground">Ground</option>
+              </select>
+            </div>
+            <div class="col-span-4">
+              <label for="calcRoofAreaInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">Space Size</label>
+              <input type="number" id="calcRoofAreaInput" min="0" max="5000000" step="10" placeholder="e.g. 500" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-2.5 py-2.5 text-xs font-bold text-[#06265C] focus:outline-none focus:border-[#009FE3]">
+            </div>
+            <div class="col-span-3">
+              <label for="calcSpaceUnit" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">Unit</label>
+              <select id="calcSpaceUnit" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-2 py-2.5 text-xs font-medium text-[#10213F] focus:outline-none focus:border-[#009FE3]">
+                <option value="sqft" selected>sq.ft</option>
+                <option value="sqm">sq.m</option>
+                <option value="gaj">Gaj</option>
+              </select>
+            </div>
+          </div>
+          <div id="calcRoofWarning" class="hidden p-2.5 rounded-xl border text-[11px] font-semibold leading-snug flex flex-wrap items-center justify-between gap-2"></div>
+
           <% const _est = typeof defaultEstimate !== 'undefined' && defaultEstimate ? defaultEstimate : null; %>
-          <!-- Standard Capacity Control -->
+          <!-- Standard Capacity Control (clean stepper + 4 quick-picks) -->
           <div id="calcStandardCapacityBox" class="space-y-2">
             <div class="flex justify-between items-center text-xs">
               <span class="font-semibold text-[#64748B]">Solar Capacity (kW) <span id="calcRecommendedBadge" class="text-[#008C45] font-bold ml-1">(Rec: <%= _est ? _est.sizing.recommendedCapacityKw : '3.2' %> kW)</span></span>
@@ -355,9 +379,9 @@
               <input type="number" id="calcCapacityInput" min="1" max="5000" step="1" value="3" class="w-full bg-[#F4F6F9] border border-[#E2E8F0] rounded-xl px-3 py-2 text-center text-sm font-extrabold text-[#06265C]">
               <button type="button" id="calcCapPlus" aria-label="Increase 1 kW" class="w-10 h-10 rounded-xl bg-[#F4F6F9] hover:bg-[#EAF6FC] border border-[#E2E8F0] text-[#06265C] font-extrabold text-base cursor-pointer">+</button>
             </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <% [1,2,3,4,5,6,7,8,9,10].forEach(kw => { %>
-                <button type="button" data-cap-preset="<%= kw %>" class="calc-cap-preset py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] font-bold text-[#10213F] hover:border-[#009FE3] cursor-pointer"><%= kw %> kW</button>
+            <div class="grid grid-cols-4 gap-2">
+              <% [2, 3, 5, 10].forEach(kw => { %>
+                <button type="button" data-cap-preset="<%= kw %>" class="calc-cap-preset py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] font-bold text-[#10213F] hover:border-[#009FE3] cursor-pointer transition-colors"><%= kw %> kW</button>
               <% }) %>
             </div>
           </div>
@@ -402,7 +426,7 @@
               <div id="calcMonthlyGen" class="text-[10px] text-[#64748B]"><%= _est ? '~' + _est.generation.monthlyKwh.toLocaleString('en-IN') + ' kWh/mo avg' : '~380 kWh/mo avg' %></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#FAFCFF] border border-[#E2E8F0]">
-              <div class="text-[11px] text-[#64748B] font-semibold">Panels &amp; Roof Space</div>
+              <div id="calcSpaceCardLabel" class="text-[11px] text-[#64748B] font-semibold">Panels &amp; Rooftop Space</div>
               <div id="calcPanelCount" class="text-base sm:text-lg font-extrabold text-[#06265C] mt-0.5"><%= _est ? _est.sizing.panelCount + ' Units' : '6 Units' %></div>
               <div id="calcRoofUsed" class="text-[10px] text-[#64748B]"><%= _est ? '~' + _est.sizing.requiredAreaSqFt.toLocaleString('en-IN') + ' sq.ft (550 Wp)' : '~300 sq.ft (550 Wp)' %></div>
             </div>
@@ -804,5 +828,5 @@
   </div>
 </section>
 
-<script src="/js/calculator.js?v=20261227a" defer></script>
+<script src="/js/calculator.js?v=20261227s" defer></script>
 <%- include('../partials/footer') %>
