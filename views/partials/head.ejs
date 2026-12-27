@@ -62,9 +62,15 @@
   <link rel="stylesheet" href="/css/productionUpgrades.css?v=20261227q">
   <% const _themeNonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
   <script nonce="<%= _themeNonce %>">
-    try { if (localStorage.getItem('jsn_theme') === 'dark') document.documentElement.classList.add('jsn-dark'); } catch (_) {}
+    try {
+      var _savedTheme = localStorage.getItem('jsn_theme');
+      var _sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (_savedTheme === 'dark' || (!_savedTheme && _sysDark)) {
+        document.documentElement.classList.add('jsn-dark');
+      }
+    } catch (_) {}
   </script>
-  <script src="/js/uiFeedback.js?v=20261227p" defer></script>
+  <script src="/js/uiFeedback.js?v=20261227r" defer></script>
   <% if (!_isAdmin) { %>
   <% const _nonce = typeof cspNonce !== 'undefined' ? cspNonce : ''; %>
   <script nonce="<%= _nonce %>">

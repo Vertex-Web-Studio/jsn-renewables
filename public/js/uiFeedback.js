@@ -152,6 +152,21 @@
       window.jsnToast(nextDark ? 'Dark mode enabled' : 'Light mode enabled', { type: 'info', duration: 2200 });
     });
 
+    // Automatically follow device light/dark preference when user has not set a manual override
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const applySystemIfAuto = (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem('jsn_theme'); } catch (_) {}
+        if (!saved) {
+          root.classList.toggle('jsn-dark', Boolean(e.matches));
+          syncButtons();
+        }
+      };
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', applySystemIfAuto);
+      else if (typeof mq.addListener === 'function') mq.addListener(applySystemIfAuto);
+    }
+
     syncButtons();
   }
 
