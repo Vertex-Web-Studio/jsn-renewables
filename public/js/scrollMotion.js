@@ -72,11 +72,11 @@
     }
   }
 
-  // Auto-stagger children inside .reveal-stagger containers
+  // Subtle stagger children inside .reveal-stagger containers (snappy editorial cadence)
   document.querySelectorAll('.reveal-stagger').forEach((group) => {
     const items = group.querySelectorAll('.reveal-up');
     items.forEach((item, idx) => {
-      item.style.setProperty('--reveal-delay', `${Math.min(idx * 85, 425)}ms`);
+      item.style.setProperty('--reveal-delay', `${Math.min(idx * 35, 140)}ms`);
     });
   });
 

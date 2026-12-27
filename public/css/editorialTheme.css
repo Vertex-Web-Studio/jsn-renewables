@@ -1,0 +1,285 @@
+/* ==========================================================================
+   JSN Renewable Energy — Handcrafted Editorial Redesign Layer
+   Isolated in one file & one commit so it can be reverted independently.
+   Palette: Deep Architectural Navy #0F2342 · Burnt Terracotta #D9621F
+            Warm Off-White Canvas #F9F8F6 · Crisp Hairline #DDE2EA
+   ========================================================================== */
+
+:root {
+  --ed-navy: #0F2342;
+  --ed-navy-deep: #0B1B33;
+  --ed-accent: #D9621F;
+  --ed-accent-hover: #BE5115;
+  --ed-teal: #1E6B52;
+  --ed-steel: #2E6C94;
+
+  --ed-canvas: #F9F8F6;
+  --ed-surface: #FFFFFF;
+  --ed-surface-alt: #F2F4F7;
+  --ed-border: #DDE2EA;
+  --ed-border-strong: #C5CDD8;
+
+  --ed-ink: #0F1E36;
+  --ed-ink-secondary: #475569;
+  --ed-ink-muted: #64748B;
+
+  --ed-radius: 0.75rem;
+  --ed-radius-sm: 0.5rem;
+  --ed-shadow-whisper: 0 1px 2px rgba(15, 35, 66, 0.04), 0 10px 26px -14px rgba(15, 35, 66, 0.08);
+  --ed-shadow-card-hover: 0 4px 12px rgba(15, 35, 66, 0.06), 0 16px 32px -18px rgba(15, 35, 66, 0.14);
+}
+
+/* Global Editorial Base & Typographic Craft */
+body {
+  background-color: var(--ed-canvas);
+  color: var(--ed-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.024em;
+}
+
+/* Tabular numerals for aligned kW, ₹, % and engineering specs */
+[data-count-target],
+#calcGrossCost,
+#calcSubsidyValue,
+#calcNetCost,
+#calcAnnualGen,
+#calcMonthlySavings,
+#calcAnnualSavings,
+#calcPaybackPeriod,
+#calcCapacityInput,
+.ed-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Hairline Card System (replaces heavy floating shadow-2xl/lg soup) */
+.solar-card,
+.glass-card {
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
+  border-radius: var(--ed-radius);
+  box-shadow: var(--ed-shadow-whisper);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.solar-card:hover,
+.glass-card:hover {
+  border-color: var(--ed-border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--ed-shadow-card-hover);
+}
+
+/* Crisp Editorial Button Transitions (150–200ms, grounded elevation) */
+.btn-orange-primary,
+.btn-powder-orange {
+  background: var(--ed-accent);
+  color: #FFFFFF;
+  border: 1px solid #C25316;
+  box-shadow: 0 2px 6px rgba(217, 98, 31, 0.22);
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.btn-orange-primary:hover,
+.btn-powder-orange:hover {
+  background: var(--ed-accent-hover);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(217, 98, 31, 0.28);
+}
+
+.btn-powder-blue,
+.btn-navy-secondary {
+  background: var(--ed-navy);
+  color: #FFFFFF;
+  border: 1px solid var(--ed-navy-deep);
+  box-shadow: 0 2px 6px rgba(15, 35, 66, 0.16);
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.btn-powder-blue:hover,
+.btn-navy-secondary:hover {
+  background: #17325B;
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 35, 66, 0.24);
+}
+
+.btn-powder-green {
+  background: var(--ed-teal);
+  color: #FFFFFF;
+  border: 1px solid #165641;
+  box-shadow: 0 2px 6px rgba(30, 107, 82, 0.2);
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.btn-powder-green:hover {
+  background: #175742;
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 107, 82, 0.26);
+}
+
+/* Restraint: Minimal 1-line eyebrow labels instead of noisy pill badges */
+.ed-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ed-accent);
+}
+
+.ed-eyebrow-muted {
+  color: var(--ed-steel);
+}
+
+/* Crisp Editorial Hairline Panels & Timeline (no nested floating boxes) */
+.ed-surface-panel {
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
+  border-radius: var(--ed-radius);
+  box-shadow: var(--ed-shadow-whisper);
+}
+
+.ed-step-item {
+  border-top: 2px solid rgba(15, 35, 66, 0.16);
+  padding-top: 1.25rem;
+  transition: border-color 180ms ease;
+}
+
+.ed-step-item:hover {
+  border-top-color: var(--ed-accent);
+}
+
+.ed-step-index {
+  font-family: 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ed-accent);
+}
+
+.ed-ledger-col {
+  padding: 1.75rem 0;
+  border-top: 2px solid var(--ed-navy);
+}
+
+@media (min-width: 768px) {
+  .ed-ledger-col {
+    padding: 2rem 2.25rem 0.5rem 0;
+  }
+  .ed-ledger-col + .ed-ledger-col {
+    padding: 2rem 0 0.5rem 2.25rem;
+    border-left: 1px solid var(--ed-border);
+  }
+}
+
+.ed-ledger-col-alt {
+  border-top-color: var(--ed-steel);
+}
+
+.ed-bio-col {
+  border-top: 1px solid var(--ed-border-strong);
+  padding-top: 1.5rem;
+}
+
+/* Calmer, snappier reveal motion (no sluggish/bouncy AI stagger spam) */
+.reveal-up {
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Soft Navbar Surface */
+#mainNavbar {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--ed-border);
+}
+
+/* Refine hero panel border & shadow to match editorial feel */
+#hero .shadow-2xl {
+  box-shadow: 0 2px 6px rgba(15, 35, 66, 0.06), 0 18px 40px -20px rgba(15, 35, 66, 0.22);
+}
+
+/* Keep Dark Mode 100% cohesive with editorial tokens */
+html.jsn-dark {
+  --ed-canvas: #0B1220;
+  --ed-surface: #111C33;
+  --ed-surface-alt: #0F1A2E;
+  --ed-border: #24344F;
+  --ed-border-strong: #33486B;
+  --ed-ink: #E2E8F0;
+  --ed-ink-secondary: #CBD5E1;
+  --ed-ink-muted: #94A3B8;
+}
+
+html.jsn-dark h1:not(.text-white),
+html.jsn-dark h2:not(.text-white),
+html.jsn-dark h3:not(.text-white),
+html.jsn-dark h4:not(.text-white) {
+  color: #F1F5F9;
+}
+
+html.jsn-dark #mainNavbar {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-bottom-color: #1E293B !important;
+}
+
+html.jsn-dark .ed-surface-panel {
+  background: var(--ed-surface);
+  border-color: var(--ed-border);
+  box-shadow: none;
+}
+
+html.jsn-dark .ed-step-item {
+  border-top-color: rgba(148, 163, 184, 0.28);
+}
+
+html.jsn-dark .ed-ledger-col {
+  border-top-color: #E2E8F0;
+}
+
+html.jsn-dark .ed-ledger-col-alt {
+  border-top-color: #38BDF8;
+}
+
+html.jsn-dark .ed-ledger-col + .ed-ledger-col {
+  border-left-color: #24344F;
+}
+
+html.jsn-dark .ed-bio-col {
+  border-top-color: #2C4163;
+}
+
+html.jsn-dark section.bg-\[\#F9F8F6\],
+html.jsn-dark section.bg-\[\#F2F4F7\],
+html.jsn-dark section.bg-\[\#FFFFFF\] {
+  background-color: var(--ed-canvas) !important;
+  border-color: var(--ed-border) !important;
+}
+
+html.jsn-dark #services,
+html.jsn-dark #faq,
+html.jsn-dark #leadership {
+  background-color: #0B1220 !important;
+}
+html.jsn-dark #investment-models,
+html.jsn-dark #projects {
+  background-color: #0F182A !important;
+}
+html.jsn-dark #calculator {
+  background-color: #0D1627 !important;
+}
+
+html.jsn-dark .text-\[\#0F2342\],
+html.jsn-dark .text-\[\#0F1E36\] {
+  color: #F1F5F9 !important;
+}
