@@ -1,7 +1,7 @@
 const prisma = require('../config/prisma');
 
 const adminCache = new Map();
-const ADMIN_CACHE_TTL_MS = 15 * 1000;
+const ADMIN_CACHE_TTL_MS = 60 * 1000;
 
 function clearAdminCache(adminId) {
   if (adminId) adminCache.delete(Number(adminId));

@@ -1,79 +1,108 @@
 const prisma = require('../config/prisma');
 const env = require('../config/env');
 
+const ANALYTICS_CACHE_TTL_MS = 20 * 1000;
+const cache = {
+  overview: { data: null, expiresAt: 0 },
+  daily: new Map(),
+  popular: new Map()
+};
+
+function clearAnalyticsCache() {
+  cache.overview = { data: null, expiresAt: 0 };
+  cache.daily.clear();
+  cache.popular.clear();
+}
+
 async function getAnalyticsOverview() {
-  const now = new Date();
+  const nowMs = Date.now();
+  if (cache.overview.data && nowMs < cache.overview.expiresAt) {
+    return cache.overview.data;
+  }
+
+  const now = new Date(nowMs);
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  const activeSince = new Date(now.getTime() - env.activeVisitorWindowMinutes * 60 * 1000);
+  const sevenDaysAgo = new Date(nowMs - 7 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(nowMs - 30 * 24 * 60 * 60 * 1000);
+  const activeSince = new Date(nowMs - env.activeVisitorWindowMinutes * 60 * 1000);
 
-  const [
-    totalVisits,
-    totalPageViews,
-    todayVisitorsGroup,
-    todayPageViews,
-    last7DaysGroup,
-    last30DaysGroup,
-    monthlyGroup,
-    activeVisitors
-  ] = await Promise.all([
+  // Use single aggregated SQL query instead of 4 separate groupBy round-trips pulling all visitorIds
+  const [totalVisits, activeVisitors, pvAggRows] = await Promise.all([
     prisma.visitor.count(),
-    prisma.pageView.count(),
-    prisma.pageView.groupBy({ by: ['visitorId'], where: { createdAt: { gte: startOfToday } } }),
-    prisma.pageView.count({ where: { createdAt: { gte: startOfToday } } }),
-    prisma.pageView.groupBy({ by: ['visitorId'], where: { createdAt: { gte: sevenDaysAgo } } }),
-    prisma.pageView.groupBy({ by: ['visitorId'], where: { createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.pageView.groupBy({ by: ['visitorId'], where: { createdAt: { gte: startOfMonth } } }),
-    prisma.visitor.count({ where: { lastSeen: { gte: activeSince } } })
+    prisma.visitor.count({ where: { lastSeen: { gte: activeSince } } }),
+    prisma.$queryRaw`
+      SELECT
+        COUNT(*)::int AS "totalPageViews",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${startOfToday})::int AS "todayPageViews",
+        COUNT(DISTINCT "visitorId") FILTER (WHERE "createdAt" >= ${startOfToday})::int AS "todayVisitors",
+        COUNT(DISTINCT "visitorId") FILTER (WHERE "createdAt" >= ${sevenDaysAgo})::int AS "last7Days",
+        COUNT(DISTINCT "visitorId") FILTER (WHERE "createdAt" >= ${thirtyDaysAgo})::int AS "last30Days",
+        COUNT(DISTINCT "visitorId") FILTER (WHERE "createdAt" >= ${startOfMonth})::int AS "monthlyVisitors"
+      FROM "PageView"
+    `
   ]);
 
-  return {
+  const agg = (Array.isArray(pvAggRows) && pvAggRows[0]) || {};
+  const result = {
     totalVisits,
     uniqueVisitors: totalVisits,
-    totalPageViews,
-    todayVisitors: todayVisitorsGroup.length,
-    todayPageViews,
-    last7Days: last7DaysGroup.length,
-    last30Days: last30DaysGroup.length,
-    monthlyVisitors: monthlyGroup.length,
+    totalPageViews: Number(agg.totalPageViews || 0),
+    todayVisitors: Number(agg.todayVisitors || 0),
+    todayPageViews: Number(agg.todayPageViews || 0),
+    last7Days: Number(agg.last7Days || 0),
+    last30Days: Number(agg.last30Days || 0),
+    monthlyVisitors: Number(agg.monthlyVisitors || 0),
     activeVisitors
   };
+
+  cache.overview = { data: result, expiresAt: nowMs + ANALYTICS_CACHE_TTL_MS };
+  return result;
 }
 
 async function getDailySeries(days = 14) {
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const rows = await prisma.pageView.findMany({
-    where: { createdAt: { gte: since } },
-    select: { visitorId: true, createdAt: true },
-    orderBy: { createdAt: 'asc' }
-  });
+  const safeDays = Math.max(1, Math.min(90, parseInt(days, 10) || 14));
+  const nowMs = Date.now();
+  const cached = cache.daily.get(safeDays);
+  if (cached && nowMs < cached.expiresAt) return cached.data;
 
-  const byDay = new Map();
-  for (const r of rows) {
-    const day = r.createdAt.toISOString().slice(0, 10);
-    if (!byDay.has(day)) byDay.set(day, { day, pageViews: 0, visitors: new Set() });
-    const entry = byDay.get(day);
-    entry.pageViews += 1;
-    entry.visitors.add(r.visitorId);
-  }
+  const since = new Date(nowMs - safeDays * 24 * 60 * 60 * 1000);
+  const rows = await prisma.$queryRaw`
+    SELECT
+      TO_CHAR(DATE_TRUNC('day', "createdAt"), 'YYYY-MM-DD') AS "day",
+      COUNT(*)::int AS "pageViews",
+      COUNT(DISTINCT "visitorId")::int AS "uniqueVisitors"
+    FROM "PageView"
+    WHERE "createdAt" >= ${since}
+    GROUP BY 1
+    ORDER BY 1 ASC
+  `;
 
-  return Array.from(byDay.values()).map((d) => ({
-    day: d.day,
-    pageViews: d.pageViews,
-    uniqueVisitors: d.visitors.size
+  const result = (Array.isArray(rows) ? rows : []).map((r) => ({
+    day: r.day,
+    pageViews: Number(r.pageViews || 0),
+    uniqueVisitors: Number(r.uniqueVisitors || 0)
   }));
+
+  cache.daily.set(safeDays, { data: result, expiresAt: nowMs + ANALYTICS_CACHE_TTL_MS });
+  return result;
 }
 
 async function getPopularPages(limit = 8) {
+  const safeLimit = Math.max(1, Math.min(50, parseInt(limit, 10) || 8));
+  const nowMs = Date.now();
+  const cached = cache.popular.get(safeLimit);
+  if (cached && nowMs < cached.expiresAt) return cached.data;
+
   const grouped = await prisma.pageView.groupBy({
     by: ['path'],
     _count: { id: true },
     orderBy: { _count: { id: 'desc' } },
-    take: limit
+    take: safeLimit
   });
-  return grouped.map((g) => ({ path: g.path, views: g._count.id }));
+  const result = grouped.map((g) => ({ path: g.path, views: g._count.id }));
+  cache.popular.set(safeLimit, { data: result, expiresAt: nowMs + ANALYTICS_CACHE_TTL_MS });
+  return result;
 }
 
 async function getRecentActivity(limit = 50) {
@@ -100,5 +129,6 @@ module.exports = {
   getAnalyticsOverview,
   getDailySeries,
   getPopularPages,
-  getRecentActivity
+  getRecentActivity,
+  clearAnalyticsCache
 };

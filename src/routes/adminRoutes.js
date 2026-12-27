@@ -27,23 +27,41 @@ router.get('/logout', authController.logout);
 
 router.get('/', requireAdminPage, async (req, res, next) => {
   try {
-    const [totalProjects, publishedProjects, draftProjects, recentProjects, recentAdminActivity, analytics, recentLeads, newLeadsCount] = await Promise.all([
+    const [
+      totalProjects,
+      publishedProjects,
+      draftProjects,
+      recentProjects,
+      recentAdminActivity,
+      analytics,
+      recentLeads,
+      newLeadsCount,
+      recentVisitors,
+      dailySeries
+    ] = await Promise.all([
       prisma.project.count(),
       prisma.project.count({ where: { status: 'PUBLISHED' } }),
       prisma.project.count({ where: { status: 'DRAFT' } }),
-      prisma.project.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }),
+      prisma.project.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: { id: true, title: true, location: true, state: true, capacity: true, capacityUnit: true, status: true }
+      }),
       prisma.adminActivity.findMany({
         orderBy: { createdAt: 'desc' },
         take: 6,
-        include: { admin: { select: { name: true, email: true } } }
+        select: { id: true, action: true, entity: true, details: true, createdAt: true }
       }),
       analyticsService.getAnalyticsOverview(),
-      prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }).catch(() => []),
-      prisma.lead.count({ where: { status: 'NEW' } }).catch(() => 0)
+      prisma.lead.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: { id: true, name: true, phone: true, requirement: true, cityState: true, geoCity: true, status: true }
+      }).catch(() => []),
+      prisma.lead.count({ where: { status: 'NEW' } }).catch(() => 0),
+      analyticsService.getRecentActivity(10),
+      analyticsService.getDailySeries(7)
     ]);
-
-    const recentVisitors = await analyticsService.getRecentActivity(10);
-    const dailySeries = await analyticsService.getDailySeries(7);
 
     res.render('admin/dashboard', {
       title: 'Dashboard | JSN Admin Panel',
@@ -64,7 +82,19 @@ router.get('/', requireAdminPage, async (req, res, next) => {
 router.get('/projects', requireAdminPage, async (req, res, next) => {
   try {
     const projects = await prisma.project.findMany({
-      include: { images: { orderBy: { sortOrder: 'asc' } } },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        location: true,
+        state: true,
+        capacity: true,
+        capacityUnit: true,
+        coverImage: true,
+        status: true,
+        createdAt: true,
+        _count: { select: { images: true } }
+      },
       orderBy: { createdAt: 'desc' }
     });
     res.render('admin/projects', {
@@ -169,7 +199,19 @@ router.get('/leads', requireAdminPage, async (req, res, next) => {
 router.get('/questions', requireAdminPage, async (req, res, next) => {
   try {
     const questions = await prisma.visitorQuestion.findMany({
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      take: 300,
+      select: {
+        id: true,
+        question: true,
+        normalizedTopic: true,
+        matchedKeywords: true,
+        isSupported: true,
+        answerGiven: true,
+        geoCity: true,
+        geoRegion: true,
+        createdAt: true
+      }
     });
     const { topicClusters, topKeywords } = buildQuestionAnalytics(questions);
     res.render('admin/questions', {

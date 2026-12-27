@@ -29,14 +29,14 @@
         <tbody class="divide-y divide-[#E2E8F0]">
           <% projects.forEach(p => { %>
             <tr>
-              <td class="p-4"><img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" alt="<%= p.title %>" class="w-16 h-11 object-cover rounded-lg border border-[#E2E8F0]"></td>
+              <td class="p-4"><img src="<%= p.coverImage || '/assets/projects/bhiwani-5mw-1.jpg' %>" width="64" height="44" loading="lazy" decoding="async" alt="<%= p.title %>" class="w-16 h-11 object-cover rounded-lg border border-[#E2E8F0]"></td>
               <td class="p-4">
                 <div class="font-bold text-[#06265C]"><%= p.title %></div>
                 <div class="text-[11px] text-[#64748B]">/projects/<%= p.slug %></div>
               </td>
               <td class="p-4"><%= p.location %>, <%= p.state %></td>
               <td class="p-4 font-bold text-[#FF6900]"><%= p.capacity %> <%= p.capacityUnit %></td>
-              <td class="p-4"><%= p.images.length %> photos</td>
+              <td class="p-4"><%= (p._count && typeof p._count.images === 'number') ? p._count.images : (p.images ? p.images.length : 0) %> photos</td>
               <td class="p-4">
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold <%= p.status === 'PUBLISHED' ? 'bg-emerald-50 text-[#008C45]' : 'bg-orange-50 text-[#FF6900]' %>"><%= p.status %></span>
               </td>
