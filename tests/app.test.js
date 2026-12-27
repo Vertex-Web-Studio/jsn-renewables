@@ -515,3 +515,58 @@ test('Phone 8882044448 removed everywhere, social links configurable & iOS viewp
   assert.ok(home.body.includes('drawer-safe'));
   assert.ok(home.body.includes('sameAs'));
 });
+
+test('Production-readiness upgrades: health/ready, request ID, feature flags, HMAC webhook, UI feedback & dark mode', async () => {
+  const { computeHmacSha256, verifyWebhookSignature } = require('../src/middleware/verifyWebhookSignature');
+  const { getFeatureFlags } = require('../src/config/featureFlags');
+
+  // 1. Health & readiness endpoints return no-store + X-Request-Id + uptime/flags
+  const live = await request('/api/health');
+  assert.equal(live.status, 200);
+  assert.ok(live.headers['x-request-id']);
+  assert.ok(live.headers['cache-control'].includes('no-store'));
+  const liveJson = JSON.parse(live.body);
+  assert.equal(liveJson.status, 'ok');
+  assert.equal(typeof liveJson.uptimeSeconds, 'number');
+
+  const ready = await request('/api/health/ready');
+  assert.equal(ready.status, 200);
+  assert.ok(ready.headers['cache-control'].includes('no-store'));
+  const readyJson = JSON.parse(ready.body);
+  assert.equal(readyJson.status, 'ready');
+  assert.equal(typeof readyJson.flags.darkModeToggle, 'boolean');
+
+  // 2. Feature flags honor env overrides
+  process.env.FF_DARK_MODE = 'false';
+  assert.equal(getFeatureFlags().darkModeToggle, false);
+  delete process.env.FF_DARK_MODE;
+  assert.equal(getFeatureFlags().darkModeToggle, true);
+
+  // 3. Webhook signature verifier validates HMAC-SHA256 & rejects tampered/missing/expired signatures
+  process.env.TEST_HOOK_SECRET = 'super-secret-key';
+  const mw = verifyWebhookSignature({ secretEnv: 'TEST_HOOK_SECRET' });
+  const bodyObj = { event: 'payment.captured', amount: 5000 };
+  const validSig = computeHmacSha256(Buffer.from(JSON.stringify(bodyObj)), 'super-secret-key');
+  const makeRes = () => ({ statusCode: 200, body: null, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } });
+
+  let nextCalled = false;
+  mw({ body: bodyObj, get: (k) => (k === 'x-webhook-signature' ? validSig : '') }, makeRes(), () => { nextCalled = true; });
+  assert.equal(nextCalled, true);
+
+  const badRes = makeRes();
+  mw({ body: bodyObj, get: (k) => (k === 'x-webhook-signature' ? 'deadbeef' : '') }, badRes, () => {});
+  assert.equal(badRes.statusCode, 401);
+
+  const staleRes = makeRes();
+  mw({ body: bodyObj, get: (k) => (k === 'x-webhook-signature' ? validSig : k === 'x-webhook-timestamp' ? '1000' : '') }, staleRes, () => {});
+  assert.equal(staleRes.statusCode, 401);
+  delete process.env.TEST_HOOK_SECRET;
+
+  // 4. UI assets & dark mode toggle served cleanly
+  const css = await request('/css/productionUpgrades.css');
+  assert.equal(css.status, 200);
+  const js = await request('/js/uiFeedback.js');
+  assert.equal(js.status, 200);
+  const home = await request('/');
+  assert.ok(home.body.includes('data-theme-toggle="true"'));
+});

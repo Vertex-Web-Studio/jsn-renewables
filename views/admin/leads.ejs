@@ -90,22 +90,47 @@
   const csrfToken = '<%= csrfToken %>';
 
   document.querySelectorAll('[data-lead-status-id]').forEach((sel) => {
-    sel.addEventListener('change', () => updateLeadStatus(sel.dataset.leadStatusId, sel.value));
+    sel.dataset.prevStatus = sel.value;
+    sel.addEventListener('change', () => updateLeadStatus(sel, sel.dataset.leadStatusId, sel.value));
   });
   document.querySelectorAll('[data-delete-lead-id]').forEach((btn) => {
     btn.addEventListener('click', () => deleteLead(btn.dataset.deleteLeadId));
   });
 
-  async function updateLeadStatus(id, status) {
+  async function updateLeadStatus(sel, id, status, isUndo = false) {
+    const prev = sel.dataset.prevStatus || status;
     try {
       const res = await fetch('/api/admin/leads/' + encodeURIComponent(id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         body: JSON.stringify({ status })
       });
-      if (!res.ok) alert('Failed to update status. Please refresh and try again.');
+      if (!res.ok) {
+        sel.value = prev;
+        if (window.jsnToast) window.jsnToast('Failed to update lead status.', { type: 'error' });
+        else alert('Failed to update status. Please refresh and try again.');
+        return;
+      }
+      sel.dataset.prevStatus = status;
+      if (window.jsnToast) {
+        window.jsnToast(
+          isUndo ? `Lead status reverted to ${status}` : `Lead status updated to ${status}`,
+          !isUndo && prev !== status
+            ? {
+                type: 'success',
+                actionLabel: 'Undo',
+                onAction: () => {
+                  sel.value = prev;
+                  updateLeadStatus(sel, id, prev, true);
+                }
+              }
+            : { type: 'success' }
+        );
+      }
     } catch (_) {
-      alert('Network error while updating lead status.');
+      sel.value = prev;
+      if (window.jsnToast) window.jsnToast('Network error while updating lead status.', { type: 'error' });
+      else alert('Network error while updating lead status.');
     }
   }
 
@@ -116,10 +141,17 @@
         method: 'DELETE',
         headers: { 'x-csrf-token': csrfToken }
       });
-      if (res.ok) location.reload();
-      else alert('Failed to delete lead. Please refresh and try again.');
+      if (res.ok) {
+        document.querySelector(`tr[data-lead-id="${CSS.escape(id)}"]`)?.remove();
+        if (window.jsnToast) window.jsnToast('Customer lead deleted.', { type: 'success' });
+        else location.reload();
+      } else {
+        if (window.jsnToast) window.jsnToast('Failed to delete lead.', { type: 'error' });
+        else alert('Failed to delete lead. Please refresh and try again.');
+      }
     } catch (_) {
-      alert('Network error while deleting lead.');
+      if (window.jsnToast) window.jsnToast('Network error while deleting lead.', { type: 'error' });
+      else alert('Network error while deleting lead.');
     }
   }
 

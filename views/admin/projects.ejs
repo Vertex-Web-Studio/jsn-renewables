@@ -64,10 +64,14 @@
         method: 'DELETE',
         headers: { 'x-csrf-token': '<%= csrfToken %>' }
       });
-      if (res.ok) window.location.reload();
+      if (res.ok) {
+        if (window.jsnToast) window.jsnToast('Project deleted. Refreshing...', { type: 'success' });
+        setTimeout(() => window.location.reload(), 500);
+      } else if (window.jsnToast) window.jsnToast('Failed to delete project.', { type: 'error' });
       else alert('Failed to delete project. Please refresh and try again.');
     } catch (_) {
-      alert('Network error while deleting project.');
+      if (window.jsnToast) window.jsnToast('Network error while deleting project.', { type: 'error' });
+      else alert('Network error while deleting project.');
     }
   }
 </script>

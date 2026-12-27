@@ -44,9 +44,15 @@ app.use((req, res, next) => {
   return next();
 });
 
-// Per-request CSP nonce & template security locals
+const { getFeatureFlags } = require('./src/config/featureFlags');
+
+// Per-request CSP nonce, Request ID, Feature Flags & template security locals
 app.use((req, res, next) => {
+  const reqId = (req.get('x-request-id') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || crypto.randomBytes(8).toString('hex');
+  req.requestId = reqId;
+  res.setHeader('X-Request-Id', reqId);
   res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
+  res.locals.featureFlags = getFeatureFlags();
   res.locals.turnstileSiteKey = env.turnstileSiteKey;
   res.locals.grievanceOfficer = {
     name: env.grievanceOfficerName,

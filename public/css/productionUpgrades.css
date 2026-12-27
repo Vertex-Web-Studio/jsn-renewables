@@ -1,0 +1,212 @@
+/* Isolated Production-Readiness UI Upgrades: Dark Mode, Toasts & Inline Validation */
+
+/* 1. Toast Notification Stack */
+#jsnToastContainer {
+  position: fixed;
+  top: 4.5rem;
+  right: 1rem;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(360px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.jsn-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.28);
+  animation: jsnToastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jsn-toast-success { border-left: 4px solid #22c55e; }
+.jsn-toast-error { border-left: 4px solid #ef4444; }
+.jsn-toast-info { border-left: 4px solid #38bdf8; }
+
+.jsn-toast-action {
+  flex-shrink: 0;
+  padding: 0.28rem 0.65rem;
+  border-radius: 0.5rem;
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+}
+.jsn-toast-action:hover { filter: brightness(1.08); }
+
+.jsn-toast-close {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+.jsn-toast-close:hover { color: #f8fafc; }
+
+@keyframes jsnToastIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 2. Inline Form Validation Error Hint */
+.jsn-field-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: #dc2626;
+  line-height: 1.25;
+}
+
+.jsn-input-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12) !important;
+}
+
+/* 3. Opt-in Dark Mode (activated ONLY when user clicks toggle -> html.jsn-dark) */
+html.jsn-dark,
+html.jsn-dark body {
+  background-color: #0b1220 !important;
+  color: #e2e8f0 !important;
+}
+
+html.jsn-dark #mainNavbar {
+  background-color: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+}
+
+html.jsn-dark .nav-pill-link {
+  color: #cbd5e1 !important;
+}
+html.jsn-dark .nav-pill-link:hover,
+html.jsn-dark .nav-pill-link.active {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  color: #f8fafc !important;
+}
+
+html.jsn-dark .nav-dropdown-pane {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+html.jsn-dark .nav-dropdown-item:hover {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html.jsn-dark #mobileDrawer {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+html.jsn-dark section.bg-white,
+html.jsn-dark main.bg-\[\#F4F6F9\],
+html.jsn-dark div.min-h-screen.bg-\[\#F4F6F9\] {
+  background-color: #0b1220 !important;
+}
+
+html.jsn-dark section.bg-\[\#F4F6F9\],
+html.jsn-dark section.bg-\[\#FAFCFF\],
+html.jsn-dark section.bg-\[\#EAF6FC\] {
+  background-color: #10192b !important;
+  border-color: #1e293b !important;
+}
+
+html.jsn-dark .solar-card,
+html.jsn-dark .glass-card,
+html.jsn-dark .bg-white,
+html.jsn-dark .bg-white\/95 {
+  background-color: #111c33 !important;
+  border-color: #24344f !important;
+  color: #e2e8f0 !important;
+}
+
+html.jsn-dark #hero .bg-gradient-to-b,
+html.jsn-dark #hero .bg-gradient-to-r {
+  background: linear-gradient(105deg, rgba(6, 13, 28, 0.88) 0%, rgba(11, 24, 48, 0.65) 60%, rgba(11, 24, 48, 0.35) 100%) !important;
+}
+
+html.jsn-dark .hero-display-wordmark {
+  color: #f8fafc !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65) !important;
+}
+html.jsn-dark .hero-energy-watermark {
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.58) 0%, rgba(56, 189, 248, 0.25) 60%, rgba(15, 23, 42, 0.05) 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+
+html.jsn-dark .text-\[\#06265C\],
+html.jsn-dark .text-\[\#0B2C5C\],
+html.jsn-dark .text-\[\#10213F\],
+html.jsn-dark .text-\[\#162947\],
+html.jsn-dark .text-\[\#1E3A5F\] {
+  color: #f1f5f9 !important;
+}
+
+html.jsn-dark .text-\[\#475569\],
+html.jsn-dark .text-\[\#64748B\] {
+  color: #94a3b8 !important;
+}
+
+html.jsn-dark input,
+html.jsn-dark select,
+html.jsn-dark textarea {
+  background-color: #0b1526 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html.jsn-dark #cookieBanner {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.jsn-dark .bg-\[\#F4F6F9\],
+html.jsn-dark .bg-\[\#FAFCFF\],
+html.jsn-dark .bg-\[\#F8FAFD\] {
+  background-color: #0f1a2e !important;
+  border-color: #24344f !important;
+}
+
+html.jsn-dark .jsn-field-error {
+  color: #fca5a5;
+}
+
+/* Dark Mode polish: keep navbar logo legible, match +91 prefix & soft icon boxes */
+html.jsn-dark #mainNavbar a[href="/"] img {
+  background-color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 0.6rem;
+}
+
+html.jsn-dark .bg-\[\#E2E8F0\]\/70,
+html.jsn-dark .bg-\[\#E2E8F0\]\/60,
+html.jsn-dark .bg-\[\#E2E8F0\] {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+html.jsn-dark .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.16) !important;
+}
+
+html.jsn-dark [data-theme-toggle="true"] {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}

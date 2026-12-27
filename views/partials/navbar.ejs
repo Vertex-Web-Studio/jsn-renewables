@@ -146,6 +146,11 @@
         </div>
         <% } %>
 
+        <% if (typeof featureFlags === 'undefined' || featureFlags.darkModeToggle !== false) { %>
+        <button type="button" data-theme-toggle="true" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle Dark Mode" class="w-8 h-8 rounded-full bg-[#F4F6F9] hover:bg-[#E2E8F0] border border-[#E2E8F0] flex items-center justify-center cursor-pointer transition-colors">
+          <i class="fa-solid fa-moon text-[#06265C] text-xs" aria-hidden="true"></i>
+        </button>
+        <% } %>
         <a href="/contact" class="btn-orange-primary px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 group shadow-md whitespace-nowrap">
           <span>Get a Quote</span>
           <i class="fa-solid fa-arrow-right text-[10px] transition-transform duration-200 group-hover:translate-x-0.5"></i>

@@ -1,4 +1,6 @@
 const express = require('express');
+const prisma = require('../config/prisma');
+const { getFeatureFlags } = require('../config/featureFlags');
 const authController = require('../controllers/authController');
 const projectController = require('../controllers/projectController');
 const contentController = require('../controllers/contentController');
@@ -14,8 +16,54 @@ const { upload, brochureUpload, verifyUploadedFiles } = require('../middleware/u
 
 const router = express.Router();
 
-// Health check
-router.get('/health', (req, res) => res.json({ status: 'ok', service: 'jsn-renewable-energy' }));
+// Health & Readiness check endpoints (liveness + DB readiness for auto-restart monitoring)
+router.get('/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    status: 'ok',
+    service: 'jsn-renewable-energy',
+    uptimeSeconds: Math.round(process.uptime()),
+    requestId: req.requestId || null,
+    timestamp: new Date().toISOString()
+  });
+});
+
+router.get('/health/ready', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const start = Date.now();
+  let db = 'skipped';
+  let dbLatencyMs = null;
+
+  if (process.env.DATABASE_URL && process.env.DATABASE_URL !== 'skip') {
+    try {
+      await Promise.race([
+        prisma.$queryRaw`SELECT 1`,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('DB ping timeout')), 2000))
+      ]);
+      db = 'ok';
+      dbLatencyMs = Date.now() - start;
+    } catch (_) {
+      db = 'error';
+      dbLatencyMs = Date.now() - start;
+      return res.status(503).json({
+        status: 'degraded',
+        service: 'jsn-renewable-energy',
+        db,
+        dbLatencyMs,
+        requestId: req.requestId || null
+      });
+    }
+  }
+
+  return res.json({
+    status: 'ready',
+    service: 'jsn-renewable-energy',
+    db,
+    dbLatencyMs,
+    flags: getFeatureFlags(),
+    requestId: req.requestId || null
+  });
+});
 
 // Public Content, Stats, Calculator & Lead Submission APIs
 router.get('/content', contentController.getContent);
