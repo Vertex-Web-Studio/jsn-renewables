@@ -21,7 +21,13 @@ const isProd = process.env.NODE_ENV === 'production';
 const isVercel = Boolean(process.env.VERCEL);
 
 function resolveSessionSecret() {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 32) {
+    return process.env.SESSION_SECRET.trim();
+  }
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
+    if (isProd || isVercel) {
+      console.warn('[SECURITY] SESSION_SECRET is shorter than 32 characters; upgrade to a 64-char random hex secret.');
+    }
     return process.env.SESSION_SECRET.trim();
   }
   if (isProd || isVercel) {

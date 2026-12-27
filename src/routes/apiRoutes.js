@@ -10,7 +10,7 @@ const publicController = require('../controllers/publicController');
 const faqController = require('../controllers/faqController');
 const { requireAdminApi } = require('../middleware/auth');
 const { verifyCsrf } = require('../middleware/csrf');
-const { loginLimiter, leadLimiter, questionLimiter } = require('../middleware/rateLimit');
+const { loginLimiter, leadLimiter, questionLimiter, adminActionLimiter } = require('../middleware/rateLimit');
 const { verifySameOrigin } = require('../middleware/originCheck');
 const { upload, brochureUpload, verifyUploadedFiles } = require('../middleware/upload');
 
@@ -78,7 +78,7 @@ router.post('/leads', verifySameOrigin, leadLimiter, leadController.createLead);
 router.post('/admin/login', loginLimiter, verifyCsrf, authController.login);
 router.post('/admin/logout', requireAdminApi, verifyCsrf, authController.logout);
 router.get('/admin/me', requireAdminApi, authController.me);
-router.put('/admin/settings/credentials', requireAdminApi, verifyCsrf, authController.changeCredentials);
+router.put('/admin/settings/credentials', requireAdminApi, verifyCsrf, adminActionLimiter, authController.changeCredentials);
 
 // Admin Projects & Gallery APIs
 router.get('/admin/projects', requireAdminApi, projectController.listAdminProjects);
@@ -120,10 +120,10 @@ router.delete('/admin/projects/:id/images/:imageId', requireAdminApi, verifyCsrf
 // Admin Content, Brochure, SEO/SXO & Notification Settings API
 router.put('/admin/content', requireAdminApi, verifyCsrf, contentController.updateContent);
 router.put('/admin/content/social', requireAdminApi, verifyCsrf, contentController.updateSocialLinks);
-router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, brochureUpload.single('brochureFile'), verifyUploadedFiles('pdf'), contentController.uploadBrochure);
+router.post('/admin/content/brochure', requireAdminApi, verifyCsrf, adminActionLimiter, brochureUpload.single('brochureFile'), verifyUploadedFiles('pdf'), contentController.uploadBrochure);
 router.put('/admin/seo-sxo', requireAdminApi, verifyCsrf, contentController.updateSeoSxo);
 router.put('/admin/settings/notifications', requireAdminApi, verifyCsrf, leadController.saveNotificationSettings);
-router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, leadController.sendTestNotification);
+router.post('/admin/settings/notifications/test', requireAdminApi, verifyCsrf, adminActionLimiter, leadController.sendTestNotification);
 
 // Admin Leads & Visitor Questions APIs
 router.get('/admin/leads', requireAdminApi, leadController.listAdminLeads);

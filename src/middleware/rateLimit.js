@@ -24,4 +24,12 @@ const questionLimiter = rateLimit({
   message: { error: 'Too many questions asked. Please wait a few minutes.' }
 });
 
-module.exports = { loginLimiter, leadLimiter, questionLimiter };
+const adminActionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many sensitive admin requests. Please wait a few minutes.' }
+});
+
+module.exports = { loginLimiter, leadLimiter, questionLimiter, adminActionLimiter };

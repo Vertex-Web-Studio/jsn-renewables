@@ -1,7 +1,12 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const prisma = require('../config/prisma');
+const env = require('../config/env');
 const { clearAdminCache } = require('../middleware/auth');
 const { validateLogin } = require('../validators/authValidator');
+
+// Constant-cost dummy hash to prevent user-enumeration timing leaks on unknown admin email
+const DUMMY_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeO9hF8qQ4jE2sN6N4F1aX7s8K3R2u1q5W';
 
 async function login(req, res, next) {
   try {
@@ -17,8 +22,13 @@ async function login(req, res, next) {
       });
     }
 
+    if (String(password || '').length > 128) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
     const admin = await prisma.admin.findUnique({ where: { email } });
     if (!admin) {
+      await bcrypt.compare(password, DUMMY_HASH).catch(() => {});
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
@@ -32,6 +42,7 @@ async function login(req, res, next) {
       req.session.adminId = admin.id;
       req.session.adminEmail = admin.email;
       req.session.adminName = admin.name;
+      req.session.csrfToken = crypto.randomBytes(32).toString('hex');
 
       try {
         await prisma.admin.update({ where: { id: admin.id }, data: { lastLogin: new Date() } });
@@ -61,7 +72,7 @@ async function logout(req, res) {
   }
 
   req.session.destroy(() => {
-    res.clearCookie('jsn.sid');
+    res.clearCookie('jsn.sid', { httpOnly: true, sameSite: 'lax', secure: env.cookieSecure, path: '/' });
     if (req.originalUrl.startsWith('/api/')) {
       return res.json({ success: true });
     }
@@ -89,7 +100,7 @@ async function changeCredentials(req, res, next) {
     const newName = String(req.body.newName || '').trim();
     const newPassword = String(req.body.newPassword || '');
 
-    if (!currentPassword) {
+    if (!currentPassword || currentPassword.length > 128) {
       return res.status(400).json({ error: 'Current password is required to update credentials.' });
     }
     if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
@@ -98,8 +109,8 @@ async function changeCredentials(req, res, next) {
     if (!newName || newName.length < 2) {
       return res.status(400).json({ error: 'Admin name must be at least 2 characters.' });
     }
-    if (newPassword && newPassword.length < 8) {
-      return res.status(400).json({ error: 'New password must be at least 8 characters.' });
+    if (newPassword && (newPassword.length < 8 || newPassword.length > 128)) {
+      return res.status(400).json({ error: 'New password must be between 8 and 128 characters.' });
     }
 
     const admin = await prisma.admin.findUnique({ where: { id: req.admin.id } });
@@ -130,6 +141,7 @@ async function changeCredentials(req, res, next) {
     clearAdminCache(admin.id);
     req.session.adminEmail = updated.email;
     req.session.adminName = updated.name;
+    req.session.csrfToken = crypto.randomBytes(32).toString('hex');
 
     await prisma.adminActivity.create({
       data: {

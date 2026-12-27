@@ -92,7 +92,19 @@ function buildQuestionAnalytics(rows = []) {
 async function listAdminQuestions(req, res, next) {
   try {
     const questions = await prisma.visitorQuestion.findMany({
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      take: 300,
+      select: {
+        id: true,
+        question: true,
+        normalizedTopic: true,
+        matchedKeywords: true,
+        isSupported: true,
+        answerGiven: true,
+        geoCity: true,
+        geoRegion: true,
+        createdAt: true
+      }
     });
     const { topicClusters, topKeywords } = buildQuestionAnalytics(questions);
     return res.json({ questions, topicClusters, topKeywords });

@@ -26,6 +26,9 @@ function validateContentInput(body = {}) {
   if (!heroHeading || !phone || !email || !address) {
     return { valid: false, error: 'Hero heading, phone, email, and address are required.' };
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return { valid: false, error: 'Please provide a valid contact email address.' };
+  }
   if (!isSafeLink(heroCtaLink)) {
     return { valid: false, error: 'Hero CTA link must be a relative path (/...) or an http(s):// URL.' };
   }

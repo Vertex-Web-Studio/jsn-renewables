@@ -10,10 +10,18 @@ function isSafeWebhookUrl(rawUrl) {
     if (parsed.protocol !== 'https:') return false;
     const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
+      !host ||
       host === 'localhost' ||
       host === '::1' ||
+      host === '::' ||
+      host.startsWith('::ffff:') ||
+      host.startsWith('fc') ||
+      host.startsWith('fd') ||
+      host.startsWith('fe80:') ||
       host.endsWith('.local') ||
       host.endsWith('.internal') ||
+      /^0x[0-9a-f]+$/i.test(host) ||
+      /^\d+$/.test(host) ||
       /^127\./.test(host) ||
       /^10\./.test(host) ||
       /^192\.168\./.test(host) ||
@@ -92,6 +100,7 @@ async function dispatchSystemAlert(lead) {
               Tags: 'sunny,zap'
             },
             body: bodyLines,
+            redirect: 'error',
             signal: AbortSignal.timeout(5000)
           }).catch(() => {})
         );
@@ -104,6 +113,7 @@ async function dispatchSystemAlert(lead) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ event: 'NEW_SOLAR_LEAD', title, message: bodyLines, lead }),
+          redirect: 'error',
           signal: AbortSignal.timeout(5000)
         }).catch(() => {})
       );
@@ -287,6 +297,7 @@ async function sendTestNotification(req, res, next) {
       method: 'POST',
       headers: { Title: 'JSN Solar Test Alert', Priority: 'high', Tags: 'white_check_mark,sunny' },
       body: 'Test notification from JSN Renewable Energy Admin Panel. Instant lead alerts are active!',
+      redirect: 'error',
       signal: AbortSignal.timeout(5000)
     });
     if (!resp.ok) {
@@ -299,6 +310,7 @@ async function sendTestNotification(req, res, next) {
 }
 
 module.exports = {
+  isSafeWebhookUrl,
   createLead,
   listAdminLeads,
   updateLeadStatus,

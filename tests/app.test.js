@@ -612,4 +612,17 @@ test('Security hardening: blocked config/map/dotfile paths, headers & flag-gated
   assert.ok(guardSrc.includes('contextmenu'));
   assert.ok(guardSrc.includes('a[href^="tel:"]'));
   assert.ok(guardSrc.includes('a[href^="mailto:"]'));
+
+  // 5. SSRF guard blocks IPv6 mapped loopback/private/hex/decimal hosts & validator rejects bad email
+  const { isSafeWebhookUrl } = require('../src/controllers/leadController');
+  const { validateContentInput } = require('../src/validators/contentValidator');
+  assert.equal(isSafeWebhookUrl('https://hooks.slack.com/services/T0/B0/X'), true);
+  assert.equal(isSafeWebhookUrl('https://[::ffff:127.0.0.1]/hook'), false);
+  assert.equal(isSafeWebhookUrl('https://0x7f000001/hook'), false);
+  assert.equal(isSafeWebhookUrl('https://2130706433/hook'), false);
+  assert.equal(isSafeWebhookUrl('http://hooks.slack.com/insecure'), false);
+  assert.equal(
+    validateContentInput({ heroHeading: 'Hi', phone: '+91 92890 44454', email: 'not-an-email', address: 'Addr' }).valid,
+    false
+  );
 });
