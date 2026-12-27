@@ -570,3 +570,46 @@ test('Production-readiness upgrades: health/ready, request ID, feature flags, HM
   const home = await request('/');
   assert.ok(home.body.includes('data-theme-toggle="true"'));
 });
+
+test('Security hardening: blocked config/map/dotfile paths, headers & flag-gated siteGuard', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { getFeatureFlags } = require('../src/config/featureFlags');
+
+  // 1. Sensitive files, dotfiles, source maps & backups all return 404
+  for (const p of ['/.env', '/.git/config', '/api/index.js', '/package.json', '/styles.css.map', '/dump.sql', '/backup.old', '/README.md', '/scripts/verify-hardening.js', '/script.ps1']) {
+    const res = await request(p);
+    assert.equal(res.status, 404, `Expected 404 for ${p}, got ${res.status}`);
+  }
+
+  // 2. Security headers active on HTML responses
+  const home = await request('/');
+  assert.equal(home.status, 200);
+  assert.ok(home.headers['content-security-policy']);
+  assert.equal(home.headers['x-content-type-options'], 'nosniff');
+  assert.equal(home.headers['x-frame-options'], 'SAMEORIGIN');
+  assert.ok(home.headers['referrer-policy']);
+  assert.ok(home.headers['strict-transport-security']);
+
+  // 3. siteGuard is OFF in dev/test, ON in production (or FF_SITE_GUARD=true)
+  const origEnv = process.env.NODE_ENV;
+  delete process.env.FF_SITE_GUARD;
+  process.env.NODE_ENV = 'development';
+  assert.equal(getFeatureFlags().siteGuard, false);
+  process.env.NODE_ENV = 'production';
+  assert.equal(getFeatureFlags().siteGuard, true);
+  process.env.FF_SITE_GUARD = 'false';
+  assert.equal(getFeatureFlags().siteGuard, false);
+  delete process.env.FF_SITE_GUARD;
+  process.env.NODE_ENV = origEnv;
+
+  // 4. siteGuard.js served cleanly with zero aggressive debugger traps
+  const guardRes = await request('/js/siteGuard.js');
+  assert.equal(guardRes.status, 200);
+  const guardSrc = fs.readFileSync(path.join(__dirname, '../public/js/siteGuard.js'), 'utf8');
+  assert.ok(!/\bdebugger\b/.test(guardSrc));
+  assert.ok(!/while\s*\(\s*true\s*\)/.test(guardSrc));
+  assert.ok(guardSrc.includes('contextmenu'));
+  assert.ok(guardSrc.includes('a[href^="tel:"]'));
+  assert.ok(guardSrc.includes('a[href^="mailto:"]'));
+});

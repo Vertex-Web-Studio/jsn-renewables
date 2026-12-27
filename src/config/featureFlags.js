@@ -8,7 +8,8 @@ const DEFAULT_FLAGS = {
   inlineValidation: true,
   faqAssistant: true,
   solarCalculator: true,
-  leadWebhookAlerts: true
+  leadWebhookAlerts: true,
+  siteGuard: false
 };
 
 function parseBoolEnv(val, fallback) {
@@ -21,13 +22,16 @@ function parseBoolEnv(val, fallback) {
 
 function getFeatureFlags(dbOverrides = {}) {
   const overrides = dbOverrides && typeof dbOverrides === 'object' ? dbOverrides : {};
+  const isProdRuntime = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   return {
     darkModeToggle: parseBoolEnv(process.env.FF_DARK_MODE, overrides.darkModeToggle ?? DEFAULT_FLAGS.darkModeToggle),
     toastNotifications: parseBoolEnv(process.env.FF_TOASTS, overrides.toastNotifications ?? DEFAULT_FLAGS.toastNotifications),
     inlineValidation: parseBoolEnv(process.env.FF_INLINE_VALIDATION, overrides.inlineValidation ?? DEFAULT_FLAGS.inlineValidation),
     faqAssistant: parseBoolEnv(process.env.FF_FAQ_ASSISTANT, overrides.faqAssistant ?? DEFAULT_FLAGS.faqAssistant),
     solarCalculator: parseBoolEnv(process.env.FF_SOLAR_CALCULATOR, overrides.solarCalculator ?? DEFAULT_FLAGS.solarCalculator),
-    leadWebhookAlerts: parseBoolEnv(process.env.FF_LEAD_WEBHOOK_ALERTS, overrides.leadWebhookAlerts ?? DEFAULT_FLAGS.leadWebhookAlerts)
+    leadWebhookAlerts: parseBoolEnv(process.env.FF_LEAD_WEBHOOK_ALERTS, overrides.leadWebhookAlerts ?? DEFAULT_FLAGS.leadWebhookAlerts),
+    // Part 2 frontend deterrents: ON in production/Vercel by default, OFF in local dev for smooth debugging
+    siteGuard: parseBoolEnv(process.env.FF_SITE_GUARD, overrides.siteGuard ?? isProdRuntime)
   };
 }
 

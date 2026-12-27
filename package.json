@@ -13,6 +13,7 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "seed": "node prisma/seed.js",
+    "verify:hardening": "node scripts/verify-hardening.js",
     "setup": "npm run prisma:generate && npm run prisma:migrate && npm run seed",
     "test": "node --test tests/*.test.js"
   },

@@ -466,6 +466,25 @@ input[type="range"]::-webkit-slider-thumb:hover {
   will-change: transform;
 }
 
+/* Flag-gated image protection when production siteGuard is active (keeps contact text & forms copyable) */
+html[data-site-guard="on"] img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-site-guard="on"] input,
+html[data-site-guard="on"] textarea,
+html[data-site-guard="on"] select,
+html[data-site-guard="on"] [contenteditable="true"],
+html[data-site-guard="on"] a[href^="tel:"],
+html[data-site-guard="on"] a[href^="mailto:"],
+html[data-site-guard="on"] .select-all,
+html[data-site-guard="on"] [data-allow-copy="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .solar-card, .glass-card, .btn-orange-primary, .btn-navy-secondary, .btn-outline-light {
     transition: none !important;

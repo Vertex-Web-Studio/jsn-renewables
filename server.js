@@ -34,9 +34,10 @@ app.use((req, res, next) => {
   }
   const normalizedPath = reqPath.replace(/\\/g, '/').replace(/\/+/g, '/');
   if (
-    /^\/(\.env|\.git|\.pgdata|\.vercel|prisma|src|scripts|tests|node_modules)(\/|$)/i.test(normalizedPath) ||
-    /^\/(package\.json|package-lock\.json|server\.js|vercel\.json|tailwind\.config\.js)$/i.test(normalizedPath) ||
-    /\.(sql|bak|log|env)$/i.test(normalizedPath) ||
+    /^\/(\.(?!well-known\/)[^/]+|prisma|src|scripts|tests|node_modules)(\/|$)/i.test(normalizedPath) ||
+    /^\/api\/index\.js(\/|$)/i.test(normalizedPath) ||
+    /^\/(package\.json|package-lock\.json|server\.js|vercel\.json|tailwind\.config\.js|README\.md|Dockerfile|docker-compose\.yml)$/i.test(normalizedPath) ||
+    /\.(sql|bak|old|orig|swp|tmp|log|env|map|yml|yaml|toml|sh|ps1|md|sqlite\d*|db|ini|conf)$/i.test(normalizedPath) ||
     normalizedPath.includes('..')
   ) {
     return res.status(404).send('Not found');
@@ -134,7 +135,9 @@ app.use(
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: (env.isProd || process.env.VERCEL) ? '30d' : 0,
   etag: true,
-  lastModified: true
+  lastModified: true,
+  dotfiles: 'deny',
+  index: false
 }));
 app.use(trackPageView);
 
